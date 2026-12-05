@@ -1,0 +1,80 @@
+package com.example.pokemonchampionsbattlesupport.data.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.example.pokemonchampionsbattlesupport.data.db.dao.AbilityDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.ItemDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.MoveDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.NatureDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.PokemonDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.PokemonMoveDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.StatusDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.TypeChartDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.TypeDao
+import com.example.pokemonchampionsbattlesupport.data.db.entity.AbilityEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.ItemEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.NatureEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonMoveEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.StatusEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.TypeChartEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.TypeEntity
+
+@Database(
+    entities = [
+        TypeEntity::class,
+        TypeChartEntity::class,
+        StatusEntity::class,
+        AbilityEntity::class,
+        ItemEntity::class,
+        NatureEntity::class,
+        MoveEntity::class,
+        PokemonEntity::class,
+        PokemonMoveEntity::class,
+    ],
+    version = 1,
+    exportSchema = false,
+)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun typeDao(): TypeDao
+
+    abstract fun typeChartDao(): TypeChartDao
+
+    abstract fun statusDao(): StatusDao
+
+    abstract fun abilityDao(): AbilityDao
+
+    abstract fun itemDao(): ItemDao
+
+    abstract fun natureDao(): NatureDao
+
+    abstract fun moveDao(): MoveDao
+
+    abstract fun pokemonDao(): PokemonDao
+
+    abstract fun pokemonMoveDao(): PokemonMoveDao
+
+    companion object {
+        private const val ASSET_PATH = "databases/pokemon_master.db"
+        private const val DATABASE_NAME = "pokemon_master.db"
+
+        @Volatile
+        private var instance: AppDatabase? = null
+
+        fun getInstance(context: Context): AppDatabase {
+            return instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    DATABASE_NAME,
+                )
+                    .createFromAsset(ASSET_PATH)
+                    .build()
+                    .also { instance = it }
+            }
+        }
+    }
+}
