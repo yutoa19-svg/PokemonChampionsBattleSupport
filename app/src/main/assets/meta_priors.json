@@ -1,7 +1,7 @@
 [
   {
     "rank": 1,
-    "pokemonId": 100730,
+    "pokemonId": null,
     "pokemonName": "アシレーヌ",
     "topMoves": [
       "ムーンフォース",
@@ -1374,7 +1374,7 @@
   },
   {
     "rank": 7,
-    "pokemonId": 100812,
+    "pokemonId": null,
     "pokemonName": "ゴリランダー",
     "topMoves": [
       "グラススライダー",
@@ -1609,7 +1609,7 @@
   },
   {
     "rank": 8,
-    "pokemonId": 100908,
+    "pokemonId": null,
     "pokemonName": "マスカーニャ",
     "topMoves": [
       "トリプルアクセル",
@@ -1844,7 +1844,7 @@
   },
   {
     "rank": 9,
-    "pokemonId": null,
+    "pokemonId": 100149,
     "pokemonName": "カイリュー",
     "topMoves": [
       "しんそく",
@@ -2076,7 +2076,7 @@
   },
   {
     "rank": 10,
-    "pokemonId": 100450,
+    "pokemonId": null,
     "pokemonName": "カバルドン",
     "topMoves": [
       "じしん",
@@ -2311,7 +2311,7 @@
   },
   {
     "rank": 11,
-    "pokemonId": 100778,
+    "pokemonId": null,
     "pokemonName": "ミミッキュ",
     "topMoves": [
       "じゃれつく",
@@ -2544,7 +2544,7 @@
   },
   {
     "rank": 12,
-    "pokemonId": 101018,
+    "pokemonId": null,
     "pokemonName": "ブリジュラス",
     "topMoves": [
       "りゅうせいぐん",
@@ -2996,7 +2996,7 @@
   },
   {
     "rank": 14,
-    "pokemonId": 100823,
+    "pokemonId": null,
     "pokemonName": "アーマーガア",
     "topMoves": [
       "はねやすめ",
@@ -3236,7 +3236,7 @@
   },
   {
     "rank": 15,
-    "pokemonId": null,
+    "pokemonId": 100006,
     "pokemonName": "リザードン",
     "topMoves": [
       "ソーラービーム",
@@ -3938,7 +3938,7 @@
   },
   {
     "rank": 18,
-    "pokemonId": 100472,
+    "pokemonId": null,
     "pokemonName": "グライオン",
     "topMoves": [
       "じしん",
@@ -4165,7 +4165,7 @@
   },
   {
     "rank": 19,
-    "pokemonId": null,
+    "pokemonId": 100130,
     "pokemonName": "ギャラドス",
     "topMoves": [
       "パワーウィップ",
@@ -4402,7 +4402,7 @@
   },
   {
     "rank": 20,
-    "pokemonId": 100894,
+    "pokemonId": null,
     "pokemonName": "レジエレキ",
     "topMoves": [
       "ボルトチェンジ",
@@ -4616,7 +4616,7 @@
   },
   {
     "rank": 21,
-    "pokemonId": 101000,
+    "pokemonId": null,
     "pokemonName": "サーフゴー",
     "topMoves": [
       "シャドーボール",
@@ -4848,7 +4848,7 @@
   },
   {
     "rank": 22,
-    "pokemonId": 100476,
+    "pokemonId": null,
     "pokemonName": "メタグロス",
     "topMoves": [
       "バレットパンチ",
@@ -5083,7 +5083,7 @@
   },
   {
     "rank": 23,
-    "pokemonId": 100815,
+    "pokemonId": null,
     "pokemonName": "エースバーン",
     "topMoves": [
       "かえんボール",
@@ -5313,7 +5313,7 @@
   },
   {
     "rank": 24,
-    "pokemonId": null,
+    "pokemonId": 100094,
     "pokemonName": "ゲンガー",
     "topMoves": [
       "ヘドロウェーブ",
@@ -6237,7 +6237,7 @@
   },
   {
     "rank": 28,
-    "pokemonId": 100335,
+    "pokemonId": null,
     "pokemonName": "ザングース",
     "topMoves": [
       "からげんき",
@@ -6453,7 +6453,7 @@
   },
   {
     "rank": 29,
-    "pokemonId": null,
+    "pokemonId": 100257,
     "pokemonName": "バシャーモ",
     "topMoves": [
       "フレアドライブ",
@@ -6690,7 +6690,7 @@
   },
   {
     "rank": 30,
-    "pokemonId": 100977,
+    "pokemonId": null,
     "pokemonName": "ヘイラッシャ",
     "topMoves": [
       "ウェーブタックル",
@@ -6908,7 +6908,7 @@
   },
   {
     "rank": 31,
-    "pokemonId": null,
+    "pokemonId": 100154,
     "pokemonName": "メガニウム",
     "topMoves": [
       "ウェザーボール",
@@ -7110,7 +7110,7 @@
   },
   {
     "rank": 33,
-    "pokemonId": null,
+    "pokemonId": 100248,
     "pokemonName": "バンギラス",
     "topMoves": [
       "はたきおとす",
@@ -7413,7 +7413,7 @@
   },
   {
     "rank": 36,
-    "pokemonId": 110038,
+    "pokemonId": 100038,
     "pokemonName": "キュウコン(アローラ)",
     "topMoves": [
       "オーロラベール",
@@ -7511,7 +7511,7 @@
   },
   {
     "rank": 37,
-    "pokemonId": 100983,
+    "pokemonId": null,
     "pokemonName": "ドドゲザン",
     "topMoves": [
       "ふいうち",
@@ -7722,7 +7722,7 @@
   },
   {
     "rank": 39,
-    "pokemonId": 110706,
+    "pokemonId": null,
     "pokemonName": "ヌメルゴン(ヒスイ)",
     "topMoves": [
       "かえんほうしゃ",
@@ -7822,7 +7822,7 @@
   },
   {
     "rank": 40,
-    "pokemonId": null,
+    "pokemonId": 100212,
     "pokemonName": "ハッサム",
     "topMoves": [
       "バレットパンチ",
@@ -8137,7 +8137,7 @@
   },
   {
     "rank": 43,
-    "pokemonId": 100903,
+    "pokemonId": null,
     "pokemonName": "オオニューラ",
     "topMoves": [
       "インファイト",
@@ -8241,7 +8241,7 @@
   },
   {
     "rank": 44,
-    "pokemonId": 100937,
+    "pokemonId": null,
     "pokemonName": "ソウブレイズ",
     "topMoves": [
       "むねんのつるぎ",
@@ -8344,7 +8344,7 @@
   },
   {
     "rank": 45,
-    "pokemonId": 110199,
+    "pokemonId": 100199,
     "pokemonName": "ヤドキング(ガラル)",
     "topMoves": [
       "かえんほうしゃ",
@@ -8444,7 +8444,7 @@
   },
   {
     "rank": 46,
-    "pokemonId": null,
+    "pokemonId": 100260,
     "pokemonName": "ラグラージ",
     "topMoves": [
       "じしん",
@@ -8750,7 +8750,7 @@
   },
   {
     "rank": 49,
-    "pokemonId": 100350,
+    "pokemonId": null,
     "pokemonName": "ミロカロス",
     "topMoves": [
       "じこさいせい",
@@ -8853,7 +8853,7 @@
   },
   {
     "rank": 50,
-    "pokemonId": 100861,
+    "pokemonId": null,
     "pokemonName": "オーロンゲ",
     "topMoves": [
       "リフレクター",
@@ -8957,7 +8957,7 @@
   },
   {
     "rank": 51,
-    "pokemonId": null,
+    "pokemonId": 100036,
     "pokemonName": "ピクシー",
     "topMoves": [
       "つきのひかり",
@@ -9167,7 +9167,7 @@
   },
   {
     "rank": 53,
-    "pokemonId": 100911,
+    "pokemonId": null,
     "pokemonName": "ラウドボーン",
     "topMoves": [
       "フレアソング",
@@ -9270,7 +9270,7 @@
   },
   {
     "rank": 54,
-    "pokemonId": null,
+    "pokemonId": 100026,
     "pokemonName": "ライチュウ",
     "topMoves": [
       "でんじほう",
@@ -9374,7 +9374,7 @@
   },
   {
     "rank": 55,
-    "pokemonId": 100637,
+    "pokemonId": null,
     "pokemonName": "ウルガモス",
     "topMoves": [
       "ちょうのまい",
@@ -9477,7 +9477,7 @@
   },
   {
     "rank": 56,
-    "pokemonId": 100887,
+    "pokemonId": null,
     "pokemonName": "ドラパルト",
     "topMoves": [
       "ドラゴンアロー",
@@ -9581,7 +9581,7 @@
   },
   {
     "rank": 58,
-    "pokemonId": null,
+    "pokemonId": 100003,
     "pokemonName": "フシギバナ",
     "topMoves": [
       "だいちのちから",
@@ -9683,7 +9683,7 @@
   },
   {
     "rank": 59,
-    "pokemonId": 100635,
+    "pokemonId": null,
     "pokemonName": "サザンドラ",
     "topMoves": [
       "あくのはどう",
@@ -9785,7 +9785,7 @@
   },
   {
     "rank": 60,
-    "pokemonId": 100748,
+    "pokemonId": null,
     "pokemonName": "ドヒドイデ",
     "topMoves": [
       "じこさいせい",
@@ -9992,7 +9992,7 @@
   },
   {
     "rank": 62,
-    "pokemonId": 100473,
+    "pokemonId": null,
     "pokemonName": "マンムー",
     "topMoves": [
       "じしん",
@@ -10097,7 +10097,7 @@
   },
   {
     "rank": 63,
-    "pokemonId": null,
+    "pokemonId": 100121,
     "pokemonName": "スターミー",
     "topMoves": [
       "アクアジェット",
@@ -10202,7 +10202,7 @@
   },
   {
     "rank": 64,
-    "pokemonId": 100379,
+    "pokemonId": null,
     "pokemonName": "レジスチル",
     "topMoves": [
       "ボディプレス",
@@ -10300,7 +10300,7 @@
   },
   {
     "rank": 65,
-    "pokemonId": 100923,
+    "pokemonId": null,
     "pokemonName": "パーモット",
     "topMoves": [
       "でんこうそうげき",
@@ -10511,7 +10511,7 @@
   },
   {
     "rank": 67,
-    "pokemonId": 110503,
+    "pokemonId": null,
     "pokemonName": "ダイケンキ(ヒスイ)",
     "topMoves": [
       "ひけん・ちえなみ",
@@ -10609,7 +10609,7 @@
   },
   {
     "rank": 68,
-    "pokemonId": 100395,
+    "pokemonId": null,
     "pokemonName": "エンペルト",
     "topMoves": [
       "れいとうビーム",
@@ -10711,7 +10711,7 @@
   },
   {
     "rank": 69,
-    "pokemonId": null,
+    "pokemonId": 100227,
     "pokemonName": "エアームド",
     "topMoves": [
       "はねやすめ",
@@ -10814,7 +10814,7 @@
   },
   {
     "rank": 70,
-    "pokemonId": 100700,
+    "pokemonId": null,
     "pokemonName": "ニンフィア",
     "topMoves": [
       "ハイパーボイス",
@@ -10915,7 +10915,7 @@
   },
   {
     "rank": 71,
-    "pokemonId": 100639,
+    "pokemonId": null,
     "pokemonName": "テラキオン",
     "topMoves": [
       "じしん",
@@ -11116,7 +11116,7 @@
   },
   {
     "rank": 73,
-    "pokemonId": 100378,
+    "pokemonId": null,
     "pokemonName": "レジアイス",
     "topMoves": [
       "れいとうビーム",
@@ -11513,7 +11513,7 @@
   },
   {
     "rank": 77,
-    "pokemonId": 100691,
+    "pokemonId": null,
     "pokemonName": "ドラミドロ",
     "topMoves": [
       "クイックターン",
@@ -11617,7 +11617,7 @@
   },
   {
     "rank": 78,
-    "pokemonId": 100979,
+    "pokemonId": null,
     "pokemonName": "コノヨザル",
     "topMoves": [
       "ふんどのこぶし",
@@ -11717,7 +11717,7 @@
   },
   {
     "rank": 79,
-    "pokemonId": 100895,
+    "pokemonId": null,
     "pokemonName": "レジドラゴ",
     "topMoves": [
       "ドラゴンエナジー",
@@ -11813,7 +11813,7 @@
   },
   {
     "rank": 80,
-    "pokemonId": 110571,
+    "pokemonId": null,
     "pokemonName": "ゾロアーク(ヒスイ)",
     "topMoves": [
       "かえんほうしゃ",
@@ -12009,7 +12009,7 @@
   },
   {
     "rank": 82,
-    "pokemonId": null,
+    "pokemonId": 100009,
     "pokemonName": "カメックス",
     "topMoves": [
       "からをやぶる",
@@ -12324,7 +12324,7 @@
   },
   {
     "rank": 85,
-    "pokemonId": 100584,
+    "pokemonId": null,
     "pokemonName": "バイバニラ",
     "topMoves": [
       "フリーズドライ",
@@ -12632,7 +12632,7 @@
   },
   {
     "rank": 88,
-    "pokemonId": 100939,
+    "pokemonId": null,
     "pokemonName": "ハラバリー",
     "topMoves": [
       "みずびたし",
@@ -12735,7 +12735,7 @@
   },
   {
     "rank": 89,
-    "pokemonId": 100858,
+    "pokemonId": null,
     "pokemonName": "ブリムオン",
     "topMoves": [
       "ドレインキッス",
@@ -12941,7 +12941,7 @@
   },
   {
     "rank": 91,
-    "pokemonId": null,
+    "pokemonId": 100282,
     "pokemonName": "サーナイト",
     "topMoves": [
       "マジカルフレイム",
@@ -13045,7 +13045,7 @@
   },
   {
     "rank": 92,
-    "pokemonId": 100638,
+    "pokemonId": null,
     "pokemonName": "コバルオン",
     "topMoves": [
       "ボディプレス",
@@ -13141,7 +13141,7 @@
   },
   {
     "rank": 93,
-    "pokemonId": 100900,
+    "pokemonId": null,
     "pokemonName": "バサギリ",
     "topMoves": [
       "がんせきアックス",
@@ -13445,7 +13445,7 @@
   },
   {
     "rank": 96,
-    "pokemonId": 100956,
+    "pokemonId": null,
     "pokemonName": "クエスパトラ",
     "topMoves": [
       "まもる",
@@ -13550,7 +13550,7 @@
   },
   {
     "rank": 97,
-    "pokemonId": null,
+    "pokemonId": 100128,
     "pokemonName": "ケンタロス",
     "topMoves": [
       "インファイト",
@@ -13650,7 +13650,7 @@
   },
   {
     "rank": 98,
-    "pokemonId": 100547,
+    "pokemonId": null,
     "pokemonName": "エルフーン",
     "topMoves": [
       "ムーンフォース",
@@ -13753,7 +13753,7 @@
   },
   {
     "rank": 99,
-    "pokemonId": null,
+    "pokemonId": 100115,
     "pokemonName": "ガルーラ",
     "topMoves": [
       "じしん",
@@ -13858,7 +13858,7 @@
   },
   {
     "rank": 100,
-    "pokemonId": 100752,
+    "pokemonId": null,
     "pokemonName": "オニシズクモ",
     "topMoves": [
       "ミラーコート",
@@ -14061,7 +14061,7 @@
   },
   {
     "rank": 102,
-    "pokemonId": 100727,
+    "pokemonId": null,
     "pokemonName": "ガオガエン",
     "topMoves": [
       "フレアドライブ",
@@ -14159,7 +14159,7 @@
   },
   {
     "rank": 103,
-    "pokemonId": 100534,
+    "pokemonId": null,
     "pokemonName": "ローブシン",
     "topMoves": [
       "マッハパンチ",
@@ -14357,7 +14357,7 @@
   },
   {
     "rank": 105,
-    "pokemonId": null,
+    "pokemonId": 100071,
     "pokemonName": "ウツボット",
     "topMoves": [
       "ちからをすいとる",
@@ -14461,7 +14461,7 @@
   },
   {
     "rank": 106,
-    "pokemonId": 100377,
+    "pokemonId": null,
     "pokemonName": "レジロック",
     "topMoves": [
       "ボディプレス",
@@ -14559,7 +14559,7 @@
   },
   {
     "rank": 107,
-    "pokemonId": 100352,
+    "pokemonId": null,
     "pokemonName": "カクレオン",
     "topMoves": [
       "であいがしら",
@@ -14657,7 +14657,7 @@
   },
   {
     "rank": 108,
-    "pokemonId": 100855,
+    "pokemonId": null,
     "pokemonName": "ポットデス",
     "topMoves": [
       "からをやぶる",
@@ -14760,7 +14760,7 @@
   },
   {
     "rank": 110,
-    "pokemonId": 110059,
+    "pokemonId": 100059,
     "pokemonName": "ウインディ(ヒスイ)",
     "topMoves": [
       "フレアドライブ",
@@ -14860,7 +14860,7 @@
   },
   {
     "rank": 111,
-    "pokemonId": 100945,
+    "pokemonId": null,
     "pokemonName": "タギングル",
     "topMoves": [
       "アンコール",
@@ -14960,7 +14960,7 @@
   },
   {
     "rank": 112,
-    "pokemonId": 100733,
+    "pokemonId": null,
     "pokemonName": "ドデカバシ",
     "topMoves": [
       "くちばしキャノン",
@@ -15060,7 +15060,7 @@
   },
   {
     "rank": 113,
-    "pokemonId": 100300,
+    "pokemonId": null,
     "pokemonName": "フライゴン",
     "topMoves": [
       "じしん",
@@ -15156,7 +15156,7 @@
   },
   {
     "rank": 114,
-    "pokemonId": 101013,
+    "pokemonId": null,
     "pokemonName": "ヤバソチャ",
     "topMoves": [
       "シャカシャカほう",
@@ -15254,7 +15254,7 @@
   },
   {
     "rank": 115,
-    "pokemonId": null,
+    "pokemonId": 100254,
     "pokemonName": "ジュカイン",
     "topMoves": [
       "りゅうのはどう",
@@ -15352,7 +15352,7 @@
   },
   {
     "rank": 116,
-    "pokemonId": 100930,
+    "pokemonId": null,
     "pokemonName": "オリーヴァ",
     "topMoves": [
       "だいちのちから",
@@ -15450,7 +15450,7 @@
   },
   {
     "rank": 117,
-    "pokemonId": 100936,
+    "pokemonId": null,
     "pokemonName": "グレンアルマ",
     "topMoves": [
       "アーマーキャノン",
@@ -15648,7 +15648,7 @@
   },
   {
     "rank": 119,
-    "pokemonId": 100666,
+    "pokemonId": null,
     "pokemonName": "ビビヨン",
     "topMoves": [
       "ねむりごな",
@@ -15753,7 +15753,7 @@
   },
   {
     "rank": 121,
-    "pokemonId": null,
+    "pokemonId": 100214,
     "pokemonName": "ヘラクロス",
     "topMoves": [
       "インファイト",
@@ -15853,7 +15853,7 @@
   },
   {
     "rank": 122,
-    "pokemonId": 100959,
+    "pokemonId": null,
     "pokemonName": "デカヌチャン",
     "topMoves": [
       "デカハンマー",
@@ -15955,7 +15955,7 @@
   },
   {
     "rank": 123,
-    "pokemonId": null,
+    "pokemonId": 100080,
     "pokemonName": "ヤドラン",
     "topMoves": [
       "なまける",
@@ -16058,7 +16058,7 @@
   },
   {
     "rank": 124,
-    "pokemonId": 100660,
+    "pokemonId": null,
     "pokemonName": "ホルード",
     "topMoves": [
       "じしん",
@@ -16256,7 +16256,7 @@
   },
   {
     "rank": 127,
-    "pokemonId": 100968,
+    "pokemonId": null,
     "pokemonName": "ミミズズ",
     "topMoves": [
       "しっぽきり",
@@ -16450,7 +16450,7 @@
   },
   {
     "rank": 129,
-    "pokemonId": 100497,
+    "pokemonId": null,
     "pokemonName": "ジャローダ",
     "topMoves": [
       "リーフストーム",
@@ -16648,7 +16648,7 @@
   },
   {
     "rank": 131,
-    "pokemonId": null,
+    "pokemonId": 100199,
     "pokemonName": "ヤドキング",
     "topMoves": [
       "ねっとう",
@@ -16753,7 +16753,7 @@
   },
   {
     "rank": 132,
-    "pokemonId": 100904,
+    "pokemonId": null,
     "pokemonName": "ハリーマン",
     "topMoves": [
       "じごくづき",
@@ -16853,7 +16853,7 @@
   },
   {
     "rank": 133,
-    "pokemonId": 100972,
+    "pokemonId": null,
     "pokemonName": "ハカドッグ",
     "topMoves": [
       "おはかまいり",
@@ -17051,7 +17051,7 @@
   },
   {
     "rank": 135,
-    "pokemonId": 100758,
+    "pokemonId": null,
     "pokemonName": "エンニュート",
     "topMoves": [
       "どくどく",
@@ -17149,7 +17149,7 @@
   },
   {
     "rank": 136,
-    "pokemonId": 100685,
+    "pokemonId": null,
     "pokemonName": "ペロリーム",
     "topMoves": [
       "ねばねばネット",
@@ -17247,7 +17247,7 @@
   },
   {
     "rank": 137,
-    "pokemonId": 100461,
+    "pokemonId": null,
     "pokemonName": "マニューラ",
     "topMoves": [
       "はたきおとす",
@@ -17441,7 +17441,7 @@
   },
   {
     "rank": 139,
-    "pokemonId": null,
+    "pokemonId": 100059,
     "pokemonName": "ウインディ",
     "topMoves": [
       "あさのひざし",
@@ -17541,7 +17541,7 @@
   },
   {
     "rank": 140,
-    "pokemonId": 100853,
+    "pokemonId": null,
     "pokemonName": "オトスパス",
     "topMoves": [
       "やまあらし",
@@ -17739,7 +17739,7 @@
   },
   {
     "rank": 142,
-    "pokemonId": null,
+    "pokemonId": 100015,
     "pokemonName": "スピアー",
     "topMoves": [
       "どくづき",
@@ -17837,7 +17837,7 @@
   },
   {
     "rank": 143,
-    "pokemonId": 100640,
+    "pokemonId": null,
     "pokemonName": "ビリジオン",
     "topMoves": [
       "リーフブレード",
@@ -18033,7 +18033,7 @@
   },
   {
     "rank": 145,
-    "pokemonId": 120080,
+    "pokemonId": 100080,
     "pokemonName": "ヤドラン(ガラル)",
     "topMoves": [
       "シェルアームズ",
@@ -18133,7 +18133,7 @@
   },
   {
     "rank": 146,
-    "pokemonId": 100615,
+    "pokemonId": null,
     "pokemonName": "フリージオ",
     "topMoves": [
       "フリーズドライ",
@@ -18229,7 +18229,7 @@
   },
   {
     "rank": 147,
-    "pokemonId": 100663,
+    "pokemonId": null,
     "pokemonName": "ファイアロー",
     "topMoves": [
       "はねやすめ",
@@ -18327,7 +18327,7 @@
   },
   {
     "rank": 148,
-    "pokemonId": 100867,
+    "pokemonId": null,
     "pokemonName": "デスバーン",
     "topMoves": [
       "じしん",
@@ -18423,7 +18423,7 @@
   },
   {
     "rank": 149,
-    "pokemonId": 100392,
+    "pokemonId": null,
     "pokemonName": "ゴウカザル",
     "topMoves": [
       "ステルスロック",
@@ -18525,7 +18525,7 @@
   },
   {
     "rank": 150,
-    "pokemonId": 100865,
+    "pokemonId": null,
     "pokemonName": "ネギガナイト",
     "topMoves": [
       "リーフブレード",
@@ -18723,7 +18723,7 @@
   },
   {
     "rank": 152,
-    "pokemonId": 100324,
+    "pokemonId": null,
     "pokemonName": "コータス",
     "topMoves": [
       "ステルスロック",
@@ -19019,7 +19019,7 @@
   },
   {
     "rank": 155,
-    "pokemonId": 100486,
+    "pokemonId": null,
     "pokemonName": "レジギガス",
     "topMoves": [
       "まもる",
@@ -19115,7 +19115,7 @@
   },
   {
     "rank": 156,
-    "pokemonId": 100579,
+    "pokemonId": null,
     "pokemonName": "ランクルス",
     "topMoves": [
       "きあいだま",
@@ -19314,7 +19314,7 @@
   },
   {
     "rank": 158,
-    "pokemonId": 100973,
+    "pokemonId": null,
     "pokemonName": "カラミンゴ",
     "topMoves": [
       "インファイト",
@@ -19414,7 +19414,7 @@
   },
   {
     "rank": 159,
-    "pokemonId": 100563,
+    "pokemonId": null,
     "pokemonName": "デスカーン",
     "topMoves": [
       "ボディプレス",
@@ -19510,7 +19510,7 @@
   },
   {
     "rank": 160,
-    "pokemonId": 100818,
+    "pokemonId": null,
     "pokemonName": "インテレオン",
     "topMoves": [
       "ねらいうち",
@@ -19706,7 +19706,7 @@
   },
   {
     "rank": 162,
-    "pokemonId": 100784,
+    "pokemonId": null,
     "pokemonName": "ジャラランガ",
     "topMoves": [
       "スケイルノイズ",
@@ -19806,7 +19806,7 @@
   },
   {
     "rank": 163,
-    "pokemonId": 100108,
+    "pokemonId": null,
     "pokemonName": "チャーレム",
     "topMoves": [
       "インファイト",
@@ -19904,7 +19904,7 @@
   },
   {
     "rank": 165,
-    "pokemonId": 100695,
+    "pokemonId": null,
     "pokemonName": "エレザード",
     "topMoves": [
       "１０まんボルト",
@@ -20304,7 +20304,7 @@
   },
   {
     "rank": 170,
-    "pokemonId": 100707,
+    "pokemonId": null,
     "pokemonName": "クレッフィ",
     "topMoves": [
       "リフレクター",
@@ -20405,7 +20405,7 @@
   },
   {
     "rank": 171,
-    "pokemonId": 100914,
+    "pokemonId": null,
     "pokemonName": "ウェーニバル",
     "topMoves": [
       "アクアステップ",
@@ -20503,7 +20503,7 @@
   },
   {
     "rank": 172,
-    "pokemonId": 100471,
+    "pokemonId": null,
     "pokemonName": "グレイシア",
     "topMoves": [
       "フリーズドライ",
@@ -20601,7 +20601,7 @@
   },
   {
     "rank": 173,
-    "pokemonId": 100553,
+    "pokemonId": null,
     "pokemonName": "ワルビアル",
     "topMoves": [
       "じしん",
@@ -20802,7 +20802,7 @@
   },
   {
     "rank": 175,
-    "pokemonId": 100464,
+    "pokemonId": null,
     "pokemonName": "ドサイドン",
     "topMoves": [
       "じしん",
@@ -20902,7 +20902,7 @@
   },
   {
     "rank": 176,
-    "pokemonId": 110724,
+    "pokemonId": null,
     "pokemonName": "ジュナイパー(ヒスイ)",
     "topMoves": [
       "３ぼんのや",
@@ -21000,7 +21000,7 @@
   },
   {
     "rank": 177,
-    "pokemonId": 100715,
+    "pokemonId": null,
     "pokemonName": "オンバーン",
     "topMoves": [
       "りゅうせいぐん",
@@ -21296,7 +21296,7 @@
   },
   {
     "rank": 180,
-    "pokemonId": 100750,
+    "pokemonId": null,
     "pokemonName": "バンバドロ",
     "topMoves": [
       "じしん",
@@ -21396,7 +21396,7 @@
   },
   {
     "rank": 181,
-    "pokemonId": 110157,
+    "pokemonId": 100157,
     "pokemonName": "バクフーン(ヒスイ)",
     "topMoves": [
       "ふんか",
@@ -21494,7 +21494,7 @@
   },
   {
     "rank": 182,
-    "pokemonId": 100407,
+    "pokemonId": null,
     "pokemonName": "ロズレイド",
     "topMoves": [
       "ヘドロばくだん",
@@ -21594,7 +21594,7 @@
   },
   {
     "rank": 183,
-    "pokemonId": 100442,
+    "pokemonId": null,
     "pokemonName": "ミカルゲ",
     "topMoves": [
       "イカサマ",
@@ -21790,7 +21790,7 @@
   },
   {
     "rank": 185,
-    "pokemonId": 100336,
+    "pokemonId": null,
     "pokemonName": "ハブネーク",
     "topMoves": [
       "いのちがけ",
@@ -21888,7 +21888,7 @@
   },
   {
     "rank": 186,
-    "pokemonId": null,
+    "pokemonId": 100142,
     "pokemonName": "プテラ",
     "topMoves": [
       "ダブルウイング",
@@ -21988,7 +21988,7 @@
   },
   {
     "rank": 187,
-    "pokemonId": null,
+    "pokemonId": 100160,
     "pokemonName": "オーダイル",
     "topMoves": [
       "アクアブレイク",
@@ -22389,7 +22389,7 @@
   },
   {
     "rank": 191,
-    "pokemonId": null,
+    "pokemonId": 100018,
     "pokemonName": "ピジョット",
     "topMoves": [
       "ぼうふう",
@@ -22489,7 +22489,7 @@
   },
   {
     "rank": 192,
-    "pokemonId": null,
+    "pokemonId": 100127,
     "pokemonName": "カイロス",
     "topMoves": [
       "でんこうせっか",
@@ -22689,7 +22689,7 @@
   },
   {
     "rank": 194,
-    "pokemonId": null,
+    "pokemonId": 100181,
     "pokemonName": "デンリュウ",
     "topMoves": [
       "りゅうのはどう",
@@ -22787,7 +22787,7 @@
   },
   {
     "rank": 195,
-    "pokemonId": null,
+    "pokemonId": 100065,
     "pokemonName": "フーディン",
     "topMoves": [
       "シャドーボール",
@@ -22983,7 +22983,7 @@
   },
   {
     "rank": 197,
-    "pokemonId": 100763,
+    "pokemonId": null,
     "pokemonName": "アマージョ",
     "topMoves": [
       "トリプルアクセル",
@@ -23083,7 +23083,7 @@
   },
   {
     "rank": 198,
-    "pokemonId": 110053,
+    "pokemonId": 100053,
     "pokemonName": "ペルシアン(アローラ)",
     "topMoves": [
       "イカサマ",
@@ -23281,7 +23281,7 @@
   },
   {
     "rank": 200,
-    "pokemonId": null,
+    "pokemonId": 100229,
     "pokemonName": "ヘルガー",
     "topMoves": [
       "あくのはどう",
@@ -23381,7 +23381,7 @@
   },
   {
     "rank": 201,
-    "pokemonId": null,
+    "pokemonId": 100208,
     "pokemonName": "ハガネール",
     "topMoves": [
       "じしん",
@@ -23481,7 +23481,7 @@
   },
   {
     "rank": 202,
-    "pokemonId": null,
+    "pokemonId": 100038,
     "pokemonName": "キュウコン",
     "topMoves": [
       "アンコール",
@@ -23782,7 +23782,7 @@
   },
   {
     "rank": 205,
-    "pokemonId": 100578,
+    "pokemonId": null,
     "pokemonName": "エモンガ",
     "topMoves": [
       "アンコール",
@@ -23976,7 +23976,7 @@
   },
   {
     "rank": 207,
-    "pokemonId": 100513,
+    "pokemonId": null,
     "pokemonName": "タブンネ",
     "topMoves": [
       "トリックルーム",
@@ -24374,7 +24374,7 @@
   },
   {
     "rank": 211,
-    "pokemonId": 100699,
+    "pokemonId": null,
     "pokemonName": "アマルルガ",
     "topMoves": [
       "オーロラベール",
@@ -24672,7 +24672,7 @@
   },
   {
     "rank": 214,
-    "pokemonId": 101019,
+    "pokemonId": null,
     "pokemonName": "カミツオロチ",
     "topMoves": [
       "だいちのちから",
@@ -24772,7 +24772,7 @@
   },
   {
     "rank": 215,
-    "pokemonId": 100671,
+    "pokemonId": null,
     "pokemonName": "フラージェス",
     "topMoves": [
       "めいそう",
@@ -24870,7 +24870,7 @@
   },
   {
     "rank": 216,
-    "pokemonId": 100871,
+    "pokemonId": null,
     "pokemonName": "バチンウニ",
     "topMoves": [
       "ライジングボルト",
@@ -24968,7 +24968,7 @@
   },
   {
     "rank": 217,
-    "pokemonId": 100693,
+    "pokemonId": null,
     "pokemonName": "ブロスター",
     "topMoves": [
       "はどうだん",
@@ -25064,7 +25064,7 @@
   },
   {
     "rank": 218,
-    "pokemonId": 100934,
+    "pokemonId": null,
     "pokemonName": "キョジオーン",
     "topMoves": [
       "しおづけ",
@@ -25164,7 +25164,7 @@
   },
   {
     "rank": 219,
-    "pokemonId": 100389,
+    "pokemonId": null,
     "pokemonName": "ドダイトス",
     "topMoves": [
       "からをやぶる",
@@ -25262,7 +25262,7 @@
   },
   {
     "rank": 220,
-    "pokemonId": 100326,
+    "pokemonId": null,
     "pokemonName": "ブーピッグ",
     "topMoves": [
       "サイコキネシス",
@@ -25362,7 +25362,7 @@
   },
   {
     "rank": 221,
-    "pokemonId": 100470,
+    "pokemonId": null,
     "pokemonName": "リーフィア",
     "topMoves": [
       "じゃれつく",
@@ -25463,7 +25463,7 @@
   },
   {
     "rank": 222,
-    "pokemonId": null,
+    "pokemonId": 100157,
     "pokemonName": "バクフーン",
     "topMoves": [
       "ねっさのだいち",
@@ -25561,7 +25561,7 @@
   },
   {
     "rank": 223,
-    "pokemonId": 100869,
+    "pokemonId": null,
     "pokemonName": "マホイップ",
     "topMoves": [
       "めいそう",
@@ -25853,7 +25853,7 @@
   },
   {
     "rank": 226,
-    "pokemonId": 100405,
+    "pokemonId": null,
     "pokemonName": "レントラー",
     "topMoves": [
       "サンダーダイブ",
@@ -26053,7 +26053,7 @@
   },
   {
     "rank": 228,
-    "pokemonId": 100709,
+    "pokemonId": null,
     "pokemonName": "オーロット",
     "topMoves": [
       "やどりぎのタネ",
@@ -26153,7 +26153,7 @@
   },
   {
     "rank": 229,
-    "pokemonId": 110713,
+    "pokemonId": null,
     "pokemonName": "クレベース(ヒスイ)",
     "topMoves": [
       "ひょうざんおろし",
@@ -26253,7 +26253,7 @@
   },
   {
     "rank": 230,
-    "pokemonId": 100510,
+    "pokemonId": null,
     "pokemonName": "レパルダス",
     "topMoves": [
       "アンコール",
@@ -26551,7 +26551,7 @@
   },
   {
     "rank": 233,
-    "pokemonId": 100844,
+    "pokemonId": null,
     "pokemonName": "サダイジャ",
     "topMoves": [
       "じしん",
@@ -26651,7 +26651,7 @@
   },
   {
     "rank": 234,
-    "pokemonId": 100675,
+    "pokemonId": null,
     "pokemonName": "ゴロンダ",
     "topMoves": [
       "ドレインパンチ",
@@ -26751,7 +26751,7 @@
   },
   {
     "rank": 236,
-    "pokemonId": 100411,
+    "pokemonId": null,
     "pokemonName": "トリデプス",
     "topMoves": [
       "メタルバースト",
@@ -26949,7 +26949,7 @@
   },
   {
     "rank": 238,
-    "pokemonId": 100454,
+    "pokemonId": null,
     "pokemonName": "ドクロッグ",
     "topMoves": [
       "ふいうち",
@@ -27149,7 +27149,7 @@
   },
   {
     "rank": 240,
-    "pokemonId": 100981,
+    "pokemonId": null,
     "pokemonName": "リキキリン",
     "topMoves": [
       "トリックルーム",
@@ -27349,7 +27349,7 @@
   },
   {
     "rank": 242,
-    "pokemonId": 100697,
+    "pokemonId": null,
     "pokemonName": "ガチゴラス",
     "topMoves": [
       "もろはのずつき",
@@ -27747,7 +27747,7 @@
   },
   {
     "rank": 246,
-    "pokemonId": 100409,
+    "pokemonId": null,
     "pokemonName": "ラムパルド",
     "topMoves": [
       "じしん",
@@ -27845,7 +27845,7 @@
   },
   {
     "rank": 247,
-    "pokemonId": 100614,
+    "pokemonId": null,
     "pokemonName": "ツンベアー",
     "topMoves": [
       "つららおとし",
@@ -28245,7 +28245,7 @@
   },
   {
     "rank": 251,
-    "pokemonId": 100866,
+    "pokemonId": null,
     "pokemonName": "バリコオル",
     "topMoves": [
       "フリーズドライ",
@@ -28443,7 +28443,7 @@
   },
   {
     "rank": 254,
-    "pokemonId": 110618,
+    "pokemonId": null,
     "pokemonName": "マッギョ(ガラル)",
     "topMoves": [
       "あくび",
@@ -28539,7 +28539,7 @@
   },
   {
     "rank": 255,
-    "pokemonId": 100518,
+    "pokemonId": null,
     "pokemonName": "ムシャーナ",
     "topMoves": [
       "トリックルーム",
@@ -28639,7 +28639,7 @@
   },
   {
     "rank": 256,
-    "pokemonId": 100676,
+    "pokemonId": null,
     "pokemonName": "トリミアン",
     "topMoves": [
       "コットンガード",
@@ -28735,7 +28735,7 @@
   },
   {
     "rank": 258,
-    "pokemonId": 100702,
+    "pokemonId": null,
     "pokemonName": "デデンネ",
     "topMoves": [
       "ほっぺすりすり",
@@ -28835,7 +28835,7 @@
   },
   {
     "rank": 259,
-    "pokemonId": 100863,
+    "pokemonId": null,
     "pokemonName": "ニャイキング",
     "topMoves": [
       "アイアンヘッド",
@@ -28935,7 +28935,7 @@
   },
   {
     "rank": 260,
-    "pokemonId": 100317,
+    "pokemonId": null,
     "pokemonName": "マルノーム",
     "topMoves": [
       "どくびし",
@@ -29136,7 +29136,7 @@
   },
   {
     "rank": 262,
-    "pokemonId": 110026,
+    "pokemonId": 100026,
     "pokemonName": "ライチュウ(アローラ)",
     "topMoves": [
       "ライジングボルト",
@@ -29232,7 +29232,7 @@
   },
   {
     "rank": 263,
-    "pokemonId": 100899,
+    "pokemonId": null,
     "pokemonName": "アヤシシ",
     "topMoves": [
       "バリアーラッシュ",
@@ -29432,7 +29432,7 @@
   },
   {
     "rank": 267,
-    "pokemonId": 100766,
+    "pokemonId": null,
     "pokemonName": "ナゲツケサル",
     "topMoves": [
       "じしん",
@@ -29530,7 +29530,7 @@
   },
   {
     "rank": 268,
-    "pokemonId": 100943,
+    "pokemonId": null,
     "pokemonName": "マフィティフ",
     "topMoves": [
       "くらいつく",
@@ -29630,7 +29630,7 @@
   },
   {
     "rank": 269,
-    "pokemonId": 100569,
+    "pokemonId": null,
     "pokemonName": "ダストダス",
     "topMoves": [
       "だいばくはつ",
@@ -29730,7 +29730,7 @@
   },
   {
     "rank": 270,
-    "pokemonId": 100516,
+    "pokemonId": null,
     "pokemonName": "ヒヤッキー",
     "topMoves": [
       "なみのり",
@@ -29828,7 +29828,7 @@
   },
   {
     "rank": 271,
-    "pokemonId": 100842,
+    "pokemonId": null,
     "pokemonName": "タルップル",
     "topMoves": [
       "りんごさん",
@@ -29928,7 +29928,7 @@
   },
   {
     "rank": 272,
-    "pokemonId": 100828,
+    "pokemonId": null,
     "pokemonName": "フォクスライ",
     "topMoves": [
       "あくのはどう",
@@ -30028,7 +30028,7 @@
   },
   {
     "rank": 273,
-    "pokemonId": 100683,
+    "pokemonId": null,
     "pokemonName": "フレフワン",
     "topMoves": [
       "ムーンフォース",
@@ -30226,7 +30226,7 @@
   },
   {
     "rank": 275,
-    "pokemonId": 100505,
+    "pokemonId": null,
     "pokemonName": "ミルホッグ",
     "topMoves": [
       "れいとうパンチ",
@@ -30326,7 +30326,7 @@
   },
   {
     "rank": 277,
-    "pokemonId": 100765,
+    "pokemonId": null,
     "pokemonName": "ヤレユータン",
     "topMoves": [
       "トリックルーム",
@@ -30426,7 +30426,7 @@
   },
   {
     "rank": 279,
-    "pokemonId": 100512,
+    "pokemonId": null,
     "pokemonName": "ヤナッキー",
     "topMoves": [
       "リーフストーム",
@@ -30524,7 +30524,7 @@
   },
   {
     "rank": 280,
-    "pokemonId": 100841,
+    "pokemonId": null,
     "pokemonName": "アップリュー",
     "topMoves": [
       "Ｇのちから",
@@ -30624,7 +30624,7 @@
   },
   {
     "rank": 281,
-    "pokemonId": 100673,
+    "pokemonId": null,
     "pokemonName": "ゴーゴート",
     "topMoves": [
       "じゃれつく",
@@ -30722,7 +30722,7 @@
   },
   {
     "rank": 282,
-    "pokemonId": 100514,
+    "pokemonId": null,
     "pokemonName": "バオッキー",
     "topMoves": [
       "かえんほうしゃ",
@@ -31012,7 +31012,7 @@
   },
   {
     "rank": 288,
-    "pokemonId": null,
+    "pokemonId": 100053,
     "pokemonName": "ペルシアン",
     "topMoves": [
       "ねこだまし",
