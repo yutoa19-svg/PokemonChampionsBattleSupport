@@ -1,950 +1,1769 @@
 {
-  "updated_at": "2026-12-13T04:41:49.659394+00:00",
-  "total_games": 577,
+  "updated_at": "2026-12-13T10:25:12.037004+00:00",
+  "total_games": 1233,
   "search_depth": 4,
-  "avg_turns": 16.58,
+  "avg_turns": 13.85,
   "pokemon_stats": [
     {
       "pokemon_id": 100445,
       "name": "ガブリアス(通常)",
-      "games": 103,
-      "wins": 47,
-      "win_rate": 0.4563
-    },
-    {
-      "pokemon_id": 101018,
-      "name": "ブリジュラス",
-      "games": 74,
-      "wins": 34,
-      "win_rate": 0.4595
+      "games": 242,
+      "wins": 86,
+      "win_rate": 0.3557
     },
     {
       "pokemon_id": 100730,
       "name": "アシレーヌ",
-      "games": 74,
-      "wins": 35,
-      "win_rate": 0.473
+      "games": 160,
+      "wins": 61,
+      "win_rate": 0.3802
+    },
+    {
+      "pokemon_id": 101018,
+      "name": "ブリジュラス",
+      "games": 157,
+      "wins": 62,
+      "win_rate": 0.3936
     },
     {
       "pokemon_id": 100778,
       "name": "ミミッキュ",
-      "games": 72,
-      "wins": 31,
-      "win_rate": 0.4306
+      "games": 151,
+      "wins": 49,
+      "win_rate": 0.3249
     },
     {
       "pokemon_id": 100768,
       "name": "グソクムシャ(通常)",
-      "games": 66,
-      "wins": 35,
-      "win_rate": 0.5303
+      "games": 150,
+      "wins": 66,
+      "win_rate": 0.4368
     },
     {
       "pokemon_id": 100450,
       "name": "カバルドン",
-      "games": 65,
-      "wins": 26,
-      "win_rate": 0.4
-    },
-    {
-      "pokemon_id": 101000,
-      "name": "サーフゴー",
-      "games": 64,
-      "wins": 30,
-      "win_rate": 0.4688
-    },
-    {
-      "pokemon_id": 100373,
-      "name": "ボーマンダ(通常)",
-      "games": 62,
-      "wins": 22,
-      "win_rate": 0.3548
-    },
-    {
-      "pokemon_id": 100823,
-      "name": "アーマーガア",
-      "games": 60,
-      "wins": 18,
-      "win_rate": 0.3
-    },
-    {
-      "pokemon_id": 100094,
-      "name": "ゲンガー(通常)",
-      "games": 55,
-      "wins": 23,
-      "win_rate": 0.4182
+      "games": 134,
+      "wins": 38,
+      "win_rate": 0.2808
     },
     {
       "pokemon_id": 100448,
       "name": "ルカリオ(通常)",
-      "games": 55,
-      "wins": 14,
-      "win_rate": 0.2545
+      "games": 128,
+      "wins": 38,
+      "win_rate": 0.2964
     },
     {
       "pokemon_id": 100149,
       "name": "カイリュー(通常)",
-      "games": 53,
-      "wins": 22,
-      "win_rate": 0.4151
+      "games": 123,
+      "wins": 40,
+      "win_rate": 0.3208
     },
     {
-      "pokemon_id": 100812,
-      "name": "ゴリランダー",
-      "games": 53,
-      "wins": 21,
-      "win_rate": 0.3962
+      "pokemon_id": 100373,
+      "name": "ボーマンダ(通常)",
+      "games": 121,
+      "wins": 43,
+      "win_rate": 0.3512
     },
     {
-      "pokemon_id": 100670,
-      "name": "フラエッテ(えいえんのはな)",
-      "games": 52,
-      "wins": 25,
-      "win_rate": 0.4808
+      "pokemon_id": 101000,
+      "name": "サーフゴー",
+      "games": 115,
+      "wins": 48,
+      "win_rate": 0.419
+    },
+    {
+      "pokemon_id": 100823,
+      "name": "アーマーガア",
+      "games": 111,
+      "wins": 23,
+      "win_rate": 0.2071
     },
     {
       "pokemon_id": 100006,
       "name": "リザードン(通常)",
-      "games": 50,
-      "wins": 16,
-      "win_rate": 0.32
-    },
-    {
-      "pokemon_id": 100908,
-      "name": "マスカーニャ",
-      "games": 47,
-      "wins": 19,
-      "win_rate": 0.4043
+      "games": 110,
+      "wins": 28,
+      "win_rate": 0.2554
     },
     {
       "pokemon_id": 100902,
       "name": "イダイトウ(オス)",
-      "games": 45,
-      "wins": 24,
-      "win_rate": 0.5333
+      "games": 103,
+      "wins": 44,
+      "win_rate": 0.4328
     },
     {
-      "pokemon_id": 100748,
-      "name": "ドヒドイデ",
-      "games": 44,
-      "wins": 17,
-      "win_rate": 0.3864
+      "pokemon_id": 100094,
+      "name": "ゲンガー(通常)",
+      "games": 101,
+      "wins": 33,
+      "win_rate": 0.325
     },
     {
-      "pokemon_id": 100212,
-      "name": "ハッサム(通常)",
-      "games": 43,
-      "wins": 19,
-      "win_rate": 0.4419
+      "pokemon_id": 100670,
+      "name": "フラエッテ(えいえんのはな)",
+      "games": 100,
+      "wins": 34,
+      "win_rate": 0.3371
+    },
+    {
+      "pokemon_id": 100908,
+      "name": "マスカーニャ",
+      "games": 95,
+      "wins": 31,
+      "win_rate": 0.3256
     },
     {
       "pokemon_id": 100876,
       "name": "イエッサン(オス)",
-      "games": 43,
-      "wins": 18,
-      "win_rate": 0.4186
+      "games": 92,
+      "wins": 27,
+      "win_rate": 0.293
     },
     {
-      "pokemon_id": 100476,
-      "name": "メタグロス",
-      "games": 41,
-      "wins": 23,
-      "win_rate": 0.561
+      "pokemon_id": 100812,
+      "name": "ゴリランダー",
+      "games": 91,
+      "wins": 35,
+      "win_rate": 0.3832
     },
     {
       "pokemon_id": 100130,
       "name": "ギャラドス(通常)",
-      "games": 41,
-      "wins": 19,
-      "win_rate": 0.4634
+      "games": 87,
+      "wins": 33,
+      "win_rate": 0.376
     },
     {
       "pokemon_id": 100197,
       "name": "ブラッキー",
-      "games": 40,
-      "wins": 13,
-      "win_rate": 0.325
-    },
-    {
-      "pokemon_id": 100121,
-      "name": "スターミー(通常)",
-      "games": 39,
-      "wins": 22,
-      "win_rate": 0.5641
-    },
-    {
-      "pokemon_id": 100472,
-      "name": "グライオン",
-      "games": 38,
-      "wins": 9,
-      "win_rate": 0.2368
-    },
-    {
-      "pokemon_id": 100257,
-      "name": "バシャーモ(通常)",
-      "games": 37,
-      "wins": 16,
-      "win_rate": 0.4324
-    },
-    {
-      "pokemon_id": 100937,
-      "name": "ソウブレイズ",
-      "games": 36,
-      "wins": 21,
-      "win_rate": 0.5833
-    },
-    {
-      "pokemon_id": 100248,
-      "name": "バンギラス(通常)",
-      "games": 36,
+      "games": 86,
       "wins": 20,
-      "win_rate": 0.5556
+      "win_rate": 0.2342
     },
     {
-      "pokemon_id": 100998,
-      "name": "セグレイブ(通常)",
-      "games": 35,
-      "wins": 18,
-      "win_rate": 0.5143
+      "pokemon_id": 100476,
+      "name": "メタグロス",
+      "games": 86,
+      "wins": 41,
+      "win_rate": 0.4811
     },
     {
       "pokemon_id": 100681,
       "name": "ギルガルド(シールド)",
-      "games": 35,
-      "wins": 13,
-      "win_rate": 0.3714
+      "games": 86,
+      "wins": 26,
+      "win_rate": 0.3056
     },
     {
       "pokemon_id": 100983,
       "name": "ドドゲザン",
-      "games": 35,
-      "wins": 16,
-      "win_rate": 0.4571
-    },
-    {
-      "pokemon_id": 100658,
-      "name": "ゲッコウガ(通常)",
-      "games": 34,
-      "wins": 10,
-      "win_rate": 0.2941
+      "games": 83,
+      "wins": 31,
+      "win_rate": 0.3717
     },
     {
       "pokemon_id": 100894,
       "name": "レジエレキ",
-      "games": 33,
+      "games": 80,
+      "wins": 28,
+      "win_rate": 0.3526
+    },
+    {
+      "pokemon_id": 100998,
+      "name": "セグレイブ(通常)",
+      "games": 78,
+      "wins": 35,
+      "win_rate": 0.4487
+    },
+    {
+      "pokemon_id": 100937,
+      "name": "ソウブレイズ",
+      "games": 77,
+      "wins": 32,
+      "win_rate": 0.4148
+    },
+    {
+      "pokemon_id": 100748,
+      "name": "ドヒドイデ",
+      "games": 76,
+      "wins": 26,
+      "win_rate": 0.34
+    },
+    {
+      "pokemon_id": 100212,
+      "name": "ハッサム(通常)",
+      "games": 76,
+      "wins": 28,
+      "win_rate": 0.3669
+    },
+    {
+      "pokemon_id": 100248,
+      "name": "バンギラス(通常)",
+      "games": 74,
+      "wins": 30,
+      "win_rate": 0.4061
+    },
+    {
+      "pokemon_id": 100658,
+      "name": "ゲッコウガ(通常)",
+      "games": 72,
+      "wins": 26,
+      "win_rate": 0.366
+    },
+    {
+      "pokemon_id": 100472,
+      "name": "グライオン",
+      "games": 67,
       "wins": 14,
-      "win_rate": 0.4242
-    },
-    {
-      "pokemon_id": 100485,
-      "name": "ヒードラン(通常)",
-      "games": 32,
-      "wins": 14,
-      "win_rate": 0.4375
-    },
-    {
-      "pokemon_id": 100381,
-      "name": "ラティオス(通常)",
-      "games": 32,
-      "wins": 13,
-      "win_rate": 0.4062
-    },
-    {
-      "pokemon_id": 100036,
-      "name": "ピクシー(通常)",
-      "games": 31,
-      "wins": 10,
-      "win_rate": 0.3226
-    },
-    {
-      "pokemon_id": 100970,
-      "name": "キラフロル(通常)",
-      "games": 31,
-      "wins": 11,
-      "win_rate": 0.3548
+      "win_rate": 0.2033
     },
     {
       "pokemon_id": 100635,
       "name": "サザンドラ",
-      "games": 31,
-      "wins": 13,
-      "win_rate": 0.4194
+      "games": 66,
+      "wins": 29,
+      "win_rate": 0.4405
     },
     {
-      "pokemon_id": 100903,
-      "name": "オオニューラ",
-      "games": 30,
-      "wins": 11,
-      "win_rate": 0.3667
+      "pokemon_id": 100257,
+      "name": "バシャーモ(通常)",
+      "games": 64,
+      "wins": 23,
+      "win_rate": 0.3624
     },
     {
-      "pokemon_id": 100911,
-      "name": "ラウドボーン",
-      "games": 29,
-      "wins": 10,
-      "win_rate": 0.3448
-    },
-    {
-      "pokemon_id": 100952,
-      "name": "スコヴィラン(通常)",
-      "games": 28,
-      "wins": 8,
-      "win_rate": 0.2857
-    },
-    {
-      "pokemon_id": 100861,
-      "name": "オーロンゲ",
-      "games": 27,
-      "wins": 12,
-      "win_rate": 0.4444
+      "pokemon_id": 100121,
+      "name": "スターミー(通常)",
+      "games": 64,
+      "wins": 32,
+      "win_rate": 0.4987
     },
     {
       "pokemon_id": 100637,
       "name": "ウルガモス",
-      "games": 27,
-      "wins": 8,
-      "win_rate": 0.2963
-    },
-    {
-      "pokemon_id": 110706,
-      "name": "ヌメルゴン(ヒスイ)",
-      "games": 27,
-      "wins": 11,
-      "win_rate": 0.4074
+      "games": 63,
+      "wins": 15,
+      "win_rate": 0.2448
     },
     {
       "pokemon_id": 100815,
       "name": "エースバーン",
-      "games": 27,
-      "wins": 13,
-      "win_rate": 0.4815
+      "games": 62,
+      "wins": 23,
+      "win_rate": 0.3738
     },
     {
-      "pokemon_id": 100473,
-      "name": "マンムー",
-      "games": 27,
-      "wins": 9,
-      "win_rate": 0.3333
+      "pokemon_id": 100970,
+      "name": "キラフロル(通常)",
+      "games": 62,
+      "wins": 17,
+      "win_rate": 0.2802
+    },
+    {
+      "pokemon_id": 100485,
+      "name": "ヒードラン(通常)",
+      "games": 62,
+      "wins": 23,
+      "win_rate": 0.3742
     },
     {
       "pokemon_id": 100260,
       "name": "ラグラージ(通常)",
-      "games": 26,
-      "wins": 14,
-      "win_rate": 0.5385
-    },
-    {
-      "pokemon_id": 100428,
-      "name": "ミミロップ(通常)",
-      "games": 26,
-      "wins": 7,
-      "win_rate": 0.2692
-    },
-    {
-      "pokemon_id": 100026,
-      "name": "ライチュウ(通常)",
-      "games": 26,
-      "wins": 6,
-      "win_rate": 0.2308
-    },
-    {
-      "pokemon_id": 100303,
-      "name": "クチート(通常)",
-      "games": 25,
-      "wins": 15,
-      "win_rate": 0.6
-    },
-    {
-      "pokemon_id": 100939,
-      "name": "ハラバリー",
-      "games": 24,
-      "wins": 10,
-      "win_rate": 0.4167
-    },
-    {
-      "pokemon_id": 100003,
-      "name": "フシギバナ(通常)",
-      "games": 24,
-      "wins": 7,
-      "win_rate": 0.2917
-    },
-    {
-      "pokemon_id": 100923,
-      "name": "パーモット",
-      "games": 23,
-      "wins": 10,
-      "win_rate": 0.4348
-    },
-    {
-      "pokemon_id": 100887,
-      "name": "ドラパルト",
-      "games": 23,
-      "wins": 12,
-      "win_rate": 0.5217
-    },
-    {
-      "pokemon_id": 110038,
-      "name": "キュウコン(アローラ)",
-      "games": 23,
-      "wins": 6,
-      "win_rate": 0.2609
-    },
-    {
-      "pokemon_id": 100335,
-      "name": "ザングース",
-      "games": 22,
-      "wins": 6,
-      "win_rate": 0.2727
-    },
-    {
-      "pokemon_id": 110199,
-      "name": "ヤドキング(ガラル)",
-      "games": 22,
-      "wins": 6,
-      "win_rate": 0.2727
-    },
-    {
-      "pokemon_id": 100398,
-      "name": "ムクホーク(通常)",
-      "games": 22,
-      "wins": 11,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100279,
-      "name": "ペリッパー",
-      "games": 22,
-      "wins": 11,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100977,
-      "name": "ヘイラッシャ",
-      "games": 21,
-      "wins": 7,
-      "win_rate": 0.3333
+      "games": 59,
+      "wins": 25,
+      "win_rate": 0.4242
     },
     {
       "pokemon_id": 100380,
       "name": "ラティアス(通常)",
-      "games": 21,
-      "wins": 4,
-      "win_rate": 0.1905
+      "games": 58,
+      "wins": 13,
+      "win_rate": 0.217
     },
     {
-      "pokemon_id": 100858,
-      "name": "ブリムオン",
-      "games": 21,
-      "wins": 5,
-      "win_rate": 0.2381
+      "pokemon_id": 100381,
+      "name": "ラティオス(通常)",
+      "games": 58,
+      "wins": 25,
+      "win_rate": 0.4337
+    },
+    {
+      "pokemon_id": 100036,
+      "name": "ピクシー(通常)",
+      "games": 57,
+      "wins": 16,
+      "win_rate": 0.2876
+    },
+    {
+      "pokemon_id": 100861,
+      "name": "オーロンゲ",
+      "games": 56,
+      "wins": 17,
+      "win_rate": 0.3082
+    },
+    {
+      "pokemon_id": 100903,
+      "name": "オオニューラ",
+      "games": 54,
+      "wins": 18,
+      "win_rate": 0.3375
+    },
+    {
+      "pokemon_id": 100952,
+      "name": "スコヴィラン(通常)",
+      "games": 54,
+      "wins": 17,
+      "win_rate": 0.3214
+    },
+    {
+      "pokemon_id": 100335,
+      "name": "ザングース",
+      "games": 52,
+      "wins": 16,
+      "win_rate": 0.315
+    },
+    {
+      "pokemon_id": 110706,
+      "name": "ヌメルゴン(ヒスイ)",
+      "games": 52,
+      "wins": 18,
+      "win_rate": 0.3509
+    },
+    {
+      "pokemon_id": 100279,
+      "name": "ペリッパー",
+      "games": 51,
+      "wins": 17,
+      "win_rate": 0.3365
+    },
+    {
+      "pokemon_id": 100398,
+      "name": "ムクホーク(通常)",
+      "games": 51,
+      "wins": 17,
+      "win_rate": 0.3428
     },
     {
       "pokemon_id": 100143,
       "name": "カビゴン",
-      "games": 21,
-      "wins": 10,
-      "win_rate": 0.4762
+      "games": 49,
+      "wins": 15,
+      "win_rate": 0.3112
     },
     {
-      "pokemon_id": 100530,
-      "name": "ドリュウズ(通常)",
-      "games": 20,
-      "wins": 4,
+      "pokemon_id": 110038,
+      "name": "キュウコン(アローラ)",
+      "games": 48,
+      "wins": 15,
+      "win_rate": 0.3005
+    },
+    {
+      "pokemon_id": 100303,
+      "name": "クチート(通常)",
+      "games": 48,
+      "wins": 27,
+      "win_rate": 0.5597
+    },
+    {
+      "pokemon_id": 100026,
+      "name": "ライチュウ(通常)",
+      "games": 48,
+      "wins": 10,
       "win_rate": 0.2
     },
     {
-      "pokemon_id": 100895,
-      "name": "レジドラゴ",
-      "games": 20,
-      "wins": 12,
-      "win_rate": 0.6
+      "pokemon_id": 100887,
+      "name": "ドラパルト",
+      "games": 48,
+      "wins": 18,
+      "win_rate": 0.3877
     },
     {
-      "pokemon_id": 100227,
-      "name": "エアームド(通常)",
-      "games": 20,
-      "wins": 8,
-      "win_rate": 0.4
+      "pokemon_id": 100428,
+      "name": "ミミロップ(通常)",
+      "games": 46,
+      "wins": 14,
+      "win_rate": 0.2918
     },
     {
-      "pokemon_id": 100395,
-      "name": "エンペルト",
-      "games": 18,
-      "wins": 6,
-      "win_rate": 0.3333
+      "pokemon_id": 100911,
+      "name": "ラウドボーン",
+      "games": 46,
+      "wins": 15,
+      "win_rate": 0.3324
     },
     {
-      "pokemon_id": 100655,
-      "name": "マフォクシー(通常)",
-      "games": 18,
-      "wins": 8,
-      "win_rate": 0.4444
+      "pokemon_id": 100003,
+      "name": "フシギバナ(通常)",
+      "games": 46,
+      "wins": 11,
+      "win_rate": 0.2324
     },
     {
-      "pokemon_id": 100379,
-      "name": "レジスチル",
-      "games": 17,
-      "wins": 5,
-      "win_rate": 0.2941
-    },
-    {
-      "pokemon_id": 100691,
-      "name": "ドラミドロ",
-      "games": 17,
-      "wins": 6,
-      "win_rate": 0.3529
-    },
-    {
-      "pokemon_id": 100474,
-      "name": "ポリゴンz",
-      "games": 17,
-      "wins": 4,
-      "win_rate": 0.2353
+      "pokemon_id": 100473,
+      "name": "マンムー",
+      "games": 43,
+      "wins": 13,
+      "win_rate": 0.2889
     },
     {
       "pokemon_id": 100009,
       "name": "カメックス(通常)",
-      "games": 17,
+      "games": 42,
+      "wins": 15,
+      "win_rate": 0.3693
+    },
+    {
+      "pokemon_id": 100923,
+      "name": "パーモット",
+      "games": 42,
+      "wins": 16,
+      "win_rate": 0.3938
+    },
+    {
+      "pokemon_id": 100977,
+      "name": "ヘイラッシャ",
+      "games": 41,
+      "wins": 13,
+      "win_rate": 0.3087
+    },
+    {
+      "pokemon_id": 110199,
+      "name": "ヤドキング(ガラル)",
+      "games": 41,
+      "wins": 11,
+      "win_rate": 0.2608
+    },
+    {
+      "pokemon_id": 100379,
+      "name": "レジスチル",
+      "games": 40,
+      "wins": 13,
+      "win_rate": 0.3178
+    },
+    {
+      "pokemon_id": 100691,
+      "name": "ドラミドロ",
+      "games": 40,
+      "wins": 11,
+      "win_rate": 0.2675
+    },
+    {
+      "pokemon_id": 100395,
+      "name": "エンペルト",
+      "games": 40,
       "wins": 9,
-      "win_rate": 0.5294
+      "win_rate": 0.2175
     },
     {
-      "pokemon_id": 100978,
-      "name": "シャリタツ(そった)",
-      "games": 16,
-      "wins": 7,
-      "win_rate": 0.4375
-    },
-    {
-      "pokemon_id": 100359,
-      "name": "アブソル(通常)",
-      "games": 16,
-      "wins": 2,
-      "win_rate": 0.125
-    },
-    {
-      "pokemon_id": 100132,
-      "name": "メタモン",
-      "games": 16,
-      "wins": 7,
-      "win_rate": 0.4375
-    },
-    {
-      "pokemon_id": 100354,
-      "name": "ジュペッタ(通常)",
-      "games": 16,
-      "wins": 5,
-      "win_rate": 0.3125
-    },
-    {
-      "pokemon_id": 100302,
-      "name": "ヤミラミ(通常)",
-      "games": 15,
-      "wins": 3,
-      "win_rate": 0.2
-    },
-    {
-      "pokemon_id": 100584,
-      "name": "バイバニラ",
-      "games": 15,
-      "wins": 3,
-      "win_rate": 0.2
+      "pokemon_id": 100939,
+      "name": "ハラバリー",
+      "games": 40,
+      "wins": 13,
+      "win_rate": 0.3158
     },
     {
       "pokemon_id": 100350,
       "name": "ミロカロス",
-      "games": 15,
-      "wins": 3,
-      "win_rate": 0.2
+      "games": 39,
+      "wins": 8,
+      "win_rate": 0.2006
     },
     {
-      "pokemon_id": 110571,
-      "name": "ゾロアーク(ヒスイ)",
-      "games": 14,
-      "wins": 3,
-      "win_rate": 0.2143
+      "pokemon_id": 100474,
+      "name": "ポリゴンz",
+      "games": 39,
+      "wins": 10,
+      "win_rate": 0.2495
     },
     {
-      "pokemon_id": 110503,
-      "name": "ダイケンキ(ヒスイ)",
-      "games": 14,
+      "pokemon_id": 100227,
+      "name": "エアームド(通常)",
+      "games": 39,
+      "wins": 13,
+      "win_rate": 0.3229
+    },
+    {
+      "pokemon_id": 100584,
+      "name": "バイバニラ",
+      "games": 37,
       "wins": 6,
-      "win_rate": 0.4286
+      "win_rate": 0.1569
     },
     {
-      "pokemon_id": 100282,
-      "name": "サーナイト(通常)",
-      "games": 13,
-      "wins": 4,
-      "win_rate": 0.3077
+      "pokemon_id": 100655,
+      "name": "マフォクシー(通常)",
+      "games": 37,
+      "wins": 13,
+      "win_rate": 0.3662
     },
     {
-      "pokemon_id": 100115,
-      "name": "ガルーラ(通常)",
-      "games": 13,
-      "wins": 6,
-      "win_rate": 0.4615
-    },
-    {
-      "pokemon_id": 100639,
-      "name": "テラキオン",
-      "games": 13,
-      "wins": 7,
-      "win_rate": 0.5385
-    },
-    {
-      "pokemon_id": 100071,
-      "name": "ウツボット(通常)",
-      "games": 13,
-      "wins": 5,
-      "win_rate": 0.3846
+      "pokemon_id": 100858,
+      "name": "ブリムオン",
+      "games": 36,
+      "wins": 9,
+      "win_rate": 0.2428
     },
     {
       "pokemon_id": 100700,
       "name": "ニンフィア",
-      "games": 13,
-      "wins": 5,
-      "win_rate": 0.3846
+      "games": 35,
+      "wins": 13,
+      "win_rate": 0.3596
     },
     {
-      "pokemon_id": 100378,
-      "name": "レジアイス",
-      "games": 12,
-      "wins": 6,
-      "win_rate": 0.5
+      "pokemon_id": 100302,
+      "name": "ヤミラミ(通常)",
+      "games": 33,
+      "wins": 8,
+      "win_rate": 0.2349
     },
     {
-      "pokemon_id": 100545,
-      "name": "ペンドラー(通常)",
-      "games": 12,
-      "wins": 2,
-      "win_rate": 0.1667
+      "pokemon_id": 100530,
+      "name": "ドリュウズ(通常)",
+      "games": 33,
+      "wins": 13,
+      "win_rate": 0.3863
     },
     {
-      "pokemon_id": 100638,
-      "name": "コバルオン",
-      "games": 10,
-      "wins": 2,
-      "win_rate": 0.2
+      "pokemon_id": 100895,
+      "name": "レジドラゴ",
+      "games": 33,
+      "wins": 16,
+      "win_rate": 0.4981
     },
     {
-      "pokemon_id": 100956,
-      "name": "クエスパトラ",
-      "games": 10,
-      "wins": 1,
-      "win_rate": 0.1
+      "pokemon_id": 100132,
+      "name": "メタモン",
+      "games": 31,
+      "wins": 9,
+      "win_rate": 0.278
+    },
+    {
+      "pokemon_id": 100115,
+      "name": "ガルーラ(通常)",
+      "games": 30,
+      "wins": 13,
+      "win_rate": 0.4192
     },
     {
       "pokemon_id": 100475,
       "name": "エルレイド(通常)",
-      "games": 10,
-      "wins": 3,
-      "win_rate": 0.3
+      "games": 30,
+      "wins": 12,
+      "win_rate": 0.3869
     },
     {
-      "pokemon_id": 100979,
-      "name": "コノヨザル",
-      "games": 9,
-      "wins": 4,
-      "win_rate": 0.4444
+      "pokemon_id": 100354,
+      "name": "ジュペッタ(通常)",
+      "games": 30,
+      "wins": 10,
+      "win_rate": 0.3232
+    },
+    {
+      "pokemon_id": 100071,
+      "name": "ウツボット(通常)",
+      "games": 29,
+      "wins": 7,
+      "win_rate": 0.2306
+    },
+    {
+      "pokemon_id": 110503,
+      "name": "ダイケンキ(ヒスイ)",
+      "games": 29,
+      "wins": 11,
+      "win_rate": 0.3661
+    },
+    {
+      "pokemon_id": 100378,
+      "name": "レジアイス",
+      "games": 28,
+      "wins": 10,
+      "win_rate": 0.3434
+    },
+    {
+      "pokemon_id": 110571,
+      "name": "ゾロアーク(ヒスイ)",
+      "games": 28,
+      "wins": 8,
+      "win_rate": 0.2772
+    },
+    {
+      "pokemon_id": 100359,
+      "name": "アブソル(通常)",
+      "games": 26,
+      "wins": 5,
+      "win_rate": 0.1863
+    },
+    {
+      "pokemon_id": 100978,
+      "name": "シャリタツ(そった)",
+      "games": 25,
+      "wins": 11,
+      "win_rate": 0.4215
     },
     {
       "pokemon_id": 100547,
       "name": "エルフーン",
-      "games": 9,
-      "wins": 1,
-      "win_rate": 0.1111
-    },
-    {
-      "pokemon_id": 100727,
-      "name": "ガオガエン",
-      "games": 9,
-      "wins": 3,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100733,
-      "name": "ドデカバシ",
-      "games": 9,
+      "games": 24,
       "wins": 5,
-      "win_rate": 0.5556
+      "win_rate": 0.2011
     },
     {
-      "pokemon_id": 100068,
-      "name": "カイリキー",
-      "games": 8,
-      "wins": 1,
-      "win_rate": 0.125
+      "pokemon_id": 100979,
+      "name": "コノヨザル",
+      "games": 23,
+      "wins": 8,
+      "win_rate": 0.3327
     },
     {
-      "pokemon_id": 100352,
-      "name": "カクレオン",
-      "games": 8,
-      "wins": 1,
-      "win_rate": 0.125
+      "pokemon_id": 100639,
+      "name": "テラキオン",
+      "games": 23,
+      "wins": 10,
+      "win_rate": 0.4158
+    },
+    {
+      "pokemon_id": 100638,
+      "name": "コバルオン",
+      "games": 22,
+      "wins": 4,
+      "win_rate": 0.1735
+    },
+    {
+      "pokemon_id": 100956,
+      "name": "クエスパトラ",
+      "games": 22,
+      "wins": 4,
+      "win_rate": 0.1752
+    },
+    {
+      "pokemon_id": 100282,
+      "name": "サーナイト(通常)",
+      "games": 22,
+      "wins": 10,
+      "win_rate": 0.4354
+    },
+    {
+      "pokemon_id": 100545,
+      "name": "ペンドラー(通常)",
+      "games": 22,
+      "wins": 7,
+      "win_rate": 0.3061
     },
     {
       "pokemon_id": 100900,
       "name": "バサギリ",
-      "games": 7,
-      "wins": 5,
-      "win_rate": 0.7143
-    },
-    {
-      "pokemon_id": 100184,
-      "name": "マリルリ",
-      "games": 7,
-      "wins": 3,
-      "win_rate": 0.4286
-    },
-    {
-      "pokemon_id": 100752,
-      "name": "オニシズクモ",
-      "games": 7,
-      "wins": 3,
-      "win_rate": 0.4286
+      "games": 19,
+      "wins": 7,
+      "win_rate": 0.3473
     },
     {
       "pokemon_id": 100128,
       "name": "ケンタロス(通常)",
+      "games": 19,
+      "wins": 3,
+      "win_rate": 0.1508
+    },
+    {
+      "pokemon_id": 100184,
+      "name": "マリルリ",
+      "games": 18,
+      "wins": 6,
+      "win_rate": 0.3127
+    },
+    {
+      "pokemon_id": 100478,
+      "name": "ユキメノコ(通常)",
+      "games": 18,
+      "wins": 6,
+      "win_rate": 0.3335
+    },
+    {
+      "pokemon_id": 100352,
+      "name": "カクレオン",
+      "games": 17,
+      "wins": 3,
+      "win_rate": 0.1666
+    },
+    {
+      "pokemon_id": 100666,
+      "name": "ビビヨン",
+      "games": 17,
+      "wins": 7,
+      "win_rate": 0.4125
+    },
+    {
+      "pokemon_id": 100500,
+      "name": "エンブオー(通常)",
+      "games": 17,
+      "wins": 7,
+      "win_rate": 0.4139
+    },
+    {
+      "pokemon_id": 100727,
+      "name": "ガオガエン",
+      "games": 15,
+      "wins": 6,
+      "win_rate": 0.3752
+    },
+    {
+      "pokemon_id": 100377,
+      "name": "レジロック",
+      "games": 15,
+      "wins": 2,
+      "win_rate": 0.1337
+    },
+    {
+      "pokemon_id": 100068,
+      "name": "カイリキー",
+      "games": 15,
+      "wins": 3,
+      "win_rate": 0.1998
+    },
+    {
+      "pokemon_id": 110059,
+      "name": "ウインディ(ヒスイ)",
+      "games": 13,
+      "wins": 4,
+      "win_rate": 0.3067
+    },
+    {
+      "pokemon_id": 100675,
+      "name": "ゴロンダ",
+      "games": 13,
+      "wins": 9,
+      "win_rate": 0.6909
+    },
+    {
+      "pokemon_id": 100752,
+      "name": "オニシズクモ",
+      "games": 13,
+      "wins": 5,
+      "win_rate": 0.3843
+    },
+    {
+      "pokemon_id": 100733,
+      "name": "ドデカバシ",
+      "games": 12,
+      "wins": 5,
+      "win_rate": 0.3808
+    },
+    {
+      "pokemon_id": 100579,
+      "name": "ランクルス",
+      "games": 12,
+      "wins": 3,
+      "win_rate": 0.2491
+    },
+    {
+      "pokemon_id": 100186,
+      "name": "ニョロトノ",
+      "games": 12,
+      "wins": 3,
+      "win_rate": 0.2476
+    },
+    {
+      "pokemon_id": 100701,
+      "name": "ルチャブル(通常)",
+      "games": 12,
+      "wins": 5,
+      "win_rate": 0.4189
+    },
+    {
+      "pokemon_id": 100534,
+      "name": "ローブシン",
+      "games": 11,
+      "wins": 3,
+      "win_rate": 0.2728
+    },
+    {
+      "pokemon_id": 100300,
+      "name": "フライゴン",
+      "games": 11,
+      "wins": 6,
+      "win_rate": 0.5477
+    },
+    {
+      "pokemon_id": 100615,
+      "name": "フリージオ",
+      "games": 11,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100160,
+      "name": "オーダイル(通常)",
+      "games": 11,
+      "wins": 3,
+      "win_rate": 0.2726
+    },
+    {
+      "pokemon_id": 100640,
+      "name": "ビリジオン",
+      "games": 11,
+      "wins": 3,
+      "win_rate": 0.2753
+    },
+    {
+      "pokemon_id": 100945,
+      "name": "タギングル",
+      "games": 10,
+      "wins": 3,
+      "win_rate": 0.2998
+    },
+    {
+      "pokemon_id": 100959,
+      "name": "デカヌチャン",
+      "games": 10,
+      "wins": 3,
+      "win_rate": 0.2966
+    },
+    {
+      "pokemon_id": 100409,
+      "name": "ラムパルド",
+      "games": 10,
+      "wins": 2,
+      "win_rate": 0.1988
+    },
+    {
+      "pokemon_id": 100855,
+      "name": "ポットデス",
+      "games": 10,
+      "wins": 3,
+      "win_rate": 0.2957
+    },
+    {
+      "pokemon_id": 100973,
+      "name": "カラミンゴ",
+      "games": 10,
+      "wins": 3,
+      "win_rate": 0.294
+    },
+    {
+      "pokemon_id": 100358,
+      "name": "チリーン(通常)",
+      "games": 10,
+      "wins": 1,
+      "win_rate": 0.0978
+    },
+    {
+      "pokemon_id": 100870,
+      "name": "タイレーツ(通常)",
+      "games": 10,
+      "wins": 6,
+      "win_rate": 0.5978
+    },
+    {
+      "pokemon_id": 100668,
+      "name": "カエンジシ(通常)",
+      "games": 9,
+      "wins": 5,
+      "win_rate": 0.5553
+    },
+    {
+      "pokemon_id": 100693,
+      "name": "ブロスター",
+      "games": 9,
+      "wins": 4,
+      "win_rate": 0.4449
+    },
+    {
+      "pokemon_id": 101013,
+      "name": "ヤバソチャ",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.2209
+    },
+    {
+      "pokemon_id": 100038,
+      "name": "キュウコン(通常)",
+      "games": 9,
+      "wins": 1,
+      "win_rate": 0.1139
+    },
+    {
+      "pokemon_id": 120479,
+      "name": "ロトム(ウォッシュ)",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.2267
+    },
+    {
+      "pokemon_id": 100181,
+      "name": "デンリュウ(通常)",
+      "games": 9,
+      "wins": 1,
+      "win_rate": 0.111
+    },
+    {
+      "pokemon_id": 100505,
+      "name": "ミルホッグ",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.2195
+    },
+    {
+      "pokemon_id": 120658,
+      "name": "ゲッコウガ(きずなへんげ)",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.223
+    },
+    {
+      "pokemon_id": 100844,
+      "name": "サダイジャ",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.2201
+    },
+    {
+      "pokemon_id": 110902,
+      "name": "イダイトウ(メス)",
+      "games": 9,
+      "wins": 3,
+      "win_rate": 0.3353
+    },
+    {
+      "pokemon_id": 100877,
+      "name": "モルペコ(ぱんぷく)",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.223
+    },
+    {
+      "pokemon_id": 100841,
+      "name": "アップリュー",
+      "games": 9,
+      "wins": 4,
+      "win_rate": 0.4409
+    },
+    {
+      "pokemon_id": 100869,
+      "name": "マホイップ",
+      "games": 9,
+      "wins": 3,
+      "win_rate": 0.326
+    },
+    {
+      "pokemon_id": 100045,
+      "name": "ラフレシア",
+      "games": 9,
+      "wins": 3,
+      "win_rate": 0.333
+    },
+    {
+      "pokemon_id": 100713,
+      "name": "クレベース(通常)",
+      "games": 9,
+      "wins": 2,
+      "win_rate": 0.219
+    },
+    {
+      "pokemon_id": 100671,
+      "name": "フラージェス",
+      "games": 8,
+      "wins": 2,
+      "win_rate": 0.2453
+    },
+    {
+      "pokemon_id": 100497,
+      "name": "ジャローダ",
+      "games": 8,
+      "wins": 1,
+      "win_rate": 0.1279
+    },
+    {
+      "pokemon_id": 110978,
+      "name": "シャリタツ(たれた)",
+      "games": 8,
+      "wins": 3,
+      "win_rate": 0.3733
+    },
+    {
+      "pokemon_id": 100205,
+      "name": "フォレトス",
+      "games": 8,
+      "wins": 5,
+      "win_rate": 0.6285
+    },
+    {
+      "pokemon_id": 100392,
+      "name": "ゴウカザル",
+      "games": 8,
+      "wins": 5,
+      "win_rate": 0.6221
+    },
+    {
+      "pokemon_id": 100678,
+      "name": "ニャオニクス(オス)",
+      "games": 8,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100411,
+      "name": "トリデプス",
+      "games": 8,
+      "wins": 2,
+      "win_rate": 0.2462
+    },
+    {
+      "pokemon_id": 100362,
+      "name": "オニゴーリ(通常)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.281
+    },
+    {
+      "pokemon_id": 110925,
+      "name": "イッカネズミ(4ひきかぞく)",
+      "games": 7,
+      "wins": 3,
+      "win_rate": 0.4216
+    },
+    {
+      "pokemon_id": 100904,
+      "name": "ハリーマン",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.279
+    },
+    {
+      "pokemon_id": 100134,
+      "name": "シャワーズ",
+      "games": 7,
+      "wins": 1,
+      "win_rate": 0.1381
+    },
+    {
+      "pokemon_id": 100750,
+      "name": "バンバドロ",
+      "games": 7,
+      "wins": 4,
+      "win_rate": 0.5703
+    },
+    {
+      "pokemon_id": 100108,
+      "name": "チャーレム",
+      "games": 7,
+      "wins": 5,
+      "win_rate": 0.7077
+    },
+    {
+      "pokemon_id": 110157,
+      "name": "バクフーン(ヒスイ)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2797
+    },
+    {
+      "pokemon_id": 100122,
+      "name": "バリヤード",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2871
+    },
+    {
+      "pokemon_id": 100652,
+      "name": "ブリガロン(通常)",
+      "games": 7,
+      "wins": 3,
+      "win_rate": 0.4277
+    },
+    {
+      "pokemon_id": 100925,
+      "name": "イッカネズミ(3びきかぞく)",
+      "games": 7,
+      "wins": 1,
+      "win_rate": 0.1454
+    },
+    {
+      "pokemon_id": 100319,
+      "name": "サメハダー(通常)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2859
+    },
+    {
+      "pokemon_id": 100899,
+      "name": "アヤシシ",
+      "games": 7,
+      "wins": 3,
+      "win_rate": 0.4274
+    },
+    {
+      "pokemon_id": 100604,
+      "name": "シビルドン(通常)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2839
+    },
+    {
+      "pokemon_id": 100689,
+      "name": "ガメノデス(通常)",
+      "games": 7,
+      "wins": 3,
+      "win_rate": 0.4351
+    },
+    {
+      "pokemon_id": 100780,
+      "name": "ジジーロン(通常)",
+      "games": 7,
+      "wins": 1,
+      "win_rate": 0.143
+    },
+    {
+      "pokemon_id": 100470,
+      "name": "リーフィア",
+      "games": 7,
+      "wins": 1,
+      "win_rate": 0.1427
+    },
+    {
+      "pokemon_id": 130479,
+      "name": "ロトム(フロスト)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2838
+    },
+    {
+      "pokemon_id": 100687,
+      "name": "カラマネロ(通常)",
+      "games": 7,
+      "wins": 3,
+      "win_rate": 0.4272
+    },
+    {
+      "pokemon_id": 100553,
+      "name": "ワルビアル",
+      "games": 7,
+      "wins": 1,
+      "win_rate": 0.1421
+    },
+    {
+      "pokemon_id": 100871,
+      "name": "バチンウニ",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2872
+    },
+    {
+      "pokemon_id": 100471,
+      "name": "グレイシア",
+      "games": 7,
+      "wins": 3,
+      "win_rate": 0.4316
+    },
+    {
+      "pokemon_id": 100758,
+      "name": "エンニュート",
       "games": 7,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100675,
-      "name": "ゴロンダ",
+      "pokemon_id": 100699,
+      "name": "アマルルガ",
       "games": 7,
-      "wins": 5,
-      "win_rate": 0.7143
+      "wins": 2,
+      "win_rate": 0.2802
     },
     {
-      "pokemon_id": 100973,
-      "name": "カラミンゴ",
+      "pokemon_id": 100914,
+      "name": "ウェーニバル",
       "games": 7,
-      "wins": 3,
-      "win_rate": 0.4286
+      "wins": 2,
+      "win_rate": 0.2804
     },
     {
-      "pokemon_id": 100377,
-      "name": "レジロック",
+      "pokemon_id": 100351,
+      "name": "ポワルン(通常)",
       "games": 7,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100127,
+      "name": "カイロス(通常)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.283
+    },
+    {
+      "pokemon_id": 100709,
+      "name": "オーロット",
+      "games": 7,
+      "wins": 4,
+      "win_rate": 0.5699
+    },
+    {
+      "pokemon_id": 120931,
+      "name": "イキリンコ(イエローフェザー)",
+      "games": 7,
+      "wins": 2,
+      "win_rate": 0.2894
+    },
+    {
+      "pokemon_id": 100015,
+      "name": "スピアー(通常)",
+      "games": 6,
       "wins": 1,
-      "win_rate": 0.1429
+      "win_rate": 0.1679
     },
     {
-      "pokemon_id": 110059,
-      "name": "ウインディ(ヒスイ)",
+      "pokemon_id": 100711,
+      "name": "パンプジン(こだましゅ)",
       "games": 6,
-      "wins": 2,
-      "win_rate": 0.3333
+      "wins": 1,
+      "win_rate": 0.1676
     },
     {
-      "pokemon_id": 100701,
-      "name": "ルチャブル(通常)",
+      "pokemon_id": 100828,
+      "name": "フォクスライ",
       "games": 6,
       "wins": 2,
-      "win_rate": 0.3333
+      "win_rate": 0.3302
+    },
+    {
+      "pokemon_id": 100849,
+      "name": "ストリンダー(ハイ)",
+      "games": 6,
+      "wins": 1,
+      "win_rate": 0.1659
+    },
+    {
+      "pokemon_id": 100214,
+      "name": "ヘラクロス(通常)",
+      "games": 6,
+      "wins": 2,
+      "win_rate": 0.3313
+    },
+    {
+      "pokemon_id": 100461,
+      "name": "マニューラ",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.497
+    },
+    {
+      "pokemon_id": 100018,
+      "name": "ピジョット(通常)",
+      "games": 6,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 110053,
+      "name": "ペルシアン(アローラ)",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.498
+    },
+    {
+      "pokemon_id": 100336,
+      "name": "ハブネーク",
+      "games": 6,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100609,
+      "name": "シャンデラ(通常)",
+      "games": 6,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100211,
+      "name": "ハリーセン",
+      "games": 6,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 150479,
+      "name": "ロトム(カット)",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.5001
+    },
+    {
+      "pokemon_id": 110713,
+      "name": "クレベース(ヒスイ)",
+      "games": 6,
+      "wins": 5,
+      "win_rate": 0.8292
+    },
+    {
+      "pokemon_id": 120745,
+      "name": "ルガルガン(たそがれ)",
+      "games": 6,
+      "wins": 2,
+      "win_rate": 0.3306
+    },
+    {
+      "pokemon_id": 110849,
+      "name": "ストリンダー(ロー)",
+      "games": 6,
+      "wins": 2,
+      "win_rate": 0.3364
+    },
+    {
+      "pokemon_id": 100510,
+      "name": "レパルダス",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.5019
+    },
+    {
+      "pokemon_id": 100683,
+      "name": "フレフワン",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.4961
+    },
+    {
+      "pokemon_id": 100930,
+      "name": "オリーヴァ",
+      "games": 6,
+      "wins": 2,
+      "win_rate": 0.3344
+    },
+    {
+      "pokemon_id": 100514,
+      "name": "バオッキー",
+      "games": 6,
+      "wins": 1,
+      "win_rate": 0.1663
+    },
+    {
+      "pokemon_id": 100818,
+      "name": "インテレオン",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.4989
+    },
+    {
+      "pokemon_id": 100454,
+      "name": "ドクロッグ",
+      "games": 6,
+      "wins": 4,
+      "win_rate": 0.6684
+    },
+    {
+      "pokemon_id": 100569,
+      "name": "ダストダス",
+      "games": 6,
+      "wins": 3,
+      "win_rate": 0.4932
+    },
+    {
+      "pokemon_id": 130351,
+      "name": "ポワルン(ゆきぐも)",
+      "games": 6,
+      "wins": 1,
+      "win_rate": 0.1674
     },
     {
       "pokemon_id": 110479,
       "name": "ロトム(ヒート)",
       "games": 6,
       "wins": 2,
-      "win_rate": 0.3333
+      "win_rate": 0.3338
     },
     {
-      "pokemon_id": 100640,
-      "name": "ビリジオン",
+      "pokemon_id": 100943,
+      "name": "マフィティフ",
       "games": 6,
-      "wins": 1,
-      "win_rate": 0.1667
+      "wins": 0,
+      "win_rate": 0.0
     },
     {
-      "pokemon_id": 120931,
-      "name": "イキリンコ(イエローフェザー)",
-      "games": 6,
-      "wins": 1,
-      "win_rate": 0.1667
-    },
-    {
-      "pokemon_id": 100358,
-      "name": "チリーン(通常)",
-      "games": 6,
-      "wins": 1,
-      "win_rate": 0.1667
-    },
-    {
-      "pokemon_id": 100713,
-      "name": "クレベース(通常)",
-      "games": 6,
-      "wins": 2,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100045,
-      "name": "ラフレシア",
-      "games": 6,
-      "wins": 2,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100870,
-      "name": "タイレーツ(通常)",
+      "pokemon_id": 110618,
+      "name": "マッギョ(ガラル)",
       "games": 5,
-      "wins": 4,
-      "win_rate": 0.8
+      "wins": 1,
+      "win_rate": 0.2
     },
     {
-      "pokemon_id": 120479,
-      "name": "ロトム(ウォッシュ)",
+      "pokemon_id": 100784,
+      "name": "ジャラランガ",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.2005
+    },
+    {
+      "pokemon_id": 100706,
+      "name": "ヌメルゴン(通常)",
+      "games": 5,
+      "wins": 2,
+      "win_rate": 0.3991
+    },
+    {
+      "pokemon_id": 100853,
+      "name": "オトスパス",
       "games": 5,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100409,
-      "name": "ラムパルド",
+      "pokemon_id": 100934,
+      "name": "キョジオーン",
       "games": 5,
       "wins": 2,
-      "win_rate": 0.4
+      "win_rate": 0.4023
     },
     {
-      "pokemon_id": 100855,
-      "name": "ポットデス",
+      "pokemon_id": 100623,
+      "name": "ゴルーグ(通常)",
+      "games": 5,
+      "wins": 4,
+      "win_rate": 0.8022
+    },
+    {
+      "pokemon_id": 100676,
+      "name": "トリミアン",
       "games": 5,
       "wins": 2,
-      "win_rate": 0.4
+      "win_rate": 0.398
     },
     {
-      "pokemon_id": 100553,
-      "name": "ワルビアル",
+      "pokemon_id": 110351,
+      "name": "ポワルン(たいよう)",
       "games": 5,
-      "wins": 1,
-      "win_rate": 0.2
+      "wins": 2,
+      "win_rate": 0.3978
     },
     {
-      "pokemon_id": 100871,
-      "name": "バチンウニ",
+      "pokemon_id": 100503,
+      "name": "ダイケンキ(通常)",
+      "games": 5,
+      "wins": 2,
+      "win_rate": 0.395
+    },
+    {
+      "pokemon_id": 100407,
+      "name": "ロズレイド",
+      "games": 5,
+      "wins": 2,
+      "win_rate": 0.394
+    },
+    {
+      "pokemon_id": 100513,
+      "name": "タブンネ",
+      "games": 5,
+      "wins": 2,
+      "win_rate": 0.4001
+    },
+    {
+      "pokemon_id": 100865,
+      "name": "ネギガナイト",
       "games": 5,
       "wins": 1,
-      "win_rate": 0.2
+      "win_rate": 0.2041
+    },
+    {
+      "pokemon_id": 100707,
+      "name": "クレッフィ",
+      "games": 5,
+      "wins": 2,
+      "win_rate": 0.4025
+    },
+    {
+      "pokemon_id": 100866,
+      "name": "バリコオル",
+      "games": 5,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100168,
+      "name": "アリアドス",
+      "games": 5,
+      "wins": 3,
+      "win_rate": 0.6024
+    },
+    {
+      "pokemon_id": 100571,
+      "name": "ゾロアーク(通常)",
+      "games": 5,
+      "wins": 3,
+      "win_rate": 0.6005
+    },
+    {
+      "pokemon_id": 100964,
+      "name": "イルカマン(ナイーブ)",
+      "games": 5,
+      "wins": 2,
+      "win_rate": 0.3923
+    },
+    {
+      "pokemon_id": 120711,
+      "name": "パンプジン(おおだましゅ)",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.1968
+    },
+    {
+      "pokemon_id": 110678,
+      "name": "ニャオニクス(メス)",
+      "games": 5,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100981,
+      "name": "リキキリン",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.1966
+    },
+    {
+      "pokemon_id": 100025,
+      "name": "ピカチュウ",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.206
+    },
+    {
+      "pokemon_id": 110964,
+      "name": "イルカマン(マイティ)",
+      "games": 5,
+      "wins": 3,
+      "win_rate": 0.5988
+    },
+    {
+      "pokemon_id": 120978,
+      "name": "シャリタツ(のびた)",
+      "games": 5,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100724,
+      "name": "ジュナイパー(通常)",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.1992
+    },
+    {
+      "pokemon_id": 100516,
+      "name": "ヒヤッキー",
+      "games": 5,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100059,
+      "name": "ウインディ(通常)",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.1966
+    },
+    {
+      "pokemon_id": 100842,
+      "name": "タルップル",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.2071
+    },
+    {
+      "pokemon_id": 100618,
+      "name": "マッギョ(通常)",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.2022
+    },
+    {
+      "pokemon_id": 100136,
+      "name": "ブースター",
+      "games": 5,
+      "wins": 3,
+      "win_rate": 0.5936
+    },
+    {
+      "pokemon_id": 100080,
+      "name": "ヤドラン(通常)",
+      "games": 5,
+      "wins": 3,
+      "win_rate": 0.596
+    },
+    {
+      "pokemon_id": 110931,
+      "name": "イキリンコ(ブルーフェザー)",
+      "games": 5,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100863,
+      "name": "ニャイキング",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.2011
+    },
+    {
+      "pokemon_id": 100024,
+      "name": "アーボック",
+      "games": 5,
+      "wins": 1,
+      "win_rate": 0.1978
+    },
+    {
+      "pokemon_id": 110668,
+      "name": "カエンジシ(メス)",
+      "games": 5,
+      "wins": 3,
+      "win_rate": 0.5938
     },
     {
       "pokemon_id": 130128,
       "name": "ケンタロス(みず)",
       "games": 5,
       "wins": 2,
-      "win_rate": 0.4
+      "win_rate": 0.4007
     },
     {
-      "pokemon_id": 100160,
-      "name": "オーダイル(通常)",
-      "games": 5,
-      "wins": 2,
-      "win_rate": 0.4
-    },
-    {
-      "pokemon_id": 100186,
-      "name": "ニョロトノ",
-      "games": 5,
-      "wins": 3,
-      "win_rate": 0.6
-    },
-    {
-      "pokemon_id": 130351,
-      "name": "ポワルン(ゆきぐも)",
-      "games": 5,
-      "wins": 1,
-      "win_rate": 0.2
-    },
-    {
-      "pokemon_id": 100959,
-      "name": "デカヌチャン",
-      "games": 5,
-      "wins": 3,
-      "win_rate": 0.6
-    },
-    {
-      "pokemon_id": 100709,
-      "name": "オーロット",
-      "games": 5,
-      "wins": 3,
-      "win_rate": 0.6
-    },
-    {
-      "pokemon_id": 100127,
-      "name": "カイロス(通常)",
-      "games": 5,
-      "wins": 2,
-      "win_rate": 0.4
-    },
-    {
-      "pokemon_id": 100869,
-      "name": "マホイップ",
-      "games": 5,
-      "wins": 3,
-      "win_rate": 0.6
-    },
-    {
-      "pokemon_id": 100411,
-      "name": "トリデプス",
-      "games": 5,
-      "wins": 2,
-      "win_rate": 0.4
-    },
-    {
-      "pokemon_id": 100699,
-      "name": "アマルルガ",
-      "games": 5,
-      "wins": 2,
-      "win_rate": 0.4
-    },
-    {
-      "pokemon_id": 100500,
-      "name": "エンブオー(通常)",
-      "games": 5,
-      "wins": 1,
-      "win_rate": 0.2
-    },
-    {
-      "pokemon_id": 100478,
-      "name": "ユキメノコ(通常)",
-      "games": 5,
-      "wins": 2,
-      "win_rate": 0.4
-    },
-    {
-      "pokemon_id": 100615,
-      "name": "フリージオ",
-      "games": 5,
+      "pokemon_id": 100968,
+      "name": "ミミズズ",
+      "games": 4,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100841,
-      "name": "アップリュー",
-      "games": 5,
-      "wins": 3,
-      "win_rate": 0.6
-    },
-    {
-      "pokemon_id": 100579,
-      "name": "ランクルス",
+      "pokemon_id": 140479,
+      "name": "ロトム(スピン)",
       "games": 4,
       "wins": 1,
-      "win_rate": 0.25
+      "win_rate": 0.248
     },
     {
-      "pokemon_id": 110978,
-      "name": "シャリタツ(たれた)",
+      "pokemon_id": 100040,
+      "name": "プクリン",
       "games": 4,
       "wins": 2,
-      "win_rate": 0.5
+      "win_rate": 0.5034
     },
     {
-      "pokemon_id": 100229,
-      "name": "ヘルガー(通常)",
+      "pokemon_id": 100663,
+      "name": "ファイアロー",
+      "games": 4,
+      "wins": 3,
+      "win_rate": 0.7455
+    },
+    {
+      "pokemon_id": 100765,
+      "name": "ヤレユータン",
+      "games": 4,
+      "wins": 1,
+      "win_rate": 0.2555
+    },
+    {
+      "pokemon_id": 100306,
+      "name": "ボスゴドラ(通常)",
+      "games": 4,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100766,
+      "name": "ナゲツケサル",
+      "games": 4,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100065,
+      "name": "フーディン(通常)",
+      "games": 4,
+      "wins": 1,
+      "win_rate": 0.2485
+    },
+    {
+      "pokemon_id": 100715,
+      "name": "オンバーン",
+      "games": 4,
+      "wins": 2,
+      "win_rate": 0.5019
+    },
+    {
+      "pokemon_id": 130931,
+      "name": "イキリンコ(ホワイトフェザー)",
+      "games": 4,
+      "wins": 2,
+      "win_rate": 0.5022
+    },
+    {
+      "pokemon_id": 100323,
+      "name": "バクーダ(通常)",
+      "games": 4,
+      "wins": 1,
+      "win_rate": 0.2531
+    },
+    {
+      "pokemon_id": 100972,
+      "name": "ハカドッグ",
+      "games": 4,
+      "wins": 2,
+      "win_rate": 0.5025
+    },
+    {
+      "pokemon_id": 100142,
+      "name": "プテラ(通常)",
+      "games": 4,
+      "wins": 1,
+      "win_rate": 0.2488
+    },
+    {
+      "pokemon_id": 110877,
+      "name": "モルペコ(はらぺこ)",
+      "games": 4,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100486,
+      "name": "レジギガス",
+      "games": 4,
+      "wins": 2,
+      "win_rate": 0.4947
+    },
+    {
+      "pokemon_id": 100560,
+      "name": "ズルズキン(通常)",
+      "games": 4,
+      "wins": 2,
+      "win_rate": 0.5016
+    },
+    {
+      "pokemon_id": 101019,
+      "name": "カミツオロチ",
+      "games": 4,
+      "wins": 1,
+      "win_rate": 0.2456
+    },
+    {
+      "pokemon_id": 100745,
+      "name": "ルガルガン(まひる)",
+      "games": 4,
+      "wins": 1,
+      "win_rate": 0.2475
+    },
+    {
+      "pokemon_id": 100135,
+      "name": "サンダース",
+      "games": 4,
+      "wins": 2,
+      "win_rate": 0.505
+    },
+    {
+      "pokemon_id": 100083,
+      "name": "カモネギ",
       "games": 4,
       "wins": 0,
       "win_rate": 0.0
@@ -954,123 +1773,25 @@
       "name": "アマージョ",
       "games": 4,
       "wins": 2,
-      "win_rate": 0.5
+      "win_rate": 0.5025
     },
     {
-      "pokemon_id": 100454,
-      "name": "ドクロッグ",
-      "games": 4,
-      "wins": 2,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100842,
-      "name": "タルップル",
+      "pokemon_id": 100695,
+      "name": "エレザード",
       "games": 4,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100844,
-      "name": "サダイジャ",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100925,
-      "name": "イッカネズミ(3びきかぞく)",
+      "pokemon_id": 100936,
+      "name": "グレンアルマ",
       "games": 4,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100059,
-      "name": "ウインディ(通常)",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100666,
-      "name": "ビビヨン",
-      "games": 4,
-      "wins": 2,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100569,
-      "name": "ダストダス",
-      "games": 4,
-      "wins": 3,
-      "win_rate": 0.75
-    },
-    {
-      "pokemon_id": 100505,
-      "name": "ミルホッグ",
-      "games": 4,
-      "wins": 2,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100945,
-      "name": "タギングル",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100758,
-      "name": "エンニュート",
-      "games": 4,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100943,
-      "name": "マフィティフ",
-      "games": 4,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100877,
-      "name": "モルペコ(ぱんぷく)",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100080,
-      "name": "ヤドラン(通常)",
-      "games": 4,
-      "wins": 3,
-      "win_rate": 0.75
-    },
-    {
-      "pokemon_id": 100038,
-      "name": "キュウコン(通常)",
-      "games": 4,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100914,
-      "name": "ウェーニバル",
-      "games": 4,
-      "wins": 2,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 110931,
-      "name": "イキリンコ(ブルーフェザー)",
-      "games": 4,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100181,
-      "name": "デンリュウ(通常)",
+      "pokemon_id": 100229,
+      "name": "ヘルガー(通常)",
       "games": 4,
       "wins": 0,
       "win_rate": 0.0
@@ -1080,98 +1801,140 @@
       "name": "ツンベアー",
       "games": 4,
       "wins": 1,
-      "win_rate": 0.25
+      "win_rate": 0.2516
     },
     {
-      "pokemon_id": 100863,
-      "name": "ニャイキング",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100351,
-      "name": "ポワルン(通常)",
-      "games": 4,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100024,
-      "name": "アーボック",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100392,
-      "name": "ゴウカザル",
-      "games": 4,
-      "wins": 3,
-      "win_rate": 0.75
-    },
-    {
-      "pokemon_id": 100678,
-      "name": "ニャオニクス(オス)",
-      "games": 4,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 110902,
-      "name": "イダイトウ(メス)",
-      "games": 4,
-      "wins": 1,
-      "win_rate": 0.25
-    },
-    {
-      "pokemon_id": 100514,
-      "name": "バオッキー",
+      "pokemon_id": 100740,
+      "name": "ケケンカニ(通常)",
       "games": 3,
       "wins": 1,
-      "win_rate": 0.3333
+      "win_rate": 0.3367
     },
     {
-      "pokemon_id": 120978,
-      "name": "シャリタツ(のびた)",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100695,
-      "name": "エレザード",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100497,
-      "name": "ジャローダ",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100981,
-      "name": "リキキリン",
+      "pokemon_id": 100702,
+      "name": "デデンネ",
       "games": 3,
       "wins": 1,
-      "win_rate": 0.3333
+      "win_rate": 0.3276
     },
     {
-      "pokemon_id": 100470,
-      "name": "リーフィア",
+      "pokemon_id": 100685,
+      "name": "ペロリーム",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3377
+    },
+    {
+      "pokemon_id": 110128,
+      "name": "ケンタロス(かくとう)",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3257
+    },
+    {
+      "pokemon_id": 100326,
+      "name": "ブーピッグ",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3264
+    },
+    {
+      "pokemon_id": 100199,
+      "name": "ヤドキング(通常)",
       "games": 3,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100687,
-      "name": "カラマネロ(通常)",
+      "pokemon_id": 110745,
+      "name": "ルガルガン(まよなか)",
       "games": 3,
       "wins": 2,
-      "win_rate": 0.6667
+      "win_rate": 0.6703
+    },
+    {
+      "pokemon_id": 100157,
+      "name": "バクフーン(通常)",
+      "games": 3,
+      "wins": 2,
+      "win_rate": 0.6585
+    },
+    {
+      "pokemon_id": 100512,
+      "name": "ヤナッキー",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3333
+    },
+    {
+      "pokemon_id": 100578,
+      "name": "エモンガ",
+      "games": 3,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 120080,
+      "name": "ヤドラン(ガラル)",
+      "games": 3,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 110876,
+      "name": "イエッサン(メス)",
+      "games": 3,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100053,
+      "name": "ペルシアン(通常)",
+      "games": 3,
+      "wins": 2,
+      "win_rate": 0.6738
+    },
+    {
+      "pokemon_id": 100673,
+      "name": "ゴーゴート",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3318
+    },
+    {
+      "pokemon_id": 100196,
+      "name": "エーフィ",
+      "games": 3,
+      "wins": 2,
+      "win_rate": 0.668
+    },
+    {
+      "pokemon_id": 110711,
+      "name": "パンプジン(ちゅうだましゅ)",
+      "games": 3,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100208,
+      "name": "ハガネール(通常)",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3279
+    },
+    {
+      "pokemon_id": 100931,
+      "name": "イキリンコ(グリーンフェザー)",
+      "games": 3,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 130711,
+      "name": "パンプジン(ギガだましゅ)",
+      "games": 3,
+      "wins": 1,
+      "win_rate": 0.3336
     },
     {
       "pokemon_id": 120128,
@@ -1181,596 +1944,120 @@
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 110053,
-      "name": "ペルシアン(アローラ)",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 100205,
-      "name": "フォレトス",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100018,
-      "name": "ピジョット(通常)",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100510,
-      "name": "レパルダス",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 100108,
-      "name": "チャーレム",
-      "games": 3,
-      "wins": 3,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100618,
-      "name": "マッギョ(通常)",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100652,
-      "name": "ブリガロン(通常)",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 100122,
-      "name": "バリヤード",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100724,
-      "name": "ジュナイパー(通常)",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100818,
-      "name": "インテレオン",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 100604,
-      "name": "シビルドン(通常)",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 110849,
-      "name": "ストリンダー(ロー)",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 120658,
-      "name": "ゲッコウガ(きずなへんげ)",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100534,
-      "name": "ローブシン",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 120711,
-      "name": "パンプジン(おおだましゅ)",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100689,
-      "name": "ガメノデス(通常)",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 110157,
-      "name": "バクフーン(ヒスイ)",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 130479,
-      "name": "ロトム(フロスト)",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 110713,
-      "name": "クレベース(ヒスイ)",
-      "games": 3,
-      "wins": 3,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100899,
-      "name": "アヤシシ",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 100516,
-      "name": "ヒヤッキー",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100300,
-      "name": "フライゴン",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 100025,
-      "name": "ピカチュウ",
-      "games": 3,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100683,
-      "name": "フレフワン",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 100136,
-      "name": "ブースター",
-      "games": 3,
-      "wins": 3,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100471,
-      "name": "グレイシア",
-      "games": 3,
-      "wins": 1,
-      "win_rate": 0.3333
-    },
-    {
-      "pokemon_id": 110964,
-      "name": "イルカマン(マイティ)",
-      "games": 3,
-      "wins": 2,
-      "win_rate": 0.6667
-    },
-    {
-      "pokemon_id": 110668,
-      "name": "カエンジシ(メス)",
-      "games": 3,
-      "wins": 3,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100623,
-      "name": "ゴルーグ(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100336,
-      "name": "ハブネーク",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 120080,
-      "name": "ヤドラン(ガラル)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 101013,
-      "name": "ヤバソチャ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100362,
-      "name": "オニゴーリ(通常)",
-      "games": 2,
-      "wins": 2,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100486,
-      "name": "レジギガス",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100780,
-      "name": "ジジーロン(通常)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100208,
-      "name": "ハガネール(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100931,
-      "name": "イキリンコ(グリーンフェザー)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100461,
-      "name": "マニューラ",
-      "games": 2,
-      "wins": 2,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100053,
-      "name": "ペルシアン(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100142,
-      "name": "プテラ(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100904,
-      "name": "ハリーマン",
-      "games": 2,
-      "wins": 2,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100503,
-      "name": "ダイケンキ(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100323,
-      "name": "バクーダ(通常)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 150479,
-      "name": "ロトム(カット)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 101019,
-      "name": "カミツオロチ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 110351,
-      "name": "ポワルン(たいよう)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100513,
-      "name": "タブンネ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 120745,
-      "name": "ルガルガン(たそがれ)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 130931,
-      "name": "イキリンコ(ホワイトフェザー)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100214,
-      "name": "ヘラクロス(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100196,
-      "name": "エーフィ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100673,
-      "name": "ゴーゴート",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 130711,
-      "name": "パンプジン(ギガだましゅ)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100135,
-      "name": "サンダース",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100560,
-      "name": "ズルズキン(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100865,
-      "name": "ネギガナイト",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100571,
-      "name": "ゾロアーク(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100745,
-      "name": "ルガルガン(まひる)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100715,
-      "name": "オンバーン",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100707,
-      "name": "クレッフィ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100168,
-      "name": "アリアドス",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100866,
-      "name": "バリコオル",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100765,
-      "name": "ヤレユータン",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 110876,
-      "name": "イエッサン(メス)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100828,
-      "name": "フォクスライ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100134,
-      "name": "シャワーズ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 110925,
-      "name": "イッカネズミ(4ひきかぞく)",
-      "games": 2,
-      "wins": 2,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100407,
-      "name": "ロズレイド",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 110678,
-      "name": "ニャオニクス(メス)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100930,
-      "name": "オリーヴァ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
       "pokemon_id": 100389,
       "name": "ドダイトス",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100319,
-      "name": "サメハダー(通常)",
-      "games": 2,
+      "games": 3,
       "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100671,
-      "name": "フラージェス",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 110711,
-      "name": "パンプジン(ちゅうだましゅ)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100964,
-      "name": "イルカマン(ナイーブ)",
-      "games": 2,
-      "wins": 2,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100693,
-      "name": "ブロスター",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100609,
-      "name": "シャンデラ(通常)",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100668,
-      "name": "カエンジシ(通常)",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100750,
-      "name": "バンバドロ",
-      "games": 2,
-      "wins": 1,
-      "win_rate": 0.5
-    },
-    {
-      "pokemon_id": 100936,
-      "name": "グレンアルマ",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100083,
-      "name": "カモネギ",
-      "games": 2,
-      "wins": 0,
-      "win_rate": 0.0
+      "win_rate": 0.3383
     },
     {
       "pokemon_id": 110681,
       "name": "ギルガルド(ブレード)",
+      "games": 3,
+      "wins": 2,
+      "win_rate": 0.6607
+    },
+    {
+      "pokemon_id": 100310,
+      "name": "ライボルト(通常)",
+      "games": 2,
+      "wins": 1,
+      "win_rate": 0.4976
+    },
+    {
+      "pokemon_id": 100479,
+      "name": "ロトム(通常)",
       "games": 2,
       "wins": 2,
       "win_rate": 1.0
     },
     {
-      "pokemon_id": 100015,
-      "name": "スピアー(通常)",
-      "games": 1,
+      "pokemon_id": 100697,
+      "name": "ガチゴラス",
+      "games": 2,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100211,
-      "name": "ハリーセン",
-      "games": 1,
+      "pokemon_id": 100518,
+      "name": "ムシャーナ",
+      "games": 2,
       "wins": 0,
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 100784,
-      "name": "ジャラランガ",
+      "pokemon_id": 110026,
+      "name": "ライチュウ(アローラ)",
+      "games": 2,
+      "wins": 1,
+      "win_rate": 0.5072
+    },
+    {
+      "pokemon_id": 100405,
+      "name": "レントラー",
+      "games": 2,
+      "wins": 2,
+      "win_rate": 1.0
+    },
+    {
+      "pokemon_id": 100334,
+      "name": "チルタリス(通常)",
+      "games": 2,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100254,
+      "name": "ジュカイン(通常)",
+      "games": 2,
+      "wins": 1,
+      "win_rate": 0.5019
+    },
+    {
+      "pokemon_id": 100563,
+      "name": "デスカーン",
+      "games": 2,
+      "wins": 1,
+      "win_rate": 0.4866
+    },
+    {
+      "pokemon_id": 100660,
+      "name": "ホルード",
+      "games": 2,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100324,
+      "name": "コータス",
+      "games": 2,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 120351,
+      "name": "ポワルン(あまみず)",
+      "games": 2,
+      "wins": 0,
+      "win_rate": 0.0
+    },
+    {
+      "pokemon_id": 100442,
+      "name": "ミカルゲ",
+      "games": 2,
+      "wins": 1,
+      "win_rate": 0.5082
+    },
+    {
+      "pokemon_id": 100867,
+      "name": "デスバーン",
+      "games": 2,
+      "wins": 1,
+      "win_rate": 0.4924
+    },
+    {
+      "pokemon_id": 100464,
+      "name": "ドサイドン",
       "games": 1,
       "wins": 0,
       "win_rate": 0.0
@@ -1783,167 +2070,6 @@
       "win_rate": 1.0
     },
     {
-      "pokemon_id": 140479,
-      "name": "ロトム(スピン)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 110745,
-      "name": "ルガルガン(まよなか)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100676,
-      "name": "トリミアン",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100306,
-      "name": "ボスゴドラ(通常)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100324,
-      "name": "コータス",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 110026,
-      "name": "ライチュウ(アローラ)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100702,
-      "name": "デデンネ",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100065,
-      "name": "フーディン(通常)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100849,
-      "name": "ストリンダー(ハイ)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100512,
-      "name": "ヤナッキー",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 110618,
-      "name": "マッギョ(ガラル)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 110128,
-      "name": "ケンタロス(かくとう)",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100326,
-      "name": "ブーピッグ",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100199,
-      "name": "ヤドキング(通常)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100972,
-      "name": "ハカドッグ",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100663,
-      "name": "ファイアロー",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100040,
-      "name": "プクリン",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100934,
-      "name": "キョジオーン",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100685,
-      "name": "ペロリーム",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100660,
-      "name": "ホルード",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100578,
-      "name": "エモンガ",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100867,
-      "name": "デスバーン",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 100157,
-      "name": "バクフーン(通常)",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
       "pokemon_id": 100317,
       "name": "マルノーム",
       "games": 1,
@@ -1951,46 +2077,11 @@
       "win_rate": 0.0
     },
     {
-      "pokemon_id": 110877,
-      "name": "モルペコ(はらぺこ)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100766,
-      "name": "ナゲツケサル",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100563,
-      "name": "デスカーン",
-      "games": 1,
-      "wins": 1,
-      "win_rate": 1.0
-    },
-    {
       "pokemon_id": 100460,
       "name": "ユキノオー(通常)",
       "games": 1,
       "wins": 1,
       "win_rate": 1.0
-    },
-    {
-      "pokemon_id": 120351,
-      "name": "ポワルン(あまみず)",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
-    },
-    {
-      "pokemon_id": 100442,
-      "name": "ミカルゲ",
-      "games": 1,
-      "wins": 0,
-      "win_rate": 0.0
     }
   ]
 }
