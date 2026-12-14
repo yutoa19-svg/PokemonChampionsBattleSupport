@@ -65,21 +65,33 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         private const val ASSET_PATH = "databases/pokemon_master.db"
         private const val DATABASE_NAME = "pokemon_master.db"
+        private const val PREF_NAME = "master_db_meta"
+        private const val KEY_ASSET_VERSION = "asset_version"
+        // pokemon_master.db を更新したらこの番号を +1 する
+        private const val MASTER_DB_ASSET_VERSION = 5
 
         @Volatile
         private var instance: AppDatabase? = null
 
         fun getInstance(context: Context): AppDatabase {
             return instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    DATABASE_NAME,
-                )
-                    .createFromAsset(ASSET_PATH)
-                    .fallbackToDestructiveMigration()
-                    .build()
-                    .also { instance = it }
+                instance ?: run {
+                    val appContext = context.applicationContext
+                    val prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                    val savedVersion = prefs.getInt(KEY_ASSET_VERSION, 0)
+                    if (savedVersion < MASTER_DB_ASSET_VERSION) {
+                        appContext.deleteDatabase(DATABASE_NAME)
+                        prefs.edit().putInt(KEY_ASSET_VERSION, MASTER_DB_ASSET_VERSION).commit()
+                    }
+                    Room.databaseBuilder(
+                        appContext,
+                        AppDatabase::class.java,
+                        DATABASE_NAME,
+                    )
+                        .createFromAsset(ASSET_PATH)
+                        .fallbackToDestructiveMigration()
+                        .build()
+                }.also { instance = it }
             }
         }
     }

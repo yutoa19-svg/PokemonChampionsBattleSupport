@@ -568,6 +568,19 @@ def build_meta_priors(
             if ability_limit is not None and len(top_abilities) >= ability_limit:
                 break
 
+        # 性格（上位30位までは全件、31位以降は上位10件、いずれも採用率%を保持）
+        nature_limit = None if is_full_tier else 10
+        top_natures: list[str] = []
+        nature_rates: dict[str, float] = {}
+        for r in alignment_rows:
+            en_n = str(r.get("name", "")).strip().lower()
+            ja_n = NATURE_JA_MAP.get(en_n)
+            if ja_n and ja_n not in top_natures:
+                top_natures.append(ja_n)
+                nature_rates[ja_n] = round(float(r.get("percentage_value") or 0.0), 1)
+            if nature_limit is not None and len(top_natures) >= nature_limit:
+                break
+
         # 配分（上位30位までは全件、31位以降は上位10件）
         target_spreads = spread_rows if is_full_tier else spread_rows[:10]
         spreads: list[dict[str, Any]] = []
@@ -634,6 +647,8 @@ def build_meta_priors(
                 "itemRates": item_rates,
                 "topAbilities": top_abilities,
                 "abilityRates": ability_rates,
+                "topNatures": top_natures,
+                "natureRates": nature_rates,
                 "topTeammates": top_teammates,
                 "teammateRates": teammate_rates,
                 "spreads": spreads,

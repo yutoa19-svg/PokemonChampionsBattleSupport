@@ -1011,12 +1011,22 @@ class TurnResolver(
     ): List<Pair<Int, Double>> {
         if (rolls.isEmpty()) return listOf(0 to 1.0)
         if (!useFivePointRolls || rolls.size < 16) {
-            return listOf(rolls[rolls.size / 2] to 1.0)
+            // 2手目以降・複数仮説時は厳密な中央値 0.925（idx 7.5）を使用
+            val mid = if (rolls.size >= 16) (rolls[7] + rolls[8] + 1) / 2 else rolls[rolls.size / 2]
+            return listOf(mid.coerceAtMost(defender.currentHp) to 1.0)
         }
 
+        // 等間隔5段階: 0.85 (0.0), 0.8875 (3.75), 0.925 (7.5), 0.9625 (11.25), 1.00 (15.0)
+        val fivePoints = intArrayOf(
+            rolls[0],
+            (rolls[3] + rolls[4] * 3 + 2) / 4,
+            (rolls[7] + rolls[8] + 1) / 2,
+            (rolls[11] * 3 + rolls[12] + 2) / 4,
+            rolls[15],
+        )
         val grouped = LinkedHashMap<Int, Double>()
-        for (idx in FIVE_POINT_ROLL_INDICES) {
-            val dmg = rolls[idx].coerceAtMost(defender.currentHp)
+        for (raw in fivePoints) {
+            val dmg = raw.coerceAtMost(defender.currentHp)
             grouped[dmg] = (grouped[dmg] ?: 0.0) + 0.2
         }
         return grouped.entries.map { it.key to it.value }

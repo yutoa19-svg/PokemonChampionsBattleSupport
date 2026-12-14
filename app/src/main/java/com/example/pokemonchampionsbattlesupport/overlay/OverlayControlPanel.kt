@@ -55,7 +55,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.pokemonchampionsbattlesupport.data.db.AppDatabase
 import com.example.pokemonchampionsbattlesupport.data.repository.UserDataRepository
 import com.example.pokemonchampionsbattlesupport.data.userdb.UserDatabase
+import com.example.pokemonchampionsbattlesupport.data.userdb.entity.BattleMatchEntity
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.PartyEntity
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -70,6 +72,9 @@ fun OverlayControlPanel(
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val overlayState by OverlayStateHolder.state.collectAsStateWithLifecycle()
+    val allMatches by remember(context) {
+        UserDatabase.getInstance(context).battleHistoryDao().observeAllMatches()
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
 
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var hasNotificationPermission by remember { mutableStateOf(checkNotificationPermission(context)) }
@@ -124,7 +129,11 @@ fun OverlayControlPanel(
         else -> MaterialTheme.colorScheme.primary
     }
 
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -326,6 +335,112 @@ fun OverlayControlPanel(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("登録パーティ一覧を再同期", fontSize = 12.sp)
+                }
+            }
+        }
+        }
+
+        RecentBattleStatsCard(matches = allMatches)
+    }
+}
+
+@Composable
+private fun RecentBattleStatsCard(
+    matches: List<BattleMatchEntity>,
+    modifier: Modifier = Modifier,
+) {
+    val thirtyDaysMs = 30L * 24L * 60L * 60L * 1000L
+    val cutoff = remember(matches.size) { System.currentTimeMillis() - thirtyDaysMs }
+    val recentMatches = remember(matches, cutoff) {
+        matches
+            .filter { it.playedAtEpochMs >= cutoff }
+            .sortedByDescending { it.playedAtEpochMs }
+    }
+    val totalGames = recentMatches.size
+    val wins = recentMatches.count { it.isWin }
+    val losses = totalGames - wins
+    val winRatePct = if (totalGames > 0) wins * 100.0 / totalGames else null
+
+    val latestRate = remember(recentMatches, matches) {
+        recentMatches.firstOrNull { it.playerRate > 0.0 }?.playerRate
+            ?: matches.maxByOrNull { it.playedAtEpochMs }?.takeIf { it.playerRate > 0.0 }?.playerRate
+    }
+    val peakRate = remember(recentMatches) {
+        recentMatches.mapNotNull { it.playerRate.takeIf { r -> r > 0.0 } }.maxOrNull()
+    }
+
+    fun formatRate(rate: Double?): String {
+        if (rate == null) return "—"
+        return if (rate % 1.0 == 0.0) {
+            rate.toInt().toString()
+        } else {
+            String.format(Locale.US, "%.1f", rate)
+        }
+    }
+
+    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "直近30日間の戦績サマリー",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+
+            if (totalGames == 0) {
+                Text(
+                    text = "直近30日間の対戦記録はまだありません。画面解析を開始して対戦すると勝率・レートが自動で集計されます。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "勝率",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = winRatePct?.let { String.format(Locale.JAPAN, "%.1f%%", it) } ?: "—",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if ((winRatePct ?: 0.0) >= 50.0) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
+                        )
+                        Text(
+                            text = "${totalGames}戦（${wins}勝 ${losses}敗）",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        Text(
+                            text = "最新レート",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = formatRate(latestRate),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        if (peakRate != null) {
+                            Text(
+                                text = "期間最高: ${formatRate(peakRate)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
         }

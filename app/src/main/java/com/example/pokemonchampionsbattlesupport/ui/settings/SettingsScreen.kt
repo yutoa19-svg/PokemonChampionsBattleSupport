@@ -670,13 +670,7 @@ fun SettingsScreen(
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("各モードの ON / OFF", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         ModeToggleRow("解析モード（対戦オーバーレイ）", "通知からの表示・終了や選出/行動評価を有効化します", settings.analysisModeEnabled, viewModel::setAnalysisMode)
-                        HorizontalDivider()
-                        ModeToggleRow(
-                            "選出画面でパーティを自動選択",
-                            "選出画面で自分のポケモンを認識した際、一致する登録パーティを自動で選択します",
-                            settings.autoSelectPartyOnSelection,
-                            viewModel::setAutoSelectPartyOnSelection,
-                        )
+
                         HorizontalDivider()
                         ModeToggleRow("履歴モード（横画面リプレイ）", "対戦一覧・サムネイル・ターン別ログの閲覧を有効化します", settings.historyModeEnabled, viewModel::setHistoryMode)
                         HorizontalDivider()

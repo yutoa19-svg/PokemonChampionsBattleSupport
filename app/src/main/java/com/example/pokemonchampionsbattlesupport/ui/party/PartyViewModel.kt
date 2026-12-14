@@ -12,6 +12,8 @@ import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
 import com.example.pokemonchampionsbattlesupport.data.mapper.MasterDataMapper
 import com.example.pokemonchampionsbattlesupport.data.preferences.AppSettingsRepository
 import com.example.pokemonchampionsbattlesupport.data.repository.MetaPriorRegistry
+import com.example.pokemonchampionsbattlesupport.data.repository.MegaFormRegistry
+import com.example.pokemonchampionsbattlesupport.data.repository.MegaFormSpec
 import com.example.pokemonchampionsbattlesupport.data.repository.UserDataRepository
 import com.example.pokemonchampionsbattlesupport.data.userdb.UserDatabase
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.PartyEntity
@@ -110,6 +112,8 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
     private val userDb = UserDatabase.getInstance(application)
     private val settingsRepo = AppSettingsRepository.getInstance(application)
     private val metaPriorRegistry = MetaPriorRegistry(application)
+    private val megaFormRegistry = MegaFormRegistry(application)
+    private val _megaForms = MutableStateFlow<List<MegaFormSpec>>(emptyList())
     private val userRepository = UserDataRepository(
         userPokemonDao = userDb.userPokemonDao(),
         partyDao = userDb.partyDao(),
@@ -120,6 +124,13 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
     private var scoringJob: Job? = null
 
     private var cachedTypeChart: Map<Pair<Int, Int>, Double>? = null
+
+    init {
+        viewModelScope.launch {
+            megaFormRegistry.preload()
+            _megaForms.value = megaFormRegistry.allForms()
+        }
+    }
 
     private val masterLookupFlow: Flow<PartyMasterLookup> = combine(
         masterDb.pokemonDao().observeAll(),
@@ -155,8 +166,16 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
         userRepository.observeUserPokemon(),
         masterLookupFlow,
         controlsFlow,
-    ) { partyEntities, userPokemonEntities, lookup, controls ->
-        val briefs = userPokemonEntities.map { entity ->
+        _megaForms,
+    ) { partyEntities, userPokemonEntities, lookup, controls, megaForms ->
+        val sortedEntities = userPokemonEntities.sortedWith(
+            compareBy<UserPokemonEntity>(
+                { lookup.pokemonMap[it.pokemonId]?.type1Id ?: Int.MAX_VALUE },
+                { it.pokemonId % 10000 },
+                { it.pokemonId },
+            ),
+        )
+        val briefs = sortedEntities.map { entity ->
             val master = lookup.pokemonMap[entity.pokemonId]
             val nature = lookup.natureMap[entity.natureId]
             val itemName = entity.itemId?.let { lookup.itemMap[it]?.itemName }
@@ -178,8 +197,23 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
             }
             val moveNames = entity.moveIds().mapNotNull { id -> id?.let { lookup.moveMap[it]?.moveName } }
 
-            // 対応するメガストーンを持っている時のみ、編成・一覧アイコンをメガシンカ姿にする
-            val megaForm = MegaStoneHelper.resolveMegaFormEntity(
+            // 育成画面と同じロジックでメガシンカ姿を解決（DBのmega_evolutions優先＋名前フォールバック）
+            val dbMegaSpec = if (master != null && entity.itemId != null) {
+                megaForms.firstOrNull {
+                    it.basePokemonId == master.pokemonId && it.megaStoneItemId == entity.itemId
+                } ?: itemName?.let { raw ->
+                    val clean = raw.replace(" ", "").replace("　", "")
+                    megaForms.firstOrNull {
+                        it.basePokemonId == master.pokemonId &&
+                            it.megaStoneName?.replace(" ", "")?.replace("　", "") == clean
+                    }
+                }
+            } else {
+                null
+            }
+            val megaForm = dbMegaSpec?.let { spec ->
+                lookup.pokemonMap[spec.formPokemonId] ?: master?.let { spec.applyTo(it) }
+            } ?: MegaStoneHelper.resolveMegaFormEntity(
                 basePokemon = master,
                 itemName = itemName,
                 pokemonList = lookup.pokemonList,
@@ -191,10 +225,10 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
                 nickname = entity.nickname,
                 displayName = displayName,
                 pokemonName = pokemonName,
-                type1Id = master?.type1Id,
-                type2Id = master?.type2Id,
+                type1Id = megaForm?.type1Id ?: master?.type1Id,
+                type2Id = megaForm?.type2Id ?: master?.type2Id,
                 natureName = nature?.natureName ?: "不明",
-                abilityName = entity.abilityId?.let { lookup.abilityMap[it]?.abilityName },
+                abilityName = (megaForm?.ability1Id ?: entity.abilityId)?.let { lookup.abilityMap[it]?.abilityName },
                 itemId = entity.itemId,
                 itemName = itemName,
                 moveNames = moveNames,

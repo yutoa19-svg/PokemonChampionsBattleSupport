@@ -67,15 +67,19 @@ class ExpectimaxEngine(
         val baseActions = buildPlayerActions(primaryState, expandMega = true)
         if (baseActions.isEmpty()) return emptyList()
 
+        // 1探索内限定のキャッシュ（能力ランク・場状態・HP等すべてを含む BattleState をキーにする）
+        val evalCache = HashMap<BattleState, Double>(4096)
+        val policyCache = HashMap<BattleState, List<WeightedAction>>(2048)
+
         // 各仮説のルート相手行動分布を事前計算
         val oppDistPerHypothesis = validHypotheses.map { hyp ->
-            val rawDist = opponentPolicy.predictActions(hyp.state)
+            val rawDist = cachedPredictActions(hyp.state, policyCache)
             val maxBranches = if (validHypotheses.size > 1) MAX_ROOT_BRANCHES_MULTI_HYP else MAX_ROOT_BRANCHES
             pruneAndRenormalize(rawDist, maxBranches = maxBranches, minProb = 0.02)
         }
 
         if (oppDistPerHypothesis.all { it.isEmpty() }) {
-            val score = validHypotheses.sumOf { it.probability * evaluator.evaluate(it.state) }
+            val score = validHypotheses.sumOf { it.probability * cachedEvaluate(it.state, evalCache) }
             val winRate = MatchEvaluator.scoreToWinRate(score)
             val fallback = baseActions.map { ActionEvaluation(it, score, emptyList(), winRate, evaluatedDepth = 0) }
             onDepthCompleted?.invoke(0, fallback)
@@ -97,18 +101,41 @@ class ExpectimaxEngine(
                 break
             }
 
+            // 深度3以降は前深度の上位候補に絞って深掘りする（ルート段階的枝刈り）
+            val actionsToSearch = if (currentDepth >= 3 && lastCompletedResults.size > 2) {
+                val bestWr = lastCompletedResults.first().expectedWinRate
+                val maxKeep = if (currentDepth >= 5) MAX_ROOT_ACTIONS_DEPTH_5 else MAX_ROOT_ACTIONS_DEPTH_3_4
+                val kept = lastCompletedResults
+                    .filter { bestWr - it.expectedWinRate <= ROOT_PRUNE_WINRATE_MARGIN }
+                    .take(maxKeep)
+                    .map { it.action }
+                if (kept.size >= 2) kept else lastCompletedResults.take(2).map { it.action }
+            } else {
+                orderedActions
+            }
+
             val currentResults = evaluateHypothesesAtFixedDepth(
                 hypotheses = validHypotheses,
                 oppDistPerHypothesis = oppDistPerHypothesis,
-                playerActions = orderedActions,
+                playerActions = actionsToSearch,
                 depth = currentDepth,
                 deadlineNanos = if (currentDepth == 1) Long.MAX_VALUE else deadlineNanos,
                 shouldCancel = if (currentDepth == 1) ({ false }) else shouldCancel,
+                evalCache = evalCache,
+                policyCache = policyCache,
             ) ?: break
 
-            lastCompletedResults = currentResults
-            orderedActions = currentResults.map { it.action }
-            onDepthCompleted?.invoke(currentDepth, currentResults)
+            // 枝刈りして探索しなかった手も前深度の結果として末尾に保持し、UI表示の欠落を防ぐ
+            val searchedActionSet = currentResults.map { it.action }.toSet()
+            val prunedRemainder = lastCompletedResults.filter { it.action !in searchedActionSet }
+            val mergedResults = (currentResults + prunedRemainder).sortedWith(
+                compareByDescending<ActionEvaluation> { it.expectedWinRate }
+                    .thenByDescending { it.expectedScore },
+            )
+
+            lastCompletedResults = mergedResults
+            orderedActions = mergedResults.map { it.action }
+            onDepthCompleted?.invoke(currentDepth, mergedResults)
         }
 
         return lastCompletedResults
@@ -128,6 +155,8 @@ class ExpectimaxEngine(
         depth: Int,
         deadlineNanos: Long,
         shouldCancel: () -> Boolean,
+        evalCache: MutableMap<BattleState, Double>,
+        policyCache: MutableMap<BattleState, List<WeightedAction>>,
     ): List<ActionEvaluation>? {
         val evaluations = ArrayList<ActionEvaluation>(playerActions.size)
 
@@ -142,7 +171,7 @@ class ExpectimaxEngine(
                 val hyp = hypotheses[hIdx]
                 val oppDist = oppDistPerHypothesis[hIdx]
                 if (oppDist.isEmpty()) {
-                    val s = evaluator.evaluate(hyp.state)
+                    val s = cachedEvaluate(hyp.state, evalCache)
                     totalExpectedScore += hyp.probability * s
                     totalExpectedWinRate += hyp.probability * MatchEvaluator.scoreToWinRate(s)
                     continue
@@ -159,6 +188,8 @@ class ExpectimaxEngine(
                         useFivePointRolls = hypotheses.size == 1,
                         deadlineNanos = deadlineNanos,
                         shouldCancel = shouldCancel,
+                        evalCache = evalCache,
+                        policyCache = policyCache,
                     ) ?: return null
 
                     hypScore += oppWeighted.probability * pair.first
@@ -228,6 +259,8 @@ class ExpectimaxEngine(
         useFivePointRolls: Boolean = false,
         deadlineNanos: Long = Long.MAX_VALUE,
         shouldCancel: () -> Boolean = { false },
+        evalCache: MutableMap<BattleState, Double>,
+        policyCache: MutableMap<BattleState, List<WeightedAction>>,
     ): Pair<Double, Double>? {
         if (isAborted(deadlineNanos, shouldCancel)) return null
 
@@ -237,6 +270,13 @@ class ExpectimaxEngine(
             opponentAction = opponentAction,
             useFivePointRolls = useFivePointRolls,
         )
+        // 5段階乱数展開時は1分岐が 0.2*0.2=0.04 になるため再帰打ち切り閾値を下げる
+        val minProbForRecursion = if (useFivePointRolls) {
+            MIN_OUTCOME_PROB_FOR_RECURSION_FIVE_POINT
+        } else {
+            MIN_OUTCOME_PROB_FOR_RECURSION
+        }
+
         var expectedScore = 0.0
         var expectedWinRate = 0.0
         for (outcome in outcomes) {
@@ -244,12 +284,19 @@ class ExpectimaxEngine(
             val pair = if (
                 remainingDepth <= 0 ||
                 outcome.state.isTerminal ||
-                outcome.probability < MIN_OUTCOME_PROB_FOR_RECURSION
+                outcome.probability < minProbForRecursion
             ) {
-                val s = evaluator.evaluate(outcome.state)
+                val s = cachedEvaluate(outcome.state, evalCache)
                 s to MatchEvaluator.scoreToWinRate(s)
             } else {
-                bestPlayerValue(outcome.state, remainingDepth, deadlineNanos, shouldCancel) ?: return null
+                bestPlayerValue(
+                    state = outcome.state,
+                    depth = remainingDepth,
+                    deadlineNanos = deadlineNanos,
+                    shouldCancel = shouldCancel,
+                    evalCache = evalCache,
+                    policyCache = policyCache,
+                ) ?: return null
             }
             expectedScore += outcome.probability * pair.first
             expectedWinRate += outcome.probability * pair.second
@@ -262,23 +309,25 @@ class ExpectimaxEngine(
         depth: Int,
         deadlineNanos: Long,
         shouldCancel: () -> Boolean,
+        evalCache: MutableMap<BattleState, Double>,
+        policyCache: MutableMap<BattleState, List<WeightedAction>>,
     ): Pair<Double, Double>? {
         if (isAborted(deadlineNanos, shouldCancel)) return null
 
         val rawPlayerActions = buildPlayerActions(state, expandMega = false)
         if (rawPlayerActions.isEmpty()) {
-            val s = evaluator.evaluate(state)
+            val s = cachedEvaluate(state, evalCache)
             return s to MatchEvaluator.scoreToWinRate(s)
         }
 
-        val rawDist = opponentPolicy.predictActions(state)
+        val rawDist = cachedPredictActions(state, policyCache)
         val opponentDist = pruneAndRenormalize(
             rawDist,
             maxBranches = if (depth >= 2) MAX_DEEP_BRANCHES else MAX_LEAF_BRANCHES,
             minProb = MIN_DEEP_OPP_PROB,
         )
         if (opponentDist.isEmpty()) {
-            val s = evaluator.evaluate(state)
+            val s = cachedEvaluate(state, evalCache)
             return s to MatchEvaluator.scoreToWinRate(s)
         }
 
@@ -286,8 +335,10 @@ class ExpectimaxEngine(
             state = state,
             actions = rawPlayerActions,
             topOpponentAction = opponentDist.first().action,
+            evalCache = evalCache,
         )
 
+        val totalOppProb = opponentDist.sumOf { it.probability }
         var bestScore = Double.NEGATIVE_INFINITY
         var bestWinRate = Double.NEGATIVE_INFINITY
         for (pAction in prunedPlayerActions) {
@@ -295,7 +346,17 @@ class ExpectimaxEngine(
 
             var expectedScore = 0.0
             var expectedWinRate = 0.0
+            var remainingOppProb = totalOppProb
+            var cutByUpperBound = false
             for (oppWeighted in opponentDist) {
+                // Star1 上界カット: 残り全分岐が勝率100%でも暫定1位に届かない場合は打ち切る
+                if (bestWinRate > Double.NEGATIVE_INFINITY &&
+                    expectedWinRate + remainingOppProb < bestWinRate - STAR1_EPSILON
+                ) {
+                    cutByUpperBound = true
+                    break
+                }
+
                 val pair = evaluateActionPair(
                     state = state,
                     playerAction = pAction,
@@ -304,18 +365,21 @@ class ExpectimaxEngine(
                     useFivePointRolls = false,
                     deadlineNanos = deadlineNanos,
                     shouldCancel = shouldCancel,
+                    evalCache = evalCache,
+                    policyCache = policyCache,
                 ) ?: return null
 
                 expectedScore += oppWeighted.probability * pair.first
                 expectedWinRate += oppWeighted.probability * pair.second
+                remainingOppProb = (remainingOppProb - oppWeighted.probability).coerceAtLeast(0.0)
             }
-            if (expectedWinRate > bestWinRate || (expectedWinRate == bestWinRate && expectedScore > bestScore)) {
+            if (!cutByUpperBound && (expectedWinRate > bestWinRate || (expectedWinRate == bestWinRate && expectedScore > bestScore))) {
                 bestWinRate = expectedWinRate
                 bestScore = expectedScore
             }
         }
         return if (bestWinRate == Double.NEGATIVE_INFINITY) {
-            val s = evaluator.evaluate(state)
+            val s = cachedEvaluate(state, evalCache)
             s to MatchEvaluator.scoreToWinRate(s)
         } else {
             bestScore to bestWinRate.coerceIn(0.0, 1.0)
@@ -326,6 +390,7 @@ class ExpectimaxEngine(
         state: BattleState,
         actions: List<BattleAction>,
         topOpponentAction: BattleAction,
+        evalCache: MutableMap<BattleState, Double>,
     ): List<BattleAction> {
         if (actions.size <= 1) return actions
 
@@ -359,7 +424,7 @@ class ExpectimaxEngine(
                 useFivePointRolls = false,
             )
             val quickScore = outcomes.sumOf { o ->
-                if (o.probability <= 0.0) 0.0 else o.probability * evaluator.evaluate(o.state)
+                if (o.probability <= 0.0) 0.0 else o.probability * cachedEvaluate(o.state, evalCache)
             }
             action to quickScore
         }.sortedByDescending { it.second }
@@ -392,17 +457,36 @@ class ExpectimaxEngine(
         return filtered.map { it.copy(probability = it.probability / total) }
     }
 
+    private fun cachedEvaluate(
+        state: BattleState,
+        evalCache: MutableMap<BattleState, Double>,
+    ): Double {
+        return evalCache.getOrPut(state) { evaluator.evaluate(state) }
+    }
+
+    private fun cachedPredictActions(
+        state: BattleState,
+        policyCache: MutableMap<BattleState, List<WeightedAction>>,
+    ): List<WeightedAction> {
+        return policyCache.getOrPut(state) { opponentPolicy.predictActions(state) }
+    }
+
     private companion object {
         const val DEFAULT_MAX_DEPTH = 5
         const val DEFAULT_TIME_LIMIT_MS = 40_000L
         const val MAX_HYPOTHESES = 3
         const val MAX_ROOT_BRANCHES = 6
         const val MAX_ROOT_BRANCHES_MULTI_HYP = 4
+        const val MAX_ROOT_ACTIONS_DEPTH_3_4 = 4
+        const val MAX_ROOT_ACTIONS_DEPTH_5 = 3
+        const val ROOT_PRUNE_WINRATE_MARGIN = 0.18
         const val MAX_DEEP_BRANCHES = 3
         const val MAX_LEAF_BRANCHES = 2
         const val MAX_DEEP_PLAYER_ACTIONS = 3
         const val DEEP_PRUNE_SCORE_MARGIN = 70.0
         const val MIN_DEEP_OPP_PROB = 0.08
         const val MIN_OUTCOME_PROB_FOR_RECURSION = 0.08
+        const val MIN_OUTCOME_PROB_FOR_RECURSION_FIVE_POINT = 0.01
+        const val STAR1_EPSILON = 1e-6
     }
 }

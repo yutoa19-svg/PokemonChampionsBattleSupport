@@ -233,19 +233,26 @@ class UserPokemonViewModel(application: Application) : AndroidViewModel(applicat
             }
             val moves = entity.moveIds().mapNotNull { id -> id?.let { moveMap[it]?.moveName } }
 
+            val resolvedAbilityId = megaForm?.ability1Id ?: entity.abilityId
             UserPokemonListItem(
                 entity = entity,
                 displayPokemonId = megaForm?.pokemonId ?: entity.pokemonId,
                 pokemonName = pokemon?.pokemonName ?: "ID:${entity.pokemonId}",
                 natureName = nature?.natureName ?: "不明",
-                abilityName = entity.abilityId?.let { abilityMap[it]?.abilityName },
+                abilityName = resolvedAbilityId?.let { abilityMap[it]?.abilityName },
                 itemName = itemName,
                 moveNames = moves,
                 actualStats = actualStats,
                 statPoints = points,
                 evSummary = formatEvSummary(points),
             )
-        }
+        }.sortedWith(
+            compareBy<UserPokemonListItem>(
+                { pokemonMap[it.entity.pokemonId]?.type1Id ?: Int.MAX_VALUE },
+                { it.entity.pokemonId % 10000 },
+                { it.entity.pokemonId },
+            ),
+        )
 
         val selectedPokemon = editor?.pokemonId?.let { pokemonMap[it] }
         val selectedPrior = selectedPokemon?.let { findMetaPriorForPokemon(it, metaPriors) }
@@ -346,7 +353,36 @@ class UserPokemonViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun selectItem(itemId: Int?) {
-        _editorState.update { it?.copy(itemId = itemId) }
+        val catalog = uiState.value.catalog
+        val pokemonMap = catalog.pokemonList.associateBy { it.pokemonId }
+        val itemMap = catalog.itemList.associateBy { it.itemId }
+        _editorState.update { current ->
+            if (current == null) return@update null
+            val basePokemon = current.pokemonId?.let { pokemonMap[it] }
+            val itemName = itemId?.let { itemMap[it]?.itemName }
+            val megaForm = resolveMegaFormEntity(
+                basePokemon = basePokemon,
+                itemId = itemId,
+                itemName = itemName,
+                catalog = catalog,
+                pokemonMap = pokemonMap,
+            )
+            val baseAbilityIds = listOfNotNull(
+                basePokemon?.ability1Id,
+                basePokemon?.ability2Id,
+                basePokemon?.ability3Id,
+            )
+            val nextAbilityId = when {
+                megaForm != null -> megaForm.ability1Id
+                current.abilityId != null && baseAbilityIds.isNotEmpty() && current.abilityId !in baseAbilityIds ->
+                    basePokemon?.ability1Id
+                else -> current.abilityId
+            }
+            current.copy(
+                itemId = itemId,
+                abilityId = nextAbilityId,
+            )
+        }
     }
 
     fun selectMove(slotIndex: Int, moveId: Int?) {

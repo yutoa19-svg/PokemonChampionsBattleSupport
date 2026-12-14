@@ -1124,18 +1124,29 @@ private fun TeammateRankingDialog(
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.width(24.dp),
                                 )
-                                Surface(
-                                    modifier = Modifier.size(30.dp),
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = formattedMateName.firstOrNull()?.toString() ?: "?",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        )
+                                val matePokemonId = mateMeta?.pokemonId
+                                    ?: ownedCandidates.firstOrNull()?.pokemonId
+                                if (matePokemonId != null) {
+                                    PokemonIcon(
+                                        pokemonId = matePokemonId,
+                                        pokemonName = formattedMateName,
+                                        type1Id = ownedCandidates.firstOrNull()?.type1Id,
+                                        size = 34.dp,
+                                    )
+                                } else {
+                                    Surface(
+                                        modifier = Modifier.size(34.dp),
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                text = formattedMateName.firstOrNull()?.toString() ?: "?",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            )
+                                        }
                                     }
                                 }
                                 Column(modifier = Modifier.weight(1f)) {

@@ -2725,8 +2725,7 @@ class LiveBattleSessionManager(context: Context) {
         detectedPlayerSelectionSlotIds = merged.toList()
 
         val detectedIdSet = merged.filterNotNull().toSet()
-        if (settingsRepo.settings.value.autoSelectPartyOnSelection &&
-            !hasAutoMatchedPartyInSession &&
+        if (!hasAutoMatchedPartyInSession &&
             detectedIdSet.size >= 3 &&
             partyById.isNotEmpty()
         ) {

@@ -13,3 +13,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local workspace / generated artifacts
+__pycache__/
+.idea/vcs.xml
+extracted_images/
+self_play_history/
+self_play_priors_backup.json
+*.xlsx
+verify_db_abilities.py
+
+collector/work/

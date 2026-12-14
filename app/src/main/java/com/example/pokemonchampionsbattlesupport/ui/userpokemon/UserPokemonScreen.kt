@@ -801,10 +801,15 @@ private fun UserPokemonEditorContent(
                 PickerType.MOVE_3 -> 2
                 else -> 3
             }
+            val otherSelectedMoveIds = (0..3)
+                .filter { it != slotIndex }
+                .mapNotNull { editor.getMoveId(it) }
+                .toSet()
             MovePickerDialog(
                 slotNumber = slotIndex + 1,
                 learnableMoves = learnableMoves,
                 allMoves = catalog.moveList,
+                excludedMoveIds = otherSelectedMoveIds,
                 metaPrior = selectedMetaPrior,
                 onSelect = { moveId ->
                     onSelectMove(slotIndex, moveId)
@@ -1063,17 +1068,24 @@ private fun NatureUsagePickerDialog(
     var query by remember { mutableStateOf("") }
 
     val natureRateMap = remember(metaPrior, natures) {
-        if (metaPrior == null || metaPrior.spreads.isEmpty()) {
-            emptyMap()
-        } else {
-            val acc = mutableMapOf<String, Double>()
-            metaPrior.spreads.forEach { spread ->
-                val matched = natures.firstOrNull { spread.label.contains(it.natureName) }
-                if (matched != null) {
-                    acc[matched.natureName] = (acc[matched.natureName] ?: 0.0) + spread.usageRate
+        when {
+            metaPrior == null -> emptyMap()
+            metaPrior.natureRates.isNotEmpty() -> metaPrior.natureRates
+            metaPrior.topNatures.isNotEmpty() ->
+                metaPrior.topNatures.withIndex().associate { (idx, name) ->
+                    name to (100.0 - idx).coerceAtLeast(1.0)
                 }
+            metaPrior.spreads.isEmpty() -> emptyMap()
+            else -> {
+                val acc = mutableMapOf<String, Double>()
+                metaPrior.spreads.forEach { spread ->
+                    val matched = natures.firstOrNull { spread.label.contains(it.natureName) }
+                    if (matched != null) {
+                        acc[matched.natureName] = (acc[matched.natureName] ?: 0.0) + spread.usageRate
+                    }
+                }
+                acc
             }
-            acc
         }
     }
 
@@ -1649,6 +1661,7 @@ private fun MovePickerDialog(
     slotNumber: Int,
     learnableMoves: List<MoveSummary>,
     allMoves: List<MoveEntity>,
+    excludedMoveIds: Set<Int> = emptySet(),
     metaPrior: PokemonMetaPrior?,
     onSelect: (Int?) -> Unit,
     onDismiss: () -> Unit,
@@ -1660,26 +1673,28 @@ private fun MovePickerDialog(
         metaPrior?.topMoves?.withIndex()?.associate { it.value to it.index }.orEmpty()
     }
 
-    val sortedLearnable = remember(learnableMoves, moveRankIndex) {
+    val sortedLearnable = remember(learnableMoves, excludedMoveIds, moveRankIndex) {
+        val available = learnableMoves.filter { it.moveId !in excludedMoveIds }
         if (moveRankIndex.isEmpty()) {
-            learnableMoves
+            available
         } else {
-            val ranked = learnableMoves
+            val ranked = available
                 .filter { it.moveName in moveRankIndex }
                 .sortedBy { moveRankIndex[it.moveName] ?: Int.MAX_VALUE }
-            val others = learnableMoves.filter { it.moveName !in moveRankIndex }
+            val others = available.filter { it.moveName !in moveRankIndex }
             ranked + others
         }
     }
 
-    val sortedAll = remember(allMoves, moveRankIndex) {
+    val sortedAll = remember(allMoves, excludedMoveIds, moveRankIndex) {
+        val available = allMoves.filter { it.moveId !in excludedMoveIds }
         if (moveRankIndex.isEmpty()) {
-            allMoves
+            available
         } else {
-            val ranked = allMoves
+            val ranked = available
                 .filter { it.moveName in moveRankIndex }
                 .sortedBy { moveRankIndex[it.moveName] ?: Int.MAX_VALUE }
-            val others = allMoves.filter { it.moveName !in moveRankIndex }
+            val others = available.filter { it.moveName !in moveRankIndex }
             ranked + others
         }
     }

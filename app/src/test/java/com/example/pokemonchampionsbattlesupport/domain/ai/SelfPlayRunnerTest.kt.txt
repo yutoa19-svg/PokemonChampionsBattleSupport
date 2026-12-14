@@ -1,0 +1,397 @@
+package com.example.pokemonchampionsbattlesupport.domain.ai
+
+import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.StatusEntity
+import com.example.pokemonchampionsbattlesupport.domain.model.BattleParticipant
+import com.example.pokemonchampionsbattlesupport.domain.model.NatureModifier
+import com.example.pokemonchampionsbattlesupport.domain.model.StatSet
+import com.example.pokemonchampionsbattlesupport.domain.simulator.BattlePokemonState
+import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleSide
+import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleState
+import com.example.pokemonchampionsbattlesupport.domain.simulator.MegaEvolutionLookup
+import com.example.pokemonchampionsbattlesupport.domain.simulator.TeamState
+import com.example.pokemonchampionsbattlesupport.domain.simulator.TurnResolver
+import com.example.pokemonchampionsbattlesupport.domain.simulator.TypeChartLookup
+import org.junit.Test
+import java.io.File
+import java.sql.DriverManager
+import java.time.Instant
+import kotlin.random.Random
+
+class SelfPlayRunnerTest {
+
+    private data class MegaLink(
+        val itemId: Int,
+        val itemName: String,
+        val basePokemonId: Int,
+        val megaPokemonId: Int,
+    )
+
+    private data class PokemonStatsAcc(
+        val pokemonId: Int,
+        val pokemonName: String,
+        var games: Int = 0,
+        var wins: Int = 0,
+    )
+
+    @Test
+    fun runSelfPlay() {
+        val minutes = System.getProperty("selfPlayMinutes")?.toDoubleOrNull()
+            ?: (System.getProperty("selfPlayHours")?.toDoubleOrNull()?.times(60.0))
+            ?: 10.0
+        val depth = System.getProperty("searchDepth")?.toIntOrNull()?.coerceIn(1, 2) ?: 2
+        val maxTurns = System.getProperty("maxTurns")?.toIntOrNull() ?: 50
+        val outputPath = System.getProperty("outputJson") ?: "../self_play_priors.json"
+
+        val dbFile = listOf(
+            File("src/main/assets/databases/pokemon_master.db"),
+            File("app/src/main/assets/databases/pokemon_master.db"),
+        ).firstOrNull { it.exists() }
+            ?: error("pokemon_master.db が見つかりません: ${File(".").absolutePath}")
+
+        println("=== 自己対戦開始: ${minutes}分間 / depth=$depth / DB=${dbFile.path} ===")
+
+        val dbData = loadMasterData(dbFile)
+        val typeLookup = TypeChartLookup { moveType, def1, def2 ->
+            val m1 = dbData.typeChart[moveType to def1] ?: 1.0
+            val m2 = if (def2 != null && def2 != def1) dbData.typeChart[moveType to def2] ?: 1.0 else 1.0
+            m1 * m2
+        }
+
+        val megaByBaseAndItem = dbData.megaLinks.associateBy { it.basePokemonId to it.itemName }
+        val megaLookup = MegaEvolutionLookup { pokemon ->
+            val item = pokemon.participant.itemName ?: return@MegaEvolutionLookup null
+            val link = megaByBaseAndItem[pokemon.participant.pokemon.pokemonId to item]
+                ?: return@MegaEvolutionLookup null
+            val megaEntity = dbData.pokemonById[link.megaPokemonId] ?: return@MegaEvolutionLookup null
+            val megaAbility = dbData.abilityNameById[megaEntity.ability1Id]
+                ?: pokemon.participant.abilityName
+            pokemon.copy(
+                displayName = megaEntity.pokemonName,
+                participant = pokemon.participant.copy(
+                    pokemon = megaEntity,
+                    abilityName = megaAbility,
+                ),
+            )
+        }
+
+        val resolver = TurnResolver(
+            typeChart = typeLookup,
+            statusCatalog = dbData.statusById,
+            megaEvolutionLookup = megaLookup,
+        )
+        val policy = OpponentPolicy(resolver, typeLookup, OpponentPolicyProfile.STANDARD)
+        val evaluator = MatchEvaluator(resolver)
+        val engine = ExpectimaxEngine(resolver, policy, evaluator)
+
+        val basePool = dbData.pokemonById.values
+            .filter { !it.pokemonName.startsWith("メガ") && it.implemented }
+            .ifEmpty { dbData.pokemonById.values.filter { !it.pokemonName.startsWith("メガ") } }
+
+        val rng = Random(System.currentTimeMillis())
+        val statsByPokemon = HashMap<Int, PokemonStatsAcc>()
+        val startMs = System.currentTimeMillis()
+        val endMs = startMs + (minutes * 60_000.0).toLong()
+        var lastSaveMs = startMs
+
+        var totalGames = 0
+        var totalTurns = 0
+        var playerWins = 0
+        var opponentWins = 0
+        var draws = 0
+
+        while (System.currentTimeMillis() < endMs) {
+            val pTeam = buildRandomTeam(basePool, dbData, rng)
+            val oTeam = buildRandomTeam(basePool, dbData, rng)
+            var state = BattleState(
+                player = TeamState(team = pTeam, activeIndex = 0),
+                opponent = TeamState(team = oTeam, activeIndex = 0),
+                turn = 1,
+            )
+
+            while (!state.isTerminal && state.turn <= maxTurns && System.currentTimeMillis() < endMs) {
+                val pAction = engine.evaluatePlayerActions(state, depth = depth)
+                    .firstOrNull()?.action
+                    ?: state.player.legalActions().firstOrNull()
+                    ?: break
+
+                val mirrored = mirrorState(state)
+                val oAction = engine.evaluatePlayerActions(mirrored, depth = depth)
+                    .firstOrNull()?.action
+                    ?: state.opponent.legalActions().firstOrNull()
+                    ?: break
+
+                val outcomes = resolver.resolveTurn(state, pAction, oAction, useFivePointRolls = false)
+                state = sampleOutcome(outcomes, rng).state
+            }
+
+            totalGames += 1
+            totalTurns += (state.turn - 1).coerceAtLeast(1)
+            val winner = state.winner
+            when (winner) {
+                BattleSide.PLAYER -> playerWins += 1
+                BattleSide.OPPONENT -> opponentWins += 1
+                null -> draws += 1
+            }
+
+            pTeam.forEach { pk ->
+                val acc = statsByPokemon.getOrPut(pk.participant.pokemon.pokemonId) {
+                    PokemonStatsAcc(pk.participant.pokemon.pokemonId, pk.displayName)
+                }
+                acc.games += 1
+                if (winner == BattleSide.PLAYER) acc.wins += 1
+            }
+            oTeam.forEach { pk ->
+                val acc = statsByPokemon.getOrPut(pk.participant.pokemon.pokemonId) {
+                    PokemonStatsAcc(pk.participant.pokemon.pokemonId, pk.displayName)
+                }
+                acc.games += 1
+                if (winner == BattleSide.OPPONENT) acc.wins += 1
+            }
+
+            val now = System.currentTimeMillis()
+            if (totalGames % 5 == 0 || now - lastSaveMs >= 120_000L) {
+                val elapsedSec = (now - startMs) / 1000.0
+                println(
+                    "[進捗] ${totalGames}試合完了 / 経過=${String.format("%.1f", elapsedSec)}秒 " +
+                        "/ 平均${String.format("%.1f", totalTurns.toDouble() / totalGames)}T " +
+                        "/ 1試合=${String.format("%.2f", elapsedSec / totalGames)}秒",
+                )
+                savePriorsJson(File(outputPath), totalGames, depth, totalTurns, statsByPokemon)
+                lastSaveMs = now
+            }
+        }
+
+        val totalSec = ((System.currentTimeMillis() - startMs) / 1000.0).coerceAtLeast(0.1)
+        savePriorsJson(File(outputPath), totalGames, depth, totalTurns, statsByPokemon)
+        println("=== 自己対戦終了 ===")
+        println("総試合数: $totalGames (P勝=$playerWins / O勝=$opponentWins / 引分=$draws)")
+        println("経過時間: ${String.format("%.1f", totalSec)}秒 / 1試合平均: ${String.format("%.2f", totalSec / totalGames.coerceAtLeast(1))}秒")
+        println("出力先: ${File(outputPath).canonicalPath}")
+    }
+
+    private fun mirrorState(state: BattleState): BattleState = state.copy(
+        player = state.opponent,
+        opponent = state.player,
+    )
+
+    private fun sampleOutcome(
+        outcomes: List<com.example.pokemonchampionsbattlesupport.domain.simulator.TurnOutcome>,
+        rng: Random,
+    ): com.example.pokemonchampionsbattlesupport.domain.simulator.TurnOutcome {
+        val total = outcomes.sumOf { it.probability }.coerceAtLeast(1e-9)
+        var r = rng.nextDouble() * total
+        for (o in outcomes) {
+            r -= o.probability
+            if (r <= 0.0) return o
+        }
+        return outcomes.last()
+    }
+
+    private fun buildRandomTeam(
+        pool: List<PokemonEntity>,
+        db: MasterDataBundle,
+        rng: Random,
+    ): List<BattlePokemonState> {
+        val chosen = pool.shuffled(rng).take(3)
+        var megaAssigned = false
+        return chosen.map { pk ->
+            val isPhysical = pk.baseAtk >= pk.baseSpa
+            val ev = if (isPhysical) {
+                StatSet(hp = 2, attack = 32, defense = 0, spAttack = 0, spDefense = 0, speed = 32)
+            } else {
+                StatSet(hp = 2, attack = 0, defense = 0, spAttack = 32, spDefense = 0, speed = 32)
+            }
+            val megaStone = if (!megaAssigned) {
+                db.megaLinks.firstOrNull { it.basePokemonId == pk.pokemonId }?.itemName?.also { megaAssigned = true }
+            } else null
+            val itemName = megaStone ?: DEFAULT_ITEMS.random(rng)
+            val abilityName = db.abilityNameById[pk.ability1Id]
+            val moves = pickMoves(pk, db, rng)
+
+            val participant = BattleParticipant(
+                pokemon = pk,
+                level = 50,
+                iv = StatSet.MAX_IV,
+                ev = ev,
+                nature = NatureModifier(null, null),
+                itemName = itemName,
+                abilityName = abilityName,
+            )
+            BattlePokemonState(
+                displayName = pk.pokemonName,
+                participant = participant,
+                currentHp = participant.actualStats.hp,
+                moves = moves,
+            )
+        }
+    }
+
+    private fun pickMoves(pk: PokemonEntity, db: MasterDataBundle, rng: Random): List<MoveEntity> {
+        val learnedIds = db.pokemonMoveIds[pk.pokemonId].orEmpty()
+        val candidates = learnedIds.mapNotNull { db.moveById[it] }.ifEmpty { db.moveById.values.toList() }
+        val preferCat = if (pk.baseAtk >= pk.baseSpa) "物理" else "特殊"
+        val stabTypes = setOfNotNull(pk.type1Id, pk.type2Id)
+
+        val stab = candidates.filter { it.typeId in stabTypes && (it.power ?: 0) >= 60 && it.category.contains(preferCat) }
+            .sortedByDescending { it.power ?: 0 }.take(2)
+        val cov = candidates.filter { it.typeId !in stabTypes && (it.power ?: 0) >= 70 && it.category.contains(preferCat) }
+            .shuffled(rng).take(2)
+        return (stab + cov).distinctBy { it.moveId }.take(4).ifEmpty { candidates.take(4) }
+    }
+
+    private fun savePriorsJson(
+        outFile: File,
+        totalGames: Int,
+        depth: Int,
+        totalTurns: Int,
+        stats: Map<Int, PokemonStatsAcc>,
+    ) {
+        outFile.parentFile?.mkdirs()
+        val sorted = stats.values.sortedByDescending { it.games }
+        val sb = StringBuilder()
+        sb.append("{\n")
+        sb.append("  \"updated_at\": \"${Instant.now()}\",\n")
+        sb.append("  \"total_games\": $totalGames,\n")
+        sb.append("  \"search_depth\": $depth,\n")
+        sb.append("  \"avg_turns\": ${String.format("%.2f", totalTurns.toDouble() / totalGames.coerceAtLeast(1))},\n")
+        sb.append("  \"pokemon_stats\": [\n")
+        sorted.forEachIndexed { idx, s ->
+            val winRate = if (s.games > 0) s.wins.toDouble() / s.games else 0.0
+            val comma = if (idx < sorted.lastIndex) "," else ""
+            sb.append("    {\"pokemon_id\": ${s.pokemonId}, \"name\": \"${s.pokemonName}\", \"games\": ${s.games}, \"wins\": ${s.wins}, \"win_rate\": ${String.format("%.4f", winRate)}}$comma\n")
+        }
+        sb.append("  ]\n")
+        sb.append("}\n")
+        outFile.writeText(sb.toString(), Charsets.UTF_8)
+    }
+
+    private data class MasterDataBundle(
+        val pokemonById: Map<Int, PokemonEntity>,
+        val moveById: Map<Int, MoveEntity>,
+        val abilityNameById: Map<Int, String>,
+        val statusById: Map<Int, StatusEntity>,
+        val typeChart: Map<Pair<Int, Int>, Double>,
+        val pokemonMoveIds: Map<Int, List<Int>>,
+        val megaLinks: List<MegaLink>,
+    )
+
+    private fun loadMasterData(dbFile: File): MasterDataBundle {
+        val conn = DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}")
+        conn.use { c ->
+            val pokemonById = HashMap<Int, PokemonEntity>()
+            c.createStatement().executeQuery("SELECT * FROM pokemon").use { rs ->
+                while (rs.next()) {
+                    val id = rs.getInt("pokemon_id")
+                    pokemonById[id] = PokemonEntity(
+                        pokemonId = id,
+                        pokemonName = rs.getString("pokemon_name"),
+                        type1Id = rs.getInt("type1_id"),
+                        type2Id = rs.getObject("type2_id")?.let { (it as Number).toInt() },
+                        ability1Id = rs.getInt("ability1_id"),
+                        ability2Id = rs.getObject("ability2_id")?.let { (it as Number).toInt() },
+                        ability3Id = rs.getObject("ability3_id")?.let { (it as Number).toInt() },
+                        baseHp = rs.getInt("base_hp"),
+                        baseAtk = rs.getInt("base_atk"),
+                        baseDef = rs.getInt("base_def"),
+                        baseSpa = rs.getInt("base_spa"),
+                        baseSpd = rs.getInt("base_spd"),
+                        baseSpe = rs.getInt("base_spe"),
+                        weightKg = rs.getDouble("weight_kg"),
+                        implemented = rs.getInt("implemented") != 0,
+                    )
+                }
+            }
+
+            val moveById = HashMap<Int, MoveEntity>()
+            c.createStatement().executeQuery("SELECT * FROM moves").use { rs ->
+                while (rs.next()) {
+                    val id = rs.getInt("move_id")
+                    moveById[id] = MoveEntity(
+                        moveId = id,
+                        moveName = rs.getString("move_name"),
+                        typeId = rs.getInt("type_id"),
+                        category = rs.getString("category"),
+                        power = rs.getObject("power")?.let { (it as Number).toInt() },
+                        accuracy = rs.getObject("accuracy")?.let { (it as Number).toInt() },
+                        pp = rs.getInt("pp"),
+                        priority = rs.getInt("priority"),
+                        isContact = rs.getInt("is_contact") != 0,
+                        detailTags = rs.getString("detail_tags") ?: "",
+                        effectCategory = rs.getString("effect_category") ?: "NONE",
+                        effectCode = rs.getString("effect_code") ?: "NONE",
+                    )
+                }
+            }
+
+            val abilityNameById = HashMap<Int, String>()
+            c.createStatement().executeQuery("SELECT ability_id, ability_name FROM abilities").use { rs ->
+                while (rs.next()) abilityNameById[rs.getInt("ability_id")] = rs.getString("ability_name")
+            }
+
+            val statusById = HashMap<Int, StatusEntity>()
+            c.createStatement().executeQuery("SELECT * FROM statuses").use { rs ->
+                while (rs.next()) {
+                    val id = rs.getInt("status_id")
+                    statusById[id] = StatusEntity(
+                        statusId = id,
+                        statusName = rs.getString("status_name"),
+                        target = rs.getString("target"),
+                        duration = rs.getString("duration"),
+                        defaultTurns = rs.getObject("default_turns")?.let { (it as Number).toInt() },
+                        resetOnSwitch = rs.getInt("reset_on_switch") != 0,
+                        isMajorAilment = rs.getInt("is_major_ailment") != 0,
+                        managementType = rs.getString("management_type"),
+                        colorHex = rs.getString("color_hex"),
+                        effect = rs.getString("effect"),
+                        clearCondition = rs.getString("clear_condition"),
+                    )
+                }
+            }
+
+            val typeChart = HashMap<Pair<Int, Int>, Double>()
+            c.createStatement().executeQuery("SELECT * FROM type_chart").use { rs ->
+                while (rs.next()) {
+                    typeChart[rs.getInt(1) to rs.getInt(2)] = rs.getDouble(3)
+                }
+            }
+
+            val pokemonMoveIds = HashMap<Int, MutableList<Int>>()
+            c.createStatement().executeQuery("SELECT pokemon_id, move_id FROM pokemon_moves").use { rs ->
+                while (rs.next()) {
+                    pokemonMoveIds.getOrPut(rs.getInt("pokemon_id")) { mutableListOf() }.add(rs.getInt("move_id"))
+                }
+            }
+
+            val megaLinks = mutableListOf<MegaLink>()
+            c.createStatement().executeQuery(
+                """
+                SELECT me.item_id, i.item_name, me.base_pokemon_id, me.mega_pokemon_id
+                FROM mega_evolutions me
+                INNER JOIN items i ON i.item_id = me.item_id
+                """.trimIndent(),
+            ).use { rs ->
+                while (rs.next()) {
+                    megaLinks.add(
+                        MegaLink(
+                            itemId = rs.getInt("item_id"),
+                            itemName = rs.getString("item_name"),
+                            basePokemonId = rs.getInt("base_pokemon_id"),
+                            megaPokemonId = rs.getInt("mega_pokemon_id"),
+                        ),
+                    )
+                }
+            }
+
+            return MasterDataBundle(pokemonById, moveById, abilityNameById, statusById, typeChart, pokemonMoveIds, megaLinks)
+        }
+    }
+
+    private companion object {
+        val DEFAULT_ITEMS = listOf(
+            "きあいのタスキ", "いのちのたま", "こだわりスカーフ", "こだわりハチマキ",
+            "こだわりメガネ", "とつげきチョッキ", "たべのこし", "オボンのみ", "ゴツゴツメット",
+        )
+    }
+}
