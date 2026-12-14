@@ -1721,7 +1721,7 @@ def choose_best_action(db: MasterDB, pt: SimTeam, ot: SimTeam, field: FieldState
     opp_dist = predict_opp_actions(db, pt, ot, field, max_branches=4 if effective_depth >= 2 else 5)
     total_opp_prob = sum(prob for _, prob in opp_dist)
 
-    # 深い探索時は1手目の中央値評価で事前ソートし、Star1上界カットの効率を上げる
+    # 深い探索時は1手目の中央値評価で事前ソートし、深度4以上は上位4手に絞る
     if effective_depth >= 2 and len(p_actions) > 2:
         top_oa = opp_dist[0][0]
         p_actions = sorted(
@@ -1729,6 +1729,8 @@ def choose_best_action(db: MasterDB, pt: SimTeam, ot: SimTeam, field: FieldState
             key=lambda a: evaluate_state(*step_turn(db, pt, ot, field, a, top_oa, rng=None, roll_mult=0.925)),
             reverse=True,
         )
+        if effective_depth >= 4 and len(p_actions) > 4:
+            p_actions = p_actions[:4]
 
     v_upper = _node_upper_bound(ot, effective_depth)
     best_act = p_actions[0]
@@ -1743,16 +1745,30 @@ def choose_best_action(db: MasterDB, pt: SimTeam, ot: SimTeam, field: FieldState
                 cut = True
                 break
 
-            # ルート層は等間隔5段階乱数を展開し、同一盤面になったロールは重みを合算して重複探索を防ぐ
+            # 最小(0.85)と最大(1.0)で撃破数が変わる乱数KO圏内のみ5段階展開し、通常時は中央値(0.925)1本で高速化
             merged_outcomes: Dict[tuple, Tuple[SimTeam, SimTeam, FieldState, float]] = {}
-            for r_mult in FIVE_POINT_ROLLS:
-                nt_p, nt_o, nt_f = step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=r_mult)
-                s_key = make_state_key(nt_p, nt_o, nt_f)
-                prev = merged_outcomes.get(s_key)
-                if prev is None:
-                    merged_outcomes[s_key] = (nt_p, nt_o, nt_f, 0.2)
-                else:
-                    merged_outcomes[s_key] = (prev[0], prev[1], prev[2], prev[3] + 0.2)
+            min_p, min_o, min_f = step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=0.85)
+            max_p, max_o, max_f = step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=1.0)
+            ko_varies = (min_p.alive_count != max_p.alive_count) or (min_o.alive_count != max_o.alive_count)
+
+            if not ko_varies:
+                mid_p, mid_o, mid_f = step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=0.925)
+                merged_outcomes[make_state_key(mid_p, mid_o, mid_f)] = (mid_p, mid_o, mid_f, 1.0)
+            else:
+                samples = [
+                    (min_p, min_o, min_f),
+                    step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=0.8875),
+                    step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=0.925),
+                    step_turn(db, pt, ot, field, pa, oa, rng=None, roll_mult=0.9625),
+                    (max_p, max_o, max_f),
+                ]
+                for nt_p, nt_o, nt_f in samples:
+                    s_key = make_state_key(nt_p, nt_o, nt_f)
+                    prev = merged_outcomes.get(s_key)
+                    if prev is None:
+                        merged_outcomes[s_key] = (nt_p, nt_o, nt_f, 0.2)
+                    else:
+                        merged_outcomes[s_key] = (prev[0], prev[1], prev[2], prev[3] + 0.2)
 
             pair_val = 0.0
             for s_key, (nt_p, nt_o, nt_f, w) in merged_outcomes.items():
@@ -1948,30 +1964,45 @@ def load_top_teams(top_teams_path: Path, db: MasterDB) -> List[TopTeamEntry]:
             members_raw = team_obj
             rank = idx + 1
 
+        if len(members_raw) < 6:
+            continue
+
         built: List[SimPokemon] = []
-        for m in members_raw:
+        valid_team = True
+        for m in members_raw[:6]:
             pk = None
             if m.get("pokemon_id") is not None:
                 pk = db.pokemon_by_id.get(int(m["pokemon_id"]))
             if pk is None and m.get("name"):
                 pk = db.pokemon_by_norm.get(norm_name(str(m["name"])))
             if pk is None:
-                continue
+                valid_team = False
+                break
 
-            ev = m.get("ev", {})
+            ev = m.get("ev") or {}
+            ev_total = sum(int(ev.get(k, 0) or 0) for k in ("hp", "atk", "def", "spa", "spd", "spe"))
             nat_name = str(m.get("nature", "")).strip()
+            item_name = str(m.get("item") or "").strip()
+            raw_moves = [str(x).strip() for x in (m.get("moves") or []) if str(x).strip()]
+
+            # 努力値・性格・持ち物・技構成のいずれかが欠損している構築は除外
+            if ev_total <= 0 or not nat_name or not item_name:
+                valid_team = False
+                break
+            if len(raw_moves) < 4 and pk.name not in ("メタモン", "アンノーン"):
+                valid_team = False
+                break
+
             nat_up, nat_down = NATURE_TABLE.get(nat_name, (parse_stat_code(m.get("natureUp")), parse_stat_code(m.get("natureDown"))))
 
             moves: List[MoveMaster] = []
-            for mv_name in m.get("moves", []):
-                mv = db.move_by_norm.get(norm_name(str(mv_name)))
+            for mv_name in raw_moves:
+                mv = db.move_by_norm.get(norm_name(mv_name))
                 if mv:
                     moves.append(mv)
             if not moves:
-                learned = db.pokemon_moves.get(pk.pokemon_id, [])
-                moves = [db.move_by_id[mid] for mid in learned if mid in db.move_by_id and db.move_by_id[mid].power > 0][:4]
-            if not moves:
-                continue
+                valid_team = False
+                break
 
             ability = str(m.get("ability") or (db.ability_name_by_id.get(pk.ability1_id, "") if pk.ability1_id else ""))
             built.append(
@@ -1979,19 +2010,19 @@ def load_top_teams(top_teams_path: Path, db: MasterDB) -> List[TopTeamEntry]:
                     base_id=pk.pokemon_id,
                     master=pk,
                     ability=ability,
-                    item=m.get("item"),
+                    item=item_name,
                     moves=moves[:4],
-                    ev_hp=ev_to_champions_pts(int(ev.get("hp", 0))),
-                    ev_atk=ev_to_champions_pts(int(ev.get("atk", 0))),
-                    ev_def=ev_to_champions_pts(int(ev.get("def", 0))),
-                    ev_spa=ev_to_champions_pts(int(ev.get("spa", 0))),
-                    ev_spd=ev_to_champions_pts(int(ev.get("spd", 0))),
-                    ev_spe=ev_to_champions_pts(int(ev.get("spe", 0))),
+                    ev_hp=ev_to_champions_pts(int(ev.get("hp", 0) or 0)),
+                    ev_atk=ev_to_champions_pts(int(ev.get("atk", 0) or 0)),
+                    ev_def=ev_to_champions_pts(int(ev.get("def", 0) or 0)),
+                    ev_spa=ev_to_champions_pts(int(ev.get("spa", 0) or 0)),
+                    ev_spd=ev_to_champions_pts(int(ev.get("spd", 0) or 0)),
+                    ev_spe=ev_to_champions_pts(int(ev.get("spe", 0) or 0)),
                     nature_up=nat_up,
                     nature_down=nat_down,
                 )
             )
-        if len(built) >= 3:
+        if valid_team and len(built) == 6:
             teams.append(TopTeamEntry(team_idx=idx, rank=rank, members=built))
     return teams
 
@@ -2477,8 +2508,18 @@ def generate_matchup_rosters(
     top_teams: List[TopTeamEntry],
     rng: random.Random,
 ) -> Tuple[List[SimPokemon], List[SimPokemon]]:
-    p_use_top = bool(top_teams) and (rng.random() < 0.50)
-    o_use_top = bool(top_teams) and (rng.random() < 0.50)
+    if top_teams:
+        r = rng.random()
+        if r < 0.20:
+            p_use_top, o_use_top = True, True      # 上位構築 vs 上位構築 (20%)
+        elif r < 0.30:
+            p_use_top, o_use_top = True, False     # 上位構築 vs 使用率ベース (10%)
+        elif r < 0.40:
+            p_use_top, o_use_top = False, True     # 使用率ベース vs 上位構築 (10%)
+        else:
+            p_use_top, o_use_top = False, False    # 使用率ベース vs 使用率ベース (60%)
+    else:
+        p_use_top, o_use_top = False, False
 
     p_entry: Optional[TopTeamEntry] = None
     if p_use_top:
@@ -2582,6 +2623,10 @@ def worker_loop(
             oa = choose_best_action(db, ot, pt, field, depth)
             pt, ot, field = step_turn(db, pt, ot, field, pa, oa, rng=rng)
             turn += 1
+
+        if not pt.is_defeated and not ot.is_defeated and turn < max_turns:
+            # ?????????????????????????????
+            break
 
         games += 1
         turns_sum += max(1, turn)
@@ -2973,7 +3018,7 @@ def main() -> None:
     bootstrap_history_if_needed(history_dir, out_path, args.max_games)
 
     mode_desc = (
-        f"上位構築({len(top_teams)}PT・同順位除外):50% / 制約付き使用率生成({len(meta_pool)}体):50%"
+        f"上位vs上位({len(top_teams)}PT・欠陥/同順位除外):20% / 上位vs使用率:20% / 使用率vs使用率({len(meta_pool)}体):60%"
         if top_teams else
         f"上位構築なし -> 制約付き使用率生成({len(meta_pool)}体):100%"
     )
