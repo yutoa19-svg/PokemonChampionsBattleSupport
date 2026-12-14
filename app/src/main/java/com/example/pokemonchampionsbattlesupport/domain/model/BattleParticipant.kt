@@ -39,7 +39,7 @@ data class BattleParticipant(
     val actualStats: StatSet
         get() = StatCalculator.calculateActualStats(
             base = baseStats,
-            iv = iv,
+            iv = StatSet.MAX_IV,
             ev = ev,
             nature = nature,
             level = level,

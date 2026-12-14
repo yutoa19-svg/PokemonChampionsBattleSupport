@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +28,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,7 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
@@ -48,6 +52,13 @@ import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
 import com.example.pokemonchampionsbattlesupport.data.mapper.MasterDataMapper
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.UserPokemonEntity
 import com.example.pokemonchampionsbattlesupport.domain.model.StatType
+import com.example.pokemonchampionsbattlesupport.ui.common.PokemonIcon
+import com.example.pokemonchampionsbattlesupport.ui.common.PokemonTypeBadgeImage
+import com.example.pokemonchampionsbattlesupport.ui.common.PokemonTypeFilterBar
+import com.example.pokemonchampionsbattlesupport.ui.common.containsNormalizedJapanese
+import com.example.pokemonchampionsbattlesupport.ui.common.formatPokemonDisplayName
+import com.example.pokemonchampionsbattlesupport.ui.common.matchesTypeFilter
+import com.example.pokemonchampionsbattlesupport.ui.common.toggleTypeFilterSelection
 
 private enum class CalcPicker {
     ATTACKER_POKEMON,
@@ -327,7 +338,7 @@ private fun CombatantCard(
                 )
             } else {
                 Text(
-                    text = resolved.label,
+                    text = formatPokemonDisplayName(resolved.label),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
@@ -489,11 +500,17 @@ private fun MoveAndModifierCard(
                 )
             } else {
                 val powerText = selectedMove.power?.toString() ?: "-"
-                Text(
-                    text = "${selectedMove.moveName}（${selectedMove.category} / 威力 $powerText）",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PokemonTypeBadgeImage(typeId = selectedMove.typeId, height = 18.dp)
+                    Text(
+                        text = "${selectedMove.moveName}（${selectedMove.category} / 威力 $powerText）",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
 
             if (registeredIds.isNotEmpty()) {
@@ -570,12 +587,61 @@ private fun CombatantPickerDialog(
 ) {
     var fromBox by remember(userPokemonList) { mutableStateOf(userPokemonList.isNotEmpty()) }
     var query by remember { mutableStateOf("") }
+    var selectedTypeIds by remember { mutableStateOf(emptyList<Int>()) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val filteredBox = remember(query, selectedTypeIds, userPokemonList, pokemonMap) {
+        val q = query.trim()
+        userPokemonList.filter { up ->
+            val master = pokemonMap[up.pokemonId]
+            val typeOk = matchesTypeFilter(
+                type1Id = master?.type1Id,
+                type2Id = master?.type2Id,
+                selectedTypeIds = selectedTypeIds,
+            )
+            val rawName = master?.pokemonName.orEmpty()
+            val formattedName = formatPokemonDisplayName(rawName)
+            val queryOk = q.isEmpty() ||
+                    containsNormalizedJapanese(rawName, q) ||
+                    containsNormalizedJapanese(formattedName, q) ||
+                    containsNormalizedJapanese(up.nickname, q)
+            typeOk && queryOk
+        }
+    }
+
+    val filteredMaster = remember(query, selectedTypeIds, pokemonList) {
+        val q = query.trim()
+        pokemonList.filter { p ->
+            val typeOk = matchesTypeFilter(
+                type1Id = p.type1Id,
+                type2Id = p.type2Id,
+                selectedTypeIds = selectedTypeIds,
+            )
+            val queryOk = q.isEmpty() ||
+                    containsNormalizedJapanese(p.pokemonName, q) ||
+                    containsNormalizedJapanese(formatPokemonDisplayName(p.pokemonName), q)
+            typeOk && queryOk
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 620.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -583,79 +649,165 @@ private fun CombatantPickerDialog(
                     FilterChip(
                         selected = fromBox,
                         onClick = { fromBox = true },
-                        label = { Text("育成ボックス (${userPokemonList.size})") },
+                        label = { Text("育成ボックス (${filteredBox.size})") },
                     )
                     FilterChip(
                         selected = !fromBox,
                         onClick = { fromBox = false },
-                        label = { Text("図鑑 (${pokemonList.size})") },
+                        label = { Text("図鑑 (${filteredMaster.size})") },
                     )
                 }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("ポケモン名で検索...") },
+                    placeholder = { Text("ポケモン名で検索（ひらがな可）...") },
                     singleLine = true,
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            TextButton(onClick = { query = "" }) {
+                                Text("×")
+                            }
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                PokemonTypeFilterBar(
+                    selectedTypeIds = selectedTypeIds.toSet(),
+                    onToggleType = { typeId ->
+                        selectedTypeIds = toggleTypeFilterSelection(selectedTypeIds, typeId)
+                    },
+                    onClear = { selectedTypeIds = emptyList() },
+                    badgeHeight = 20.dp,
+                )
+                HorizontalDivider()
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 340.dp),
+                        .weight(1f, fill = false)
+                        .heightIn(min = 120.dp),
                 ) {
                     if (fromBox) {
-                        val filtered = userPokemonList.filter { up ->
-                            val name = pokemonMap[up.pokemonId]?.pokemonName.orEmpty()
-                            query.isBlank() ||
-                                    name.contains(query.trim(), ignoreCase = true) ||
-                                    up.nickname.contains(query.trim(), ignoreCase = true)
-                        }
-                        if (filtered.isEmpty()) {
-                            item {
+                        if (filteredBox.isEmpty()) {
+                            item(key = "__empty_box__") {
                                 Text(
                                     text = "該当する育成個体がありません。「図鑑」に切り替えて選択することもできます。",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(vertical = 12.dp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = 14.dp, horizontal = 4.dp),
                                 )
                             }
                         } else {
-                            items(filtered, key = { it.userPokemonId }) { up ->
-                                val baseName = pokemonMap[up.pokemonId]?.pokemonName ?: "ID:${up.pokemonId}"
+                            items(filteredBox, key = { it.userPokemonId }) { up ->
+                                val master = pokemonMap[up.pokemonId]
+                                val baseName = master?.pokemonName?.let(::formatPokemonDisplayName)
+                                    ?: "ID:${up.pokemonId}"
                                 val label = if (up.nickname.isNotBlank()) "${up.nickname}（$baseName）" else baseName
-                                Text(
-                                    text = label,
+                                Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { onSelectUserPokemon(up) }
-                                        .padding(vertical = 12.dp, horizontal = 4.dp),
-                                )
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    PokemonIcon(
+                                        pokemonId = up.pokemonId,
+                                        pokemonName = baseName,
+                                        type1Id = master?.type1Id,
+                                        size = 36.dp,
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        if (master != null) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                PokemonTypeBadgeImage(typeId = master.type1Id, height = 14.dp)
+                                                if (master.type2Id != null) {
+                                                    PokemonTypeBadgeImage(typeId = master.type2Id, height = 14.dp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                                 HorizontalDivider()
                             }
                         }
                     } else {
-                        val filtered = if (query.isBlank()) {
-                            pokemonList
+                        if (filteredMaster.isEmpty()) {
+                            item(key = "__empty_master__") {
+                                Text(
+                                    text = "条件に一致するポケモンがいません",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = 14.dp, horizontal = 4.dp),
+                                )
+                            }
                         } else {
-                            pokemonList.filter { it.pokemonName.contains(query.trim(), ignoreCase = true) }
-                        }
-                        items(filtered, key = { it.pokemonId }) { p ->
-                            Text(
-                                text = "${p.pokemonName}（H${p.baseHp} A${p.baseAtk} B${p.baseDef} C${p.baseSpa} D${p.baseSpd} S${p.baseSpe}）",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onSelectMasterPokemon(p) }
-                                    .padding(vertical = 12.dp, horizontal = 4.dp),
-                            )
-                            HorizontalDivider()
+                            items(filteredMaster, key = { it.pokemonId }) { p ->
+                                val formatted = formatPokemonDisplayName(p.pokemonName)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onSelectMasterPokemon(p) }
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    PokemonIcon(
+                                        pokemonId = p.pokemonId,
+                                        pokemonName = formatted,
+                                        type1Id = p.type1Id,
+                                        size = 36.dp,
+                                    )
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Text(
+                                                text = formatted,
+                                                fontWeight = FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            PokemonTypeBadgeImage(typeId = p.type1Id, height = 14.dp)
+                                            if (p.type2Id != null) {
+                                                PokemonTypeBadgeImage(typeId = p.type2Id, height = 14.dp)
+                                            }
+                                        }
+                                        Text(
+                                            text = "H${p.baseHp} A${p.baseAtk} B${p.baseDef} C${p.baseSpa} D${p.baseSpd} S${p.baseSpe}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                HorizontalDivider()
+                            }
                         }
                     }
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("閉じる") }
+                }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("閉じる") }
-        },
-    )
+        }
+    }
 }
 
 @Composable
@@ -666,7 +818,21 @@ private fun NaturePickerDialog(
 ) {
     var query by remember { mutableStateOf("") }
     val filtered = remember(query, natures) {
-        if (query.isBlank()) natures else natures.filter { it.natureName.contains(query.trim(), ignoreCase = true) }
+        if (query.isBlank()) {
+            natures
+        } else {
+            val q = query.trim()
+            natures.filter {
+                val mod = MasterDataMapper.toNatureModifier(it)
+                val suffix = if (mod.up == null || mod.down == null || mod.up == mod.down) {
+                    "無補正"
+                } else {
+                    "${statLabel(mod.up)}↑ ${statLabel(mod.down)}↓"
+                }
+                containsNormalizedJapanese(it.natureName, q) ||
+                        containsNormalizedJapanese(suffix, q)
+            }
+        }
     }
 
     AlertDialog(
@@ -677,8 +843,13 @@ private fun NaturePickerDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("性格名で検索...") },
+                    placeholder = { Text("性格名で検索（ひらがな可）...") },
                     singleLine = true,
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            TextButton(onClick = { query = "" }) { Text("×") }
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(
@@ -727,7 +898,8 @@ private fun MoveSelectDialog(
         if (query.isBlank()) {
             sortedMoves
         } else {
-            sortedMoves.filter { it.moveName.contains(query.trim(), ignoreCase = true) }
+            val q = query.trim()
+            sortedMoves.filter { containsNormalizedJapanese(it.moveName, q) }
         }
     }
 
@@ -739,8 +911,13 @@ private fun MoveSelectDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("技名で検索...") },
+                    placeholder = { Text("技名で検索（ひらがな可）...") },
                     singleLine = true,
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            TextButton(onClick = { query = "" }) { Text("×") }
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(
@@ -751,13 +928,22 @@ private fun MoveSelectDialog(
                     items(filtered, key = { it.moveId }) { move ->
                         val powerText = move.power?.toString() ?: "-"
                         val tag = if (move.moveId in registeredMoveIds) "★ " else ""
-                        Text(
-                            text = "$tag${move.moveName}（${move.category} / 威力$powerText）",
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onSelect(move) }
-                                .padding(vertical = 12.dp, horizontal = 4.dp),
-                        )
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            PokemonTypeBadgeImage(typeId = move.typeId, height = 16.dp)
+                            Text(
+                                text = "$tag${move.moveName}（${move.category} / 威力$powerText）",
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         HorizontalDivider()
                     }
                 }

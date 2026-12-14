@@ -29,17 +29,45 @@ import java.io.IOException
 private object PokemonIconCache {
     private val cache = mutableMapOf<Int, ImageBitmap?>()
 
+    // DBの pokemon_id と実ファイル名がズレている個体の補正マップ
+    private val idAliasMap = mapOf(
+        100476 to 100376, // メタグロス
+        100512 to 400512, // ヤナッキー
+    )
+
     fun getOrLoad(context: Context, pokemonId: Int): ImageBitmap? {
         if (cache.containsKey(pokemonId)) return cache[pokemonId]
-        val loaded = try {
-            context.assets.open("icons/pokemon/$pokemonId.png").use { stream ->
+
+        val candidateIds = buildList {
+            idAliasMap[pokemonId]?.let { add(it) }
+            add(pokemonId)
+            if (pokemonId >= 100000) {
+                val baseFormId = 100000 + (pokemonId % 1000)
+                if (baseFormId != pokemonId) {
+                    idAliasMap[baseFormId]?.let { add(it) }
+                    add(baseFormId)
+                }
+            }
+        }.distinct()
+
+        var loaded: ImageBitmap? = null
+        for (candidateId in candidateIds) {
+            loaded = tryLoadAsset(context, candidateId)
+            if (loaded != null) break
+        }
+
+        cache[pokemonId] = loaded
+        return loaded
+    }
+
+    private fun tryLoadAsset(context: Context, assetId: Int): ImageBitmap? {
+        return try {
+            context.assets.open("icons/pokemon/$assetId.png").use { stream ->
                 BitmapFactory.decodeStream(stream)?.asImageBitmap()
             }
         } catch (_: IOException) {
             null
         }
-        cache[pokemonId] = loaded
-        return loaded
     }
 }
 

@@ -26,6 +26,8 @@ data class BattleHistoryUiState(
     val matches: List<BattleMatchEntity> = emptyList(),
     val pokemonMap: Map<Int, PokemonEntity> = emptyMap(),
     val selectedMatchId: Long? = null,
+    val isAnalyticsVisible: Boolean = false,
+    val analytics: BattleHistoryAnalyticsSummary = BattleHistoryAnalyticsSummary(),
     val activeReplayMatchId: Long? = null,
     val timeline: List<BattleTimelinePoint> = emptyList(),
     val currentPointIndex: Int = 0,
@@ -59,18 +61,33 @@ class BattleHistoryViewModel(application: Application) : AndroidViewModel(applic
                 historyRepository.observeAllMatches(),
                 masterDb.pokemonDao().observeAll(),
                 settingsRepository.settings,
-            ) { matches, pokemonList, settings ->
-                Triple(matches, pokemonList.associateBy { it.pokemonId }, settings)
-            }.collect { (matches, pokemonMap, settings) ->
+                userDb.partyDao().observeAll(),
+                userDb.userPokemonDao().observeAll(),
+            ) { matches, pokemonList, settings, parties, userPokemons ->
+                val pokemonMap = pokemonList.associateBy { it.pokemonId }
+                val userPokemonById = userPokemons.associateBy { it.userPokemonId }
+                val analytics = BattleHistoryAnalyticsCalculator.compute(
+                    matches = matches,
+                    parties = parties,
+                    userPokemonById = userPokemonById,
+                )
+                CombinedHistoryData(
+                    matches = matches,
+                    pokemonMap = pokemonMap,
+                    settings = settings,
+                    analytics = analytics,
+                )
+            }.collect { data ->
                 _uiState.update { current ->
                     val validSelectedId = current.selectedMatchId?.takeIf { id ->
-                        matches.any { it.matchId == id }
-                    } ?: matches.firstOrNull()?.matchId
+                        data.matches.any { it.matchId == id }
+                    } ?: data.matches.firstOrNull()?.matchId
                     current.copy(
-                        matches = matches,
-                        pokemonMap = pokemonMap,
+                        matches = data.matches,
+                        pokemonMap = data.pokemonMap,
                         selectedMatchId = validSelectedId,
-                        modeSettings = settings,
+                        analytics = data.analytics,
+                        modeSettings = data.settings,
                     )
                 }
             }
@@ -98,13 +115,23 @@ class BattleHistoryViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun selectMatch(matchId: Long) {
-        _uiState.update { it.copy(selectedMatchId = matchId) }
+        _uiState.update {
+            it.copy(
+                selectedMatchId = matchId,
+                isAnalyticsVisible = false,
+            )
+        }
+    }
+
+    fun toggleAnalytics() {
+        _uiState.update { it.copy(isAnalyticsVisible = !it.isAnalyticsVisible) }
     }
 
     fun openReplay(matchId: Long) {
         _uiState.update {
             it.copy(
                 selectedMatchId = matchId,
+                isAnalyticsVisible = false,
                 activeReplayMatchId = matchId,
                 currentPointIndex = 0,
             )
@@ -142,4 +169,11 @@ class BattleHistoryViewModel(application: Application) : AndroidViewModel(applic
             historyRepository.deleteMatch(matchId)
         }
     }
+
+    private data class CombinedHistoryData(
+        val matches: List<BattleMatchEntity>,
+        val pokemonMap: Map<Int, PokemonEntity>,
+        val settings: AppModeSettings,
+        val analytics: BattleHistoryAnalyticsSummary,
+    )
 }

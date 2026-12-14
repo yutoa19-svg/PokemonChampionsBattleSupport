@@ -8,6 +8,7 @@ import com.example.pokemonchampionsbattlesupport.data.userdb.dao.UserPokemonDao
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.PartyEntity
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.UserPokemonEntity
 import com.example.pokemonchampionsbattlesupport.domain.model.BattleParticipant
+import com.example.pokemonchampionsbattlesupport.domain.model.StatSet
 import kotlinx.coroutines.flow.Flow
 
 class UserDataRepository(
@@ -54,8 +55,8 @@ class UserDataRepository(
         return BattleParticipant(
             pokemon = pokemon,
             level = userPokemon.level,
-            iv = userPokemon.toIvStatSet(),
-            ev = userPokemon.toEvStatSet(),
+            iv = StatSet.MAX_IV,
+            ev = StatSet.normalizePoints(userPokemon.toEvStatSet()),
             nature = MasterDataMapper.toNatureModifier(nature),
         )
     }

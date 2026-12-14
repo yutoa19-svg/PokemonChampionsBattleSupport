@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.pokemonchampionsbattlesupport.data.db.dao.AbilityDao
 import com.example.pokemonchampionsbattlesupport.data.db.dao.ItemDao
+import com.example.pokemonchampionsbattlesupport.data.db.dao.MegaEvolutionDao
 import com.example.pokemonchampionsbattlesupport.data.db.dao.MoveDao
 import com.example.pokemonchampionsbattlesupport.data.db.dao.NatureDao
 import com.example.pokemonchampionsbattlesupport.data.db.dao.PokemonDao
@@ -15,6 +16,7 @@ import com.example.pokemonchampionsbattlesupport.data.db.dao.TypeChartDao
 import com.example.pokemonchampionsbattlesupport.data.db.dao.TypeDao
 import com.example.pokemonchampionsbattlesupport.data.db.entity.AbilityEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.ItemEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.MegaEvolutionEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.NatureEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
@@ -34,8 +36,9 @@ import com.example.pokemonchampionsbattlesupport.data.db.entity.TypeEntity
         MoveEntity::class,
         PokemonEntity::class,
         PokemonMoveEntity::class,
+        MegaEvolutionEntity::class,
     ],
-    version = 1,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -57,6 +60,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun pokemonMoveDao(): PokemonMoveDao
 
+    abstract fun megaEvolutionDao(): MegaEvolutionDao
+
     companion object {
         private const val ASSET_PATH = "databases/pokemon_master.db"
         private const val DATABASE_NAME = "pokemon_master.db"
@@ -72,6 +77,7 @@ abstract class AppDatabase : RoomDatabase() {
                     DATABASE_NAME,
                 )
                     .createFromAsset(ASSET_PATH)
+                    .fallbackToDestructiveMigration()
                     .build()
                     .also { instance = it }
             }

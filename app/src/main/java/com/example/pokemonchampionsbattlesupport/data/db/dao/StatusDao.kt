@@ -7,9 +7,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface StatusDao {
-    @Query("SELECT * FROM statuses ORDER BY status_id")
-    fun observeAll(): Flow<List<StatusEntity>>
 
-    @Query("SELECT * FROM statuses WHERE status_id = :statusId")
-    suspend fun getById(statusId: Int): StatusEntity?
+    @Query("SELECT * FROM statuses ORDER BY status_id ASC")
+    suspend fun getAllStatuses(): List<StatusEntity>
+
+    @Query("SELECT * FROM statuses WHERE management_type = 'UI手動設定' ORDER BY status_id ASC")
+    fun observeUiStatuses(): Flow<List<StatusEntity>>
+
+    @Query("SELECT * FROM statuses WHERE target = :target AND management_type = 'UI手動設定' ORDER BY status_id ASC")
+    suspend fun getUiStatusesByTarget(target: String): List<StatusEntity>
+
+    @Query("SELECT * FROM statuses WHERE status_id = :statusId LIMIT 1")
+    suspend fun getStatusById(statusId: Int): StatusEntity?
 }

@@ -5,7 +5,7 @@ Androidアプリ用の app/src/main/assets/meta_priors.json を自動生成す�
 
 - 全ポケモンを取得（--top-n 0 既定）
 - 使用率上位30位（--full-top-n 30 既定）は技・持ち物・特性・配分・相方を全件取り込む
-- 31位以降も技6・持ち物6・特性3・配分3・相方6の採用率(%)付きで出力する
+- 31位以降も技10・持ち物10・特性10・配分10・相方10の採用率(%)付きで出力する
 
 利用データクレジット:
 - Battle data provided by Pokémon Champions Battle Data (https://championsbattledata.com/)
@@ -27,7 +27,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "PokemonChampionsBattleSupport-MetaPriorGenerator/1.2 (personal-tool)"
+USER_AGENT = "PokemonChampionsBattleSupport-MetaPriorGenerator/1.3 (personal-tool)"
 
 CHAMPIONS_API_BASE = "https://championsbattledata.com/api"
 POKEDB_OPENDATA_BASE = "https://champs.pokedb.tokyo/opendata"
@@ -458,7 +458,7 @@ def build_meta_priors(
         rankings = rankings[:top_n]
     print(
         f"[CBD] 対象ポケモン数: {len(rankings)} 体 "
-        f"(全データ取得: 上位{full_top_n}位まで / シーズン: {rankings_res.get('season', 'Current')})"
+        f"(全データ取得: 上位{full_top_n}位まで / 31位以降は各項目Top10 / シーズン: {rankings_res.get('season', 'Current')})"
     )
 
     records: list[dict[str, Any]] = []
@@ -522,8 +522,8 @@ def build_meta_priors(
             key=lambda r: int(r.get("rank") or 999),
         )
 
-        # 技（上位30位までは全件、31位以降は上位6件、いずれも採用率%を保持）
-        move_limit = None if is_full_tier else 6
+        # 技（上位30位までは全件、31位以降は上位10件、いずれも採用率%を保持）
+        move_limit = None if is_full_tier else 10
         top_moves: list[str] = []
         move_rates: dict[str, float] = {}
         for r in moves_rows:
@@ -535,8 +535,8 @@ def build_meta_priors(
             if move_limit is not None and len(top_moves) >= move_limit:
                 break
 
-        # 持ち物（上位30位までは全件、31位以降は上位6件、採用率%を保持）
-        item_limit = None if is_full_tier else 6
+        # 持ち物（上位30位までは全件、31位以降は上位10件、採用率%を保持）
+        item_limit = None if is_full_tier else 10
         top_items: list[str] = []
         item_rates: dict[str, float] = {}
         for r in items_rows:
@@ -548,15 +548,15 @@ def build_meta_priors(
             if item_limit is not None and len(top_items) >= item_limit:
                 break
         if ja_pokemon in pokedb_items:
-            pokedb_list = pokedb_items[ja_pokemon].most_common(None if is_full_tier else 4)
+            pokedb_list = pokedb_items[ja_pokemon].most_common(None if is_full_tier else 10)
             for ja_i, _ in pokedb_list:
                 if ja_i not in top_items:
                     top_items.append(ja_i)
                 if item_limit is not None and len(top_items) >= item_limit:
                     break
 
-        # 特性（上位30位までは全件、31位以降は上位3件、採用率%を保持）
-        ability_limit = None if is_full_tier else 3
+        # 特性（上位30位までは全件、31位以降は上位10件、採用率%を保持）
+        ability_limit = None if is_full_tier else 10
         top_abilities: list[str] = []
         ability_rates: dict[str, float] = {}
         for r in abilities_rows:
@@ -568,8 +568,8 @@ def build_meta_priors(
             if ability_limit is not None and len(top_abilities) >= ability_limit:
                 break
 
-        # 配分（上位30位までは全件、31位以降は上位3件）
-        target_spreads = spread_rows if is_full_tier else spread_rows[:3]
+        # 配分（上位30位までは全件、31位以降は上位10件）
+        target_spreads = spread_rows if is_full_tier else spread_rows[:10]
         spreads: list[dict[str, Any]] = []
         for r in target_spreads:
             evs = points_to_ev_set(
@@ -593,8 +593,8 @@ def build_meta_priors(
                 }
             )
 
-        # 一緒に採用されているポケモン（CBD順位 ＋ PokeDB上位構築の同時採用率%）
-        mate_limit = None if is_full_tier else 6
+        # 一緒に採用されているポケモン（CBD順位 ＋ PokeDB上位構築の同時採用率%、31位以降も上位10件）
+        mate_limit = None if is_full_tier else 10
         top_teammates: list[str] = []
         teammate_rates: dict[str, float] = {}
         appear_total = pokedb_appearances.get(ja_pokemon, 0)
@@ -614,7 +614,7 @@ def build_meta_priors(
                 break
 
         if appear_total > 0:
-            for mate_ja, cnt in pokedb_mate_counter.most_common(10 if is_full_tier else 6):
+            for mate_ja, cnt in pokedb_mate_counter.most_common(10):
                 if mate_ja == ja_pokemon:
                     continue
                 if mate_ja not in top_teammates:
@@ -641,7 +641,7 @@ def build_meta_priors(
         )
 
         if idx % 10 == 0 or idx == len(rankings):
-            tier_tag = "全件" if is_full_tier else "標準"
+            tier_tag = "全件" if is_full_tier else "Top10"
             print(
                 f"  進捗: {idx}/{len(rankings)} "
                 f"(#{rank} {ja_pokemon} [{tier_tag}]: 技{len(top_moves)} / 道具{len(top_items)} / 相方{len(top_teammates)})"
@@ -654,7 +654,7 @@ def build_meta_priors(
             continue
         appear_total = pokedb_appearances.get(ja_name, 0)
         mate_counter = pokedb_mates.get(ja_name, Counter())
-        mates = [m for m, _ in mate_counter.most_common(6) if m != ja_name]
+        mates = [m for m, _ in mate_counter.most_common(10) if m != ja_name]
         mate_rates = {
             m: round(mate_counter[m] * 100.0 / appear_total, 1)
             for m in mates
@@ -667,7 +667,7 @@ def build_meta_priors(
                 "pokemonName": ja_name,
                 "topMoves": [],
                 "moveRates": {},
-                "topItems": [item for item, _ in counter.most_common(4)],
+                "topItems": [item for item, _ in counter.most_common(10)],
                 "itemRates": {},
                 "topAbilities": [],
                 "abilityRates": {},

@@ -34,6 +34,69 @@ data class OverlayActionRank(
     val subNote: String,
 )
 
+data class OverlayOpponentIntel(
+    val pokemonName: String,
+    val usageRank: Int? = null,
+    val speedRangeText: String = "",
+    val itemText: String = "不明",
+    val abilityText: String = "不明",
+    val revealedMoves: List<String> = emptyList(),
+    val likelyMoves: List<String> = emptyList(),
+    val rankSummary: String? = null,
+    val statusCondition: String? = null,
+    val predictedBackline: List<String> = emptyList(),
+)
+
+data class OverlayManualFieldState(
+    val weatherLabel: String = "なし",
+    val terrainLabel: String = "なし",
+    val trickRoomActive: Boolean = false,
+    val playerStealthRock: Boolean = false,
+    val opponentStealthRock: Boolean = false,
+    val playerReflect: Boolean = false,
+    val playerLightScreen: Boolean = false,
+    val opponentReflect: Boolean = false,
+    val opponentLightScreen: Boolean = false,
+    val playerTailwind: Boolean = false,
+    val opponentTailwind: Boolean = false,
+    val playerStatusLabel: String = "なし",
+    val opponentStatusLabel: String = "なし",
+    val playerMegaActive: Boolean = false,
+    val opponentMegaActive: Boolean = false,
+    val opponentHpPercent: Int = 100,
+    val playerFaintedCount: Int = 0,
+    val opponentFaintedCount: Int = 0,
+    val playerRankSummary: String = "なし",
+    val opponentRankSummary: String = "なし",
+)
+
+sealed interface ManualRecoveryAction {
+    data object CycleWeather : ManualRecoveryAction
+    data object CycleTerrain : ManualRecoveryAction
+    data object ToggleTrickRoom : ManualRecoveryAction
+    data object TogglePlayerStealthRock : ManualRecoveryAction
+    data object ToggleOpponentStealthRock : ManualRecoveryAction
+    data object TogglePlayerReflect : ManualRecoveryAction
+    data object TogglePlayerLightScreen : ManualRecoveryAction
+    data object ToggleOpponentReflect : ManualRecoveryAction
+    data object ToggleOpponentLightScreen : ManualRecoveryAction
+    data object TogglePlayerTailwind : ManualRecoveryAction
+    data object ToggleOpponentTailwind : ManualRecoveryAction
+    data object CyclePlayerStatus : ManualRecoveryAction
+    data object CycleOpponentStatus : ManualRecoveryAction
+    data object TogglePlayerMega : ManualRecoveryAction
+    data object ToggleOpponentMega : ManualRecoveryAction
+    data class AdjustOpponentHpPercent(val delta: Int) : ManualRecoveryAction
+    data class SetOpponentHpPercent(val percent: Int) : ManualRecoveryAction
+    data class AdjustStatRank(val isPlayer: Boolean, val statKey: String, val delta: Int) : ManualRecoveryAction
+    data class MarkActiveFainted(val isPlayer: Boolean) : ManualRecoveryAction
+    data class SetOpponentItem(val itemName: String?) : ManualRecoveryAction
+    data object MarkOpponentItemConsumed : ManualRecoveryAction
+    data object ResetPlayerRanks : ManualRecoveryAction
+    data object ResetOpponentRanks : ManualRecoveryAction
+    data object ForceRecompute : ManualRecoveryAction
+}
+
 data class OverlayDisambiguationCandidate(
     val pokemonId: Int?,
     val displayName: String,
@@ -44,6 +107,11 @@ data class OverlayUiState(
     val isServiceRunning: Boolean = false,
     val isOverlayVisible: Boolean = false,
     val isMinimized: Boolean = false,
+    val isTranslucent: Boolean = false,
+    val isOpponentPanelCollapsed: Boolean = false,
+    val isVsScreenActive: Boolean = false,
+    val isBattleLogHidden: Boolean = false,
+    val ocrOverlapLabel: String? = null,
     val isCaptureRunning: Boolean = false,
     val lastOcrSummary: String = "未開始",
     val mode: OverlayDisplayMode = OverlayDisplayMode.PRE_BATTLE,
@@ -51,14 +119,30 @@ data class OverlayUiState(
     val availableParties: List<OverlayPartySummary> = emptyList(),
     val selectedPartyId: Long? = null,
     val selectedPartyName: String = "未選択",
-    val selectedRateLabel: String = "標準 (50/30/20)",
+    val selectedRateLabel: String = "ミッド (55/28/17)",
+    val opponentRatingTier: String = "beginner",
+    val confirmedMySelection: List<String> = emptyList(),
     val selectionPlanRankIndex: Int = 0,
     val selectionPlans: List<OverlaySelectionPlan> = emptyList(),
     val actionRankings: List<OverlayActionRank> = emptyList(),
+    val searchDepth: Int = 0,
+    val isDeepSearching: Boolean = false,
+    val opponentIntel: OverlayOpponentIntel? = null,
+    val fieldBadges: List<String> = emptyList(),
+    val manualFieldState: OverlayManualFieldState = OverlayManualFieldState(),
     val disambiguationTitle: String = "",
     val disambiguationCandidates: List<OverlayDisambiguationCandidate> = emptyList(),
     val hasUnsavedBattleSession: Boolean = false,
     val statusNote: String = "通知の「表示／非表示」でいつでも切り替えできます",
+    // 設定画面からリアルタイム反映されるオーバーレイ個別設定
+    val actionOverlayEnabled: Boolean = true,
+    val opponentOverlayEnabled: Boolean = true,
+    val selectionOverlayEnabled: Boolean = true,
+    val actionOverlayScale: Float = 1.0f,
+    val opponentOverlayScale: Float = 1.0f,
+    val selectionOverlayScale: Float = 1.0f,
+    val showFieldBadges: Boolean = true,
+    val showPredictedBackline: Boolean = true,
 )
 
 object OverlayStateHolder {
@@ -74,6 +158,10 @@ object OverlayStateHolder {
                     isServiceRunning = false,
                     isOverlayVisible = false,
                     isMinimized = false,
+                    isOpponentPanelCollapsed = false,
+                    isVsScreenActive = false,
+                    isBattleLogHidden = false,
+                    ocrOverlapLabel = null,
                     isCaptureRunning = false,
                 )
             }
@@ -99,6 +187,79 @@ object OverlayStateHolder {
 
     fun toggleVisibility() {
         _state.update { it.copy(isOverlayVisible = !it.isOverlayVisible) }
+    }
+
+    fun setTranslucent(translucent: Boolean) {
+        _state.update { it.copy(isTranslucent = translucent) }
+    }
+
+    fun toggleTranslucent() {
+        _state.update { it.copy(isTranslucent = !it.isTranslucent) }
+    }
+
+    fun applyOverlayDisplaySettings(
+        actionEnabled: Boolean,
+        opponentEnabled: Boolean,
+        selectionEnabled: Boolean,
+        actionScale: Float,
+        opponentScale: Float,
+        selectionScale: Float,
+        showFieldBadges: Boolean,
+        showPredictedBackline: Boolean,
+    ) {
+        _state.update { current ->
+            current.copy(
+                actionOverlayEnabled = actionEnabled,
+                opponentOverlayEnabled = opponentEnabled,
+                selectionOverlayEnabled = selectionEnabled,
+                actionOverlayScale = actionScale,
+                opponentOverlayScale = opponentScale,
+                selectionOverlayScale = selectionScale,
+                showFieldBadges = showFieldBadges,
+                showPredictedBackline = showPredictedBackline,
+            )
+        }
+    }
+
+    fun toggleOpponentPanelCollapsed() {
+        _state.update { it.copy(isOpponentPanelCollapsed = !it.isOpponentPanelCollapsed) }
+    }
+
+    fun setOpponentPanelCollapsed(collapsed: Boolean) {
+        _state.update { it.copy(isOpponentPanelCollapsed = collapsed) }
+    }
+
+    fun setVsScreenActive(active: Boolean) {
+        _state.update { current ->
+            if (current.isVsScreenActive == active) current else current.copy(isVsScreenActive = active)
+        }
+    }
+
+    fun setBattleLogHidden(hidden: Boolean) {
+        _state.update { current ->
+            if (current.isBattleLogHidden == hidden) current else current.copy(isBattleLogHidden = hidden)
+        }
+    }
+
+    fun updateConfirmedMySelection(selection: List<String>) {
+        val confirmed = selection.take(3)
+        _state.update { current ->
+            current.copy(
+                confirmedMySelection = confirmed,
+                // 選出3体が確定（「待機中」検知）した瞬間にVSキャプチャ用の一時非表示へ移行
+                isVsScreenActive = confirmed.size == 3 || current.isVsScreenActive,
+            )
+        }
+    }
+
+    fun updateOpponentRatingTier(tierLabel: String) {
+        _state.update { it.copy(opponentRatingTier = tierLabel) }
+    }
+
+    fun updateOcrOverlap(label: String?) {
+        _state.update { current ->
+            if (current.ocrOverlapLabel == label) current else current.copy(ocrOverlapLabel = label)
+        }
     }
 
     fun setMinimized(minimized: Boolean) {
@@ -133,6 +294,8 @@ object OverlayStateHolder {
                 mode = mode,
                 previousModeBeforeDialog = prev,
                 isMinimized = if (forceExpand) false else current.isMinimized,
+                isVsScreenActive = if (mode == OverlayDisplayMode.IN_BATTLE) false else current.isVsScreenActive,
+                isBattleLogHidden = if (mode == OverlayDisplayMode.IN_BATTLE) current.isBattleLogHidden else false,
                 hasUnsavedBattleSession = current.hasUnsavedBattleSession || mode == OverlayDisplayMode.IN_BATTLE,
             )
         }
@@ -179,11 +342,39 @@ object OverlayStateHolder {
     fun updateActionRankings(
         rankings: List<OverlayActionRank>,
         rateLabel: String = _state.value.selectedRateLabel,
+        searchDepth: Int = _state.value.searchDepth,
+        isDeepSearching: Boolean = _state.value.isDeepSearching,
     ) {
         _state.update {
             it.copy(
                 actionRankings = rankings.take(3),
                 selectedRateLabel = rateLabel,
+                searchDepth = searchDepth,
+                isDeepSearching = isDeepSearching,
+            )
+        }
+    }
+
+    fun setDeepSearching(isSearching: Boolean) {
+        _state.update { current ->
+            if (current.isDeepSearching == isSearching) {
+                current
+            } else {
+                current.copy(isDeepSearching = isSearching)
+            }
+        }
+    }
+
+    fun updateBattleIntel(
+        opponentIntel: OverlayOpponentIntel?,
+        fieldBadges: List<String>,
+        manualFieldState: OverlayManualFieldState = _state.value.manualFieldState,
+    ) {
+        _state.update {
+            it.copy(
+                opponentIntel = opponentIntel,
+                fieldBadges = fieldBadges,
+                manualFieldState = manualFieldState,
             )
         }
     }
@@ -192,15 +383,22 @@ object OverlayStateHolder {
         _state.update { it.copy(selectedRateLabel = rateLabel) }
     }
 
-    /**
-     * 試合終了後やセッションリセット時に、前回の選出評価・行動評価データをクリアする。
-     */
     fun clearBattleEvaluationData() {
         _state.update {
             it.copy(
                 selectionPlans = emptyList(),
                 selectionPlanRankIndex = 0,
                 actionRankings = emptyList(),
+                searchDepth = 0,
+                isDeepSearching = false,
+                opponentIntel = null,
+                fieldBadges = emptyList(),
+                manualFieldState = OverlayManualFieldState(),
+                confirmedMySelection = emptyList(),
+                opponentRatingTier = "beginner",
+                isOpponentPanelCollapsed = false,
+                isVsScreenActive = false,
+                isBattleLogHidden = false,
                 selectedRateLabel = "未判定",
                 hasUnsavedBattleSession = false,
                 disambiguationTitle = "",
@@ -229,6 +427,7 @@ object OverlayStateHolder {
                 disambiguationTitle = title,
                 disambiguationCandidates = candidates,
                 isOverlayVisible = true,
+                isBattleLogHidden = false,
             )
         }
     }
@@ -265,6 +464,7 @@ object OverlayStateHolder {
                 previousModeBeforeDialog = prev,
                 isMinimized = false,
                 isOverlayVisible = true,
+                isBattleLogHidden = false,
             )
         }
     }
@@ -274,9 +474,20 @@ object OverlayStateHolder {
             it.copy(
                 mode = OverlayDisplayMode.PRE_BATTLE,
                 isMinimized = false,
+                isOpponentPanelCollapsed = false,
+                isVsScreenActive = false,
+                isBattleLogHidden = false,
+                ocrOverlapLabel = null,
                 selectionPlans = emptyList(),
                 selectionPlanRankIndex = 0,
                 actionRankings = emptyList(),
+                searchDepth = 0,
+                isDeepSearching = false,
+                opponentIntel = null,
+                fieldBadges = emptyList(),
+                manualFieldState = OverlayManualFieldState(),
+                confirmedMySelection = emptyList(),
+                opponentRatingTier = "beginner",
                 selectedRateLabel = "未判定",
                 hasUnsavedBattleSession = false,
                 disambiguationTitle = "",
@@ -290,9 +501,6 @@ object OverlayStateHolder {
         _state.update { it.copy(statusNote = note) }
     }
 
-    /**
-     * 評価データは計算完了まで空（？表示）を維持し、パーティ未登録時のみ仮パーティを補完する。
-     */
     fun loadPreviewSamplesIfEmpty() {
         _state.update { current ->
             val sampleParties = current.availableParties.ifEmpty {

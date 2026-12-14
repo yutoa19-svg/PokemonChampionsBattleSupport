@@ -2,6 +2,7 @@ package com.example.pokemonchampionsbattlesupport.capture
 
 enum class DetectedScene {
     UNKNOWN,
+    RANKED_LOBBY,
     TEAM_SELECTION,
     VS_SCREEN,
     BATTLE_COMMAND,
@@ -11,10 +12,27 @@ enum class DetectedScene {
 }
 
 sealed interface BattleOcrEvent {
+    /** ランクバトル待機画面（ロビー）で自分のレート・ランク帯を検知 */
+    data class LobbyRateDetected(
+        val playerRate: Double?,
+        val rankLabel: String?,
+        val rawText: String,
+    ) : BattleOcrEvent
+
+    /** 選出画面で自分のパーティ6枠（上→下）のポケモン名OCR結果を検知 */
+    data class PlayerSelectionTeamDetected(
+        val slotNames: List<String?>,
+    ) : BattleOcrEvent
+
     /** 選出画面で相手パーティのアイコン照合結果とトレーナー名を検知 */
     data class OpponentSelectionIconsDetected(
         val pokemonIds: List<Int>,
         val opponentName: String? = null,
+    ) : BattleOcrEvent
+
+    /** 選出画面で「待機中」を検知し、確定した自分の選出3スロット（0〜5のインデックス、先発順）を取得 */
+    data class PlayerSelectionConfirmed(
+        val selectedSlotIndices: List<Int>,
     ) : BattleOcrEvent
 
     /** VS 画面でレートとトレーナー名を検知 */

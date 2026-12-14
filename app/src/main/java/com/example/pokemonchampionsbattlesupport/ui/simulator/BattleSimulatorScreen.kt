@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +50,9 @@ import com.example.pokemonchampionsbattlesupport.domain.ai.OpponentPolicyProfile
 import com.example.pokemonchampionsbattlesupport.domain.estimator.PokemonStatBelief
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleSide
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleState
+import com.example.pokemonchampionsbattlesupport.ui.common.PokemonIcon
+import com.example.pokemonchampionsbattlesupport.ui.common.PokemonTypeBadgeImage
+import com.example.pokemonchampionsbattlesupport.ui.common.formatPokemonDisplayName
 
 private data class SlotPickerTarget(
     val isPlayer: Boolean,
@@ -138,11 +142,7 @@ private fun SetupView(
     onSelectProfile: (OpponentPolicyProfile) -> Unit,
     onStartBattle: () -> Unit,
 ) {
-    val profiles = listOf(
-        OpponentPolicyProfile.STANDARD,
-        OpponentPolicyProfile.LOW_RATE,
-        OpponentPolicyProfile.HIGH_RATE,
-    )
+    val profiles = OpponentPolicyProfile.ALL_TIERS
 
     LazyColumn(
         modifier = modifier,
@@ -161,7 +161,7 @@ private fun SetupView(
                             onClick = { onPickSlot(true, idx) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("枠${idx + 1}: ${slot.displayName}")
+                            Text("枠${idx + 1}: ${formatPokemonDisplayName(slot.displayName)}")
                         }
                     }
                 }
@@ -180,7 +180,7 @@ private fun SetupView(
                             onClick = { onPickSlot(false, idx) },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("枠${idx + 1}: ${slot.displayName}")
+                            Text("枠${idx + 1}: ${formatPokemonDisplayName(slot.displayName)}")
                         }
                     }
                 }
@@ -233,11 +233,7 @@ private fun ActiveBattleView(
     onRecordTurnOrder: (Boolean) -> Unit,
 ) {
     val activeBelief = uiState.opponentBeliefs.getOrNull(state.opponent.activeIndex)
-    val profiles = listOf(
-        OpponentPolicyProfile.STANDARD,
-        OpponentPolicyProfile.LOW_RATE,
-        OpponentPolicyProfile.HIGH_RATE,
-    )
+    val profiles = OpponentPolicyProfile.ALL_TIERS
 
     LazyColumn(
         modifier = modifier,
@@ -341,7 +337,7 @@ private fun BattleFieldCard(state: BattleState) {
             }
 
             Text(
-                text = "相手: ${oActive.displayName}  HP ${oActive.currentHp}/${oActive.maxHp} (${(oActive.hpRatio * 100).toInt()}%)",
+                text = "相手: ${formatPokemonDisplayName(oActive.displayName)}  HP ${oActive.currentHp}/${oActive.maxHp} (${(oActive.hpRatio * 100).toInt()}%)",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -353,7 +349,7 @@ private fun BattleFieldCard(state: BattleState) {
             HorizontalDivider()
 
             Text(
-                text = "自分: ${pActive.displayName}  HP ${pActive.currentHp}/${pActive.maxHp} (${(pActive.hpRatio * 100).toInt()}%) / S=${pActive.effectiveSpeed}",
+                text = "自分: ${formatPokemonDisplayName(pActive.displayName)}  HP ${pActive.currentHp}/${pActive.maxHp} (${(pActive.hpRatio * 100).toInt()}%) / S=${pActive.effectiveSpeed}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -372,16 +368,42 @@ private fun SpeedEstimatorCard(
     onOpponentMovedFirst: () -> Unit,
     onPlayerMovedFirst: () -> Unit,
 ) {
+    val formattedName = formatPokemonDisplayName(belief.pokemon.pokemonName)
+
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(
-                text = "相手ステータス推定（${belief.pokemon.pokemonName}）",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PokemonIcon(
+                    pokemonId = belief.pokemon.pokemonId,
+                    pokemonName = formattedName,
+                    type1Id = belief.pokemon.type1Id,
+                    size = 32.dp,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "相手ステータス推定（$formattedName）",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PokemonTypeBadgeImage(typeId = belief.pokemon.type1Id, height = 14.dp)
+                        if (belief.pokemon.type2Id != null) {
+                            PokemonTypeBadgeImage(typeId = belief.pokemon.type2Id, height = 14.dp)
+                        }
+                    }
+                }
+            }
             Text(
                 text = belief.speedRangeText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -500,37 +522,92 @@ private fun SlotPickerDialog(
                 ) {
                     if (fromBox) {
                         val filtered = userPokemonList.filter { up ->
-                            val name = pokemonMap[up.pokemonId]?.pokemonName.orEmpty()
+                            val rawName = pokemonMap[up.pokemonId]?.pokemonName.orEmpty()
+                            val formattedName = formatPokemonDisplayName(rawName)
                             query.isBlank() ||
-                                    name.contains(query.trim(), ignoreCase = true) ||
+                                    rawName.contains(query.trim(), ignoreCase = true) ||
+                                    formattedName.contains(query.trim(), ignoreCase = true) ||
                                     up.nickname.contains(query.trim(), ignoreCase = true)
                         }
                         items(filtered, key = { it.userPokemonId }) { up ->
-                            val baseName = pokemonMap[up.pokemonId]?.pokemonName ?: "ID:${up.pokemonId}"
+                            val master = pokemonMap[up.pokemonId]
+                            val baseName = master?.pokemonName?.let(::formatPokemonDisplayName)
+                                ?: "ID:${up.pokemonId}"
                             val label = if (up.nickname.isNotBlank()) "${up.nickname}（$baseName）" else baseName
-                            Text(
-                                text = label,
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { onSelectUserPokemon(up) }
-                                    .padding(vertical = 12.dp, horizontal = 4.dp),
-                            )
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                PokemonIcon(
+                                    pokemonId = up.pokemonId,
+                                    pokemonName = baseName,
+                                    type1Id = master?.type1Id,
+                                    size = 34.dp,
+                                )
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = label,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (master != null) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            PokemonTypeBadgeImage(typeId = master.type1Id, height = 14.dp)
+                                            if (master.type2Id != null) {
+                                                PokemonTypeBadgeImage(typeId = master.type2Id, height = 14.dp)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             HorizontalDivider()
                         }
                     } else {
                         val filtered = if (query.isBlank()) {
                             pokemonList
                         } else {
-                            pokemonList.filter { it.pokemonName.contains(query.trim(), ignoreCase = true) }
+                            val q = query.trim()
+                            pokemonList.filter {
+                                it.pokemonName.contains(q, ignoreCase = true) ||
+                                        formatPokemonDisplayName(it.pokemonName).contains(q, ignoreCase = true)
+                            }
                         }
                         items(filtered, key = { it.pokemonId }) { p ->
-                            Text(
-                                text = p.pokemonName,
+                            val formatted = formatPokemonDisplayName(p.pokemonName)
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { onSelectMasterPokemon(p) }
-                                    .padding(vertical = 12.dp, horizontal = 4.dp),
-                            )
+                                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                PokemonIcon(
+                                    pokemonId = p.pokemonId,
+                                    pokemonName = formatted,
+                                    type1Id = p.type1Id,
+                                    size = 34.dp,
+                                )
+                                Text(
+                                    text = formatted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    PokemonTypeBadgeImage(typeId = p.type1Id, height = 14.dp)
+                                    if (p.type2Id != null) {
+                                        PokemonTypeBadgeImage(typeId = p.type2Id, height = 14.dp)
+                                    }
+                                }
+                            }
                             HorizontalDivider()
                         }
                     }

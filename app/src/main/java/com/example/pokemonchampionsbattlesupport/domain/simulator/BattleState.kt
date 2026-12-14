@@ -1,6 +1,7 @@
 package com.example.pokemonchampionsbattlesupport.domain.simulator
 
 import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.StatusEntity
 import com.example.pokemonchampionsbattlesupport.domain.calculator.DamageCalculator
 import com.example.pokemonchampionsbattlesupport.domain.model.BattleParticipant
 import kotlin.math.floor
@@ -33,6 +34,7 @@ data class BattleFieldState(
     val terrain: BattleTerrain = BattleTerrain.NONE,
     val terrainTurns: Int = 0,
     val trickRoomTurns: Int = 0,
+    val gravityTurns: Int = 0,
 ) {
     fun tickTurn(): BattleFieldState {
         val nextWeatherTurns = (weatherTurns - 1).coerceAtLeast(0)
@@ -43,6 +45,7 @@ data class BattleFieldState(
             terrain = if (nextTerrainTurns > 0) terrain else BattleTerrain.NONE,
             terrainTurns = nextTerrainTurns,
             trickRoomTurns = (trickRoomTurns - 1).coerceAtLeast(0),
+            gravityTurns = (gravityTurns - 1).coerceAtLeast(0),
         )
     }
 }
@@ -54,6 +57,16 @@ data class BattlePokemonState(
     val moves: List<MoveEntity> = emptyList(),
     val revealedMoveIds: Set<Int> = emptySet(),
     val isRevealedInMatch: Boolean = true,
+    val presenceProbability: Double = 1.0,
+    val activeStatuses: List<ActiveStatus> = emptyList(),
+    val lockedMoveId: Int? = null,
+    val disguiseBroken: Boolean = false,
+    val hasMegaEvolved: Boolean = false,
+    val substituteHp: Int = 0,
+    val tauntTurns: Int = 0,
+    val encoreTurns: Int = 0,
+    val encoreMoveId: Int? = null,
+    val lastUsedMoveId: Int? = null,
 ) {
     val maxHp: Int
         get() = participant.actualStats.hp.coerceAtLeast(1)
@@ -61,17 +74,56 @@ data class BattlePokemonState(
     val isFainted: Boolean
         get() = currentHp <= 0
 
+    val hasSubstitute: Boolean
+        get() = substituteHp > 0
+
     val hpRatio: Double
         get() = (currentHp.coerceAtLeast(0).toDouble() / maxHp.toDouble()).coerceIn(0.0, 1.0)
 
     val isGrounded: Boolean
-        get() {
-            val pk = participant.pokemon
-            if (pk.type1Id == TYPE_FLYING || pk.type2Id == TYPE_FLYING) return false
-            if (participant.abilityName == "ふゆう") return false
-            if (participant.itemName == "ふうせん") return false
-            return true
-        }
+        get() = isGroundedOn(BattleFieldState())
+
+    fun isGroundedOn(field: BattleFieldState): Boolean {
+        if (field.gravityTurns > 0) return true
+        if (hasStatus(STATUS_GROUNDED)) return true
+        if (participant.itemName.orEmpty().contains("くろいてっきゅう")) return true
+        val pk = participant.pokemon
+        if (pk.type1Id == TYPE_FLYING || pk.type2Id == TYPE_FLYING) return false
+        val ability = participant.abilityName.orEmpty()
+        if (ability == "ふゆう" || ability == "うなぎのぼり") return false
+        if (participant.itemName == "ふうせん") return false
+        return true
+    }
+
+    fun hasStatus(statusId: Int): Boolean {
+        return activeStatuses.any { it.master.statusId == statusId }
+    }
+
+    fun applyActiveStatus(
+        status: StatusEntity,
+        overrideTurns: Int? = null,
+    ): BattlePokemonState {
+        return copy(
+            activeStatuses = BattleStatusManager.applyStatus(activeStatuses, status, overrideTurns),
+        )
+    }
+
+    fun removeActiveStatus(statusId: Int): BattlePokemonState {
+        return copy(
+            activeStatuses = BattleStatusManager.removeStatus(activeStatuses, statusId),
+        )
+    }
+
+    fun tickStatuses(): BattlePokemonState {
+        val nextTaunt = (tauntTurns - 1).coerceAtLeast(0)
+        val nextEncore = (encoreTurns - 1).coerceAtLeast(0)
+        return copy(
+            activeStatuses = BattleStatusManager.onTurnEnd(activeStatuses),
+            tauntTurns = nextTaunt,
+            encoreTurns = nextEncore,
+            encoreMoveId = if (nextEncore > 0) encoreMoveId else null,
+        )
+    }
 
     /**
      * ランク・まひ・こだわりスカーフを反映した基本実効素早さ（既存参照との互換用）。
@@ -80,7 +132,7 @@ data class BattlePokemonState(
         get() = computeEffectiveSpeed(BattleFieldState(), null)
 
     /**
-     * 天候特性（すいすい・ようりょくそ・すなかき・ゆきかき）やおいかぜまで含めた実効素早さ。
+     * 天候特性・フィールド特性・おいかぜ・くろいてっきゅうまで含めた実効素早さ。
      */
     fun computeEffectiveSpeed(
         field: BattleFieldState,
@@ -95,7 +147,8 @@ data class BattlePokemonState(
         if ((ability == "すいすい" && field.weather == BattleWeather.RAIN) ||
             (ability == "ようりょくそ" && field.weather == BattleWeather.SUN) ||
             (ability == "すなかき" && field.weather == BattleWeather.SANDSTORM) ||
-            (ability == "ゆきかき" && field.weather == BattleWeather.SNOW)
+            (ability == "ゆきかき" && field.weather == BattleWeather.SNOW) ||
+            (ability == "サーフテール" && field.terrain == BattleTerrain.ELECTRIC)
         ) {
             speed *= 2.0
         }
@@ -104,6 +157,9 @@ data class BattlePokemonState(
         }
         if (item.contains("スカーフ")) {
             speed *= 1.5
+        }
+        if (item.contains("くろいてっきゅう")) {
+            speed *= 0.5
         }
         if (team != null && team.tailwindTurns > 0) {
             speed *= 2.0
@@ -116,7 +172,10 @@ data class BattlePokemonState(
 
     fun takeDamage(amount: Int): BattlePokemonState {
         val nextHp = (currentHp - amount.coerceAtLeast(0)).coerceAtLeast(0)
-        return copy(currentHp = nextHp)
+        return copy(
+            currentHp = nextHp,
+            substituteHp = if (nextHp <= 0) 0 else substituteHp,
+        )
     }
 
     fun heal(amount: Int): BattlePokemonState {
@@ -134,6 +193,13 @@ data class BattlePokemonState(
                 spDefenseRank = 0,
                 speedRank = 0,
             ),
+            activeStatuses = BattleStatusManager.onPokemonSwitch(activeStatuses),
+            lockedMoveId = null,
+            substituteHp = 0,
+            tauntTurns = 0,
+            encoreTurns = 0,
+            encoreMoveId = null,
+            lastUsedMoveId = null,
         )
     }
 
@@ -143,6 +209,7 @@ data class BattlePokemonState(
 
     private companion object {
         const val TYPE_FLYING = 400009
+        const val STATUS_GROUNDED = 300047
     }
 }
 
@@ -151,10 +218,13 @@ data class TeamState(
     val activeIndex: Int = 0,
     val previewPokemonIds: List<Int> = emptyList(),
     val hasStealthRock: Boolean = false,
+    val spikesLayers: Int = 0,
+    val toxicSpikesLayers: Int = 0,
     val reflectTurns: Int = 0,
     val lightScreenTurns: Int = 0,
     val auroraVeilTurns: Int = 0,
     val tailwindTurns: Int = 0,
+    val hasUsedMegaEvolution: Boolean = false,
 ) {
     val active: BattlePokemonState
         get() = team[activeIndex]
@@ -185,13 +255,27 @@ data class TeamState(
             }
         }
 
-        val moveActions = active.moves.mapIndexed { idx, move ->
+        val encoreId = if (active.encoreTurns > 0) active.encoreMoveId else null
+        val lockedId = encoreId ?: active.lockedMoveId
+        val blocksStatusMoves = active.tauntTurns > 0 ||
+                active.participant.itemName.orEmpty().contains("チョッキ")
+
+        val usableMoves = active.moves.mapIndexedNotNull { idx, move ->
+            if (lockedId != null && move.moveId != lockedId) return@mapIndexedNotNull null
+            val isStatus = ((move.power ?: 0) <= 0 && !move.effectCode.contains("POWER_SCALE")) ||
+                    move.category.contains("変化")
+            if (blocksStatusMoves && isStatus) return@mapIndexedNotNull null
             BattleAction.UseMove(moveIndex = idx, move = move)
+        }.ifEmpty {
+            active.moves.mapIndexed { idx, move ->
+                BattleAction.UseMove(moveIndex = idx, move = move)
+            }
         }
+
         val switchActions = availableSwitchIndices().map { idx ->
             BattleAction.SwitchTo(targetIndex = idx, targetName = team[idx].displayName)
         }
-        return moveActions + switchActions
+        return usableMoves + switchActions
     }
 
     fun updateActive(transform: (BattlePokemonState) -> BattlePokemonState): TeamState {
@@ -206,7 +290,10 @@ data class TeamState(
         }
         val updated = team.toMutableList()
         updated[activeIndex] = updated[activeIndex].resetRanksOnSwitchOut()
-        updated[targetIndex] = updated[targetIndex].copy(isRevealedInMatch = true)
+        updated[targetIndex] = updated[targetIndex].copy(
+            isRevealedInMatch = true,
+            presenceProbability = 1.0,
+        )
         return copy(team = updated, activeIndex = targetIndex)
     }
 

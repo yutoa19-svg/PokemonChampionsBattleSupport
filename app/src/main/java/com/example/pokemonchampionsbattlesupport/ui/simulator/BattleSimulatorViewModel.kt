@@ -4,10 +4,14 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pokemonchampionsbattlesupport.data.db.AppDatabase
+import com.example.pokemonchampionsbattlesupport.data.db.entity.AbilityEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.ItemEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.NatureEntity
 import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
+import com.example.pokemonchampionsbattlesupport.data.db.entity.StatusEntity
 import com.example.pokemonchampionsbattlesupport.data.mapper.MasterDataMapper
+import com.example.pokemonchampionsbattlesupport.data.repository.MegaFormRegistry
 import com.example.pokemonchampionsbattlesupport.data.repository.UserDataRepository
 import com.example.pokemonchampionsbattlesupport.data.userdb.UserDatabase
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.UserPokemonEntity
@@ -24,6 +28,7 @@ import com.example.pokemonchampionsbattlesupport.domain.model.StatSet
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleAction
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattlePokemonState
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleState
+import com.example.pokemonchampionsbattlesupport.domain.simulator.MegaEvolutionLookup
 import com.example.pokemonchampionsbattlesupport.domain.simulator.TeamState
 import com.example.pokemonchampionsbattlesupport.domain.simulator.TurnResolver
 import com.example.pokemonchampionsbattlesupport.domain.simulator.TypeChartLookup
@@ -32,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -59,6 +65,7 @@ data class BattleSimulatorUiState(
 class BattleSimulatorViewModel(application: Application) : AndroidViewModel(application) {
     private val masterDb = AppDatabase.getInstance(application)
     private val userDb = UserDatabase.getInstance(application)
+    private val megaFormRegistry = MegaFormRegistry(application)
     private val userRepository = UserDataRepository(
         userPokemonDao = userDb.userPokemonDao(),
         partyDao = userDb.partyDao(),
@@ -68,6 +75,9 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
     val uiState: StateFlow<BattleSimulatorUiState> = _uiState.asStateFlow()
 
     private var cachedTypeChart: Map<Pair<Int, Int>, Double> = emptyMap()
+    private var cachedStatusById: Map<Int, StatusEntity> = emptyMap()
+    private var cachedAbilityById: Map<Int, AbilityEntity> = emptyMap()
+    private var cachedItemById: Map<Int, ItemEntity> = emptyMap()
 
     init {
         viewModelScope.launch {
@@ -131,16 +141,16 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
         val userMap = current.userPokemonList.associateBy { it.userPokemonId }
         val moveMap = current.moveList.associateBy { it.moveId }
 
-        val playerTeam = current.playerSlots.mapNotNull { slot ->
-            buildBattlePokemon(slot, userMap, pokemonMap, current.natureMap, moveMap, current.moveList)
-        }
-        val opponentTeam = current.opponentSlots.mapNotNull { slot ->
-            buildBattlePokemon(slot, userMap, pokemonMap, current.natureMap, moveMap, current.moveList)
-        }
-        if (playerTeam.isEmpty() || opponentTeam.isEmpty()) return
-
         viewModelScope.launch(Dispatchers.Default) {
-            ensureTypeChartLoaded(current.pokemonList, current.moveList)
+            ensureMasterCachesLoaded(current.pokemonList, current.moveList)
+
+            val playerTeam = current.playerSlots.mapNotNull { slot ->
+                buildBattlePokemon(slot, userMap, pokemonMap, current.natureMap, moveMap, current.moveList)
+            }
+            val opponentTeam = current.opponentSlots.mapNotNull { slot ->
+                buildBattlePokemon(slot, userMap, pokemonMap, current.natureMap, moveMap, current.moveList)
+            }
+            if (playerTeam.isEmpty() || opponentTeam.isEmpty()) return@launch
 
             val initialState = BattleState(
                 player = TeamState(team = playerTeam, activeIndex = 0),
@@ -183,7 +193,7 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
 
         viewModelScope.launch(Dispatchers.Default) {
             val lookup = createTypeLookup()
-            val resolver = TurnResolver(lookup)
+            val resolver = createTurnResolver(lookup)
             val policy = OpponentPolicy(resolver, lookup, current.selectedProfile)
 
             val resolvedOppAction = opponentAction
@@ -258,7 +268,7 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
     ) {
         viewModelScope.launch(Dispatchers.Default) {
             val lookup = createTypeLookup()
-            val resolver = TurnResolver(lookup)
+            val resolver = createTurnResolver(lookup)
             val policy = OpponentPolicy(resolver, lookup, profile)
             val evaluator = MatchEvaluator(resolver)
             val engine = ExpectimaxEngine(resolver, policy, evaluator)
@@ -310,27 +320,33 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
         val userEntity = slot.userPokemonId?.let { userMap[it] }
 
         val participant = if (userEntity != null) {
+            val itemName = userEntity.itemId?.let { cachedItemById[it]?.itemName }
+            val abilityName = (userEntity.abilityId ?: pokemon.ability1Id)
+                ?.let { cachedAbilityById[it]?.abilityName }
             BattleParticipant(
                 pokemon = pokemon,
                 level = userEntity.level,
                 iv = userEntity.toIvStatSet(),
-                ev = userEntity.toEvStatSet(),
+                ev = StatSet.normalizePoints(userEntity.toEvStatSet()),
                 nature = MasterDataMapper.toNatureModifier(natureMap[userEntity.natureId]),
+                itemName = itemName,
+                abilityName = abilityName,
             )
         } else {
-            // 相手や図鑑選択時は仮の標準配分（H4/AまたはC252/S252）
             val isPhysical = pokemon.baseAtk >= pokemon.baseSpa
             val ev = if (isPhysical) {
                 StatSet(hp = 4, attack = 252, defense = 0, spAttack = 0, spDefense = 0, speed = 252)
             } else {
                 StatSet(hp = 4, attack = 0, defense = 0, spAttack = 252, spDefense = 0, speed = 252)
             }
+            val abilityName = pokemon.ability1Id?.let { cachedAbilityById[it]?.abilityName }
             BattleParticipant(
                 pokemon = pokemon,
                 level = 50,
                 iv = StatSet.MAX_IV,
-                ev = ev,
+                ev = StatSet.normalizePoints(ev),
                 nature = NatureModifier(null, null),
+                abilityName = abilityName,
             )
         }
 
@@ -374,11 +390,22 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    private suspend fun ensureTypeChartLoaded(
+    private suspend fun ensureMasterCachesLoaded(
         pokemonList: List<PokemonEntity>,
         moveList: List<MoveEntity>,
     ) {
+        megaFormRegistry.preload()
+        if (cachedStatusById.isEmpty()) {
+            cachedStatusById = masterDb.statusDao().getAllStatuses().associateBy { it.statusId }
+        }
+        if (cachedAbilityById.isEmpty()) {
+            cachedAbilityById = masterDb.abilityDao().observeAll().first().associateBy { it.abilityId }
+        }
+        if (cachedItemById.isEmpty()) {
+            cachedItemById = masterDb.itemDao().observeAll().first().associateBy { it.itemId }
+        }
         if (cachedTypeChart.isNotEmpty()) return
+
         val typeIds = buildSet {
             pokemonList.forEach {
                 add(it.type1Id)
@@ -394,6 +421,35 @@ class BattleSimulatorViewModel(application: Application) : AndroidViewModel(appl
             }
         }
         cachedTypeChart = map
+    }
+
+    private fun createTurnResolver(lookup: TypeChartLookup = createTypeLookup()): TurnResolver {
+        return TurnResolver(
+            typeChart = lookup,
+            statusCatalog = cachedStatusById,
+            megaEvolutionLookup = createMegaLookup(),
+        )
+    }
+
+    private fun createMegaLookup(): MegaEvolutionLookup {
+        return MegaEvolutionLookup { pokemon ->
+            val spec = megaFormRegistry.findMegaForm(
+                basePokemonId = pokemon.participant.pokemon.pokemonId,
+                pokemonName = pokemon.displayName,
+                megaStoneName = pokemon.participant.itemName,
+            ) ?: return@MegaEvolutionLookup null
+
+            val megaEntity = spec.applyTo(pokemon.participant.pokemon)
+            val megaAbilityName = spec.ability1Id?.let { cachedAbilityById[it]?.abilityName }
+                ?: pokemon.participant.abilityName
+            pokemon.copy(
+                displayName = spec.formName,
+                participant = pokemon.participant.copy(
+                    pokemon = megaEntity,
+                    abilityName = megaAbilityName,
+                ),
+            )
+        }
     }
 
     private fun createTypeLookup(): TypeChartLookup {

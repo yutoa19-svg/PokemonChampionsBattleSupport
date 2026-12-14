@@ -74,6 +74,7 @@ fun BattleHistoryHostScreen(
         BattleHistoryMenuScreen(
             uiState = uiState,
             onSelectMatch = viewModel::selectMatch,
+            onToggleAnalytics = viewModel::toggleAnalytics,
             onStartReplay = viewModel::openReplay,
             onDeleteMatch = viewModel::deleteMatch,
             onCloseHistoryMode = onCloseHistoryMode,

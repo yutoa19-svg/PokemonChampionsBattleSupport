@@ -8,9 +8,10 @@ sealed interface BattleAction {
     data class UseMove(
         val moveIndex: Int,
         val move: MoveEntity,
+        val shouldMegaEvolve: Boolean = false,
     ) : BattleAction {
         override val label: String
-            get() = move.moveName
+            get() = if (shouldMegaEvolve) "メガ進化 + ${move.moveName}" else move.moveName
     }
 
     data class SwitchTo(
