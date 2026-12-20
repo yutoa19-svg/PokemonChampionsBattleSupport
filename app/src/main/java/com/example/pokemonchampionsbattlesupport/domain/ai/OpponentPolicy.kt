@@ -1,5 +1,6 @@
 package com.example.pokemonchampionsbattlesupport.domain.ai
 
+import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleWeather
 import com.example.pokemonchampionsbattlesupport.data.db.entity.MoveEntity
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleAction
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattlePokemonState
@@ -179,7 +180,7 @@ class OpponentPolicy(
             effectiveHitWeight = (effectiveHitWeight + diff).coerceAtLeast(0.15)
         }
 
-        val bestHitMove = selectBestMoveAgainst(
+        val rankedHits = rankMovesAgainst(
             attacker = opponentActive,
             defender = playerActive,
             moveActions = moveActions,
@@ -187,9 +188,18 @@ class OpponentPolicy(
             attackerTeam = state.opponent,
             defenderTeam = state.player,
             activeMatchup = activeMatchup,
+            considerBacklineConsistency = true,
         )
 
         val predictedPlayerSwitchTarget = predictLikelyPlayerSwitch(state)
+
+        // 相手（プレイヤー側）が低HPの場面では交代読み・一貫技の比重を少し引き上げる
+        if (predictedPlayerSwitchTarget != null && playerActive.hpRatio <= 0.28) {
+            val shift = (0.10 * profile.statusMoveAwareness).coerceAtMost((effectiveHitWeight - 0.15).coerceAtLeast(0.0))
+            effectiveHitWeight -= shift
+            predictionWeight += shift
+        }
+
         val predictionAction = if (predictedPlayerSwitchTarget != null) {
             selectBestMoveAgainst(
                 attacker = opponentActive,
@@ -216,14 +226,37 @@ class OpponentPolicy(
             effectiveHitWeight += predictionWeight
         }
 
-        if (bestHitMove != null) {
-            rawCandidates.add(
-                WeightedAction(
-                    action = bestHitMove,
-                    probability = effectiveHitWeight,
-                    category = OpponentIntentCategory.EFFECTIVE_HIT,
-                ),
-            )
+        val validHits = rankedHits.filter { it.second > 0.02 }
+        if (validHits.isNotEmpty()) {
+            val top1 = validHits[0]
+            val top2 = validHits.getOrNull(1)
+            if (top2 != null && top2.second > 0.15 && top2.second >= top1.second * 0.78) {
+                val sum = (top1.second + top2.second).coerceAtLeast(1e-6)
+                val p1 = (top1.second / sum).coerceIn(0.56, 0.80)
+                val p2 = 1.0 - p1
+                rawCandidates.add(
+                    WeightedAction(
+                        action = top1.first,
+                        probability = effectiveHitWeight * p1,
+                        category = OpponentIntentCategory.EFFECTIVE_HIT,
+                    ),
+                )
+                rawCandidates.add(
+                    WeightedAction(
+                        action = top2.first,
+                        probability = effectiveHitWeight * p2,
+                        category = OpponentIntentCategory.EFFECTIVE_HIT,
+                    ),
+                )
+            } else {
+                rawCandidates.add(
+                    WeightedAction(
+                        action = top1.first,
+                        probability = effectiveHitWeight,
+                        category = OpponentIntentCategory.EFFECTIVE_HIT,
+                    ),
+                )
+            }
         } else if (switchActions.isNotEmpty()) {
             switchWeight += effectiveHitWeight
         }
@@ -252,10 +285,42 @@ class OpponentPolicy(
         defenderTeam: TeamState,
         activeMatchup: Double,
     ): BattleAction.UseMove? {
-        if (moveActions.isEmpty()) return null
-        return moveActions.maxByOrNull { action ->
+        return rankMovesAgainst(
+            attacker = attacker,
+            defender = defender,
+            moveActions = moveActions,
+            state = state,
+            attackerTeam = attackerTeam,
+            defenderTeam = defenderTeam,
+            activeMatchup = activeMatchup,
+            considerBacklineConsistency = false,
+        ).firstOrNull { it.second > 0.02 }?.first
+    }
+
+    private fun rankMovesAgainst(
+        attacker: BattlePokemonState,
+        defender: BattlePokemonState,
+        moveActions: List<BattleAction.UseMove>,
+        state: BattleState,
+        attackerTeam: TeamState,
+        defenderTeam: TeamState,
+        activeMatchup: Double,
+        considerBacklineConsistency: Boolean,
+    ): List<Pair<BattleAction.UseMove, Double>> {
+        if (moveActions.isEmpty()) return emptyList()
+
+        val aSpeed = attacker.computeEffectiveSpeed(state.field, attackerTeam)
+        val dSpeed = defender.computeEffectiveSpeed(state.field, defenderTeam)
+        val attackerFaster = if (state.field.trickRoomTurns > 0) aSpeed < dSpeed else aSpeed > dSpeed
+        val benchTargets = if (considerBacklineConsistency) {
+            defenderTeam.availableSwitchIndices().map { defenderTeam.team[it] }
+        } else {
+            emptyList()
+        }
+
+        return moveActions.map { action ->
             val move = action.move
-            if ((move.power ?: 0) > 0 && !move.category.contains("変化")) {
+            val score = if ((move.power ?: 0) > 0 && !move.category.contains("変化")) {
                 val dmg = turnResolver.calculateDamage(
                     attacker = attacker,
                     defender = defender,
@@ -265,13 +330,34 @@ class OpponentPolicy(
                 )
                 val median = dmg.rolls[dmg.rolls.size / 2]
                 val accuracy = (move.accuracy ?: 100).coerceIn(1, 100) / 100.0
-                val ratio = (median.toDouble() / defender.maxHp.toDouble()) * accuracy
-                val koBonus = if (median >= defender.currentHp) {
-                    0.35 + if (move.priority > 0) 0.15 else 0.0
+                val ratio = (median.toDouble() / defender.maxHp.toDouble()).coerceAtMost(1.35) * accuracy
+                val canKo = median >= defender.currentHp
+                val koBonus = if (canKo) {
+                    val prioBonus = if (move.priority > 0) {
+                        if (attackerFaster) 0.03 else 0.16
+                    } else 0.0
+                    0.35 + prioBonus
                 } else {
                     0.0
                 }
-                ratio + koBonus
+                // 瀕死圏・低HP対面では「目の前を倒しつつ裏にも通る一貫技」を加点する
+                val consistencyBonus = if (benchTargets.isNotEmpty() && (canKo || defender.hpRatio <= 0.35)) {
+                    val avgBenchRatio = benchTargets.map { bench ->
+                        val bDmg = turnResolver.calculateDamage(
+                            attacker = attacker,
+                            defender = bench,
+                            move = move,
+                            field = state.field,
+                            defenderTeam = defenderTeam,
+                        )
+                        val bMed = bDmg.rolls[bDmg.rolls.size / 2]
+                        (bMed.toDouble() / bench.maxHp.toDouble()).coerceIn(0.0, 1.0)
+                    }.average()
+                    avgBenchRatio * accuracy * (0.28 * profile.statusMoveAwareness.coerceAtLeast(0.35))
+                } else {
+                    0.0
+                }
+                ratio + koBonus + consistencyBonus
             } else {
                 scoreStatusMove(
                     move = move,
@@ -283,7 +369,8 @@ class OpponentPolicy(
                     activeMatchup = activeMatchup,
                 ) * profile.statusMoveAwareness
             }
-        }
+            action to score
+        }.sortedByDescending { it.second }
     }
 
     private fun scoreStatusMove(
@@ -296,44 +383,175 @@ class OpponentPolicy(
         activeMatchup: Double,
     ): Double {
         val name = move.moveName
+        val defTypes = setOfNotNull(
+            defender.participant.pokemon.type1Id,
+            defender.participant.pokemon.type2Id,
+        )
+        val defAbility = defender.participant.abilityName.orEmpty()
+        val atkAbility = attacker.participant.abilityName.orEmpty()
         return when {
+            name == "オーロラベール" -> {
+                if (state.field.weather == BattleWeather.SNOW &&
+                    (!attackerTeam.hasPhysicalScreen || !attackerTeam.hasSpecialScreen)
+                ) {
+                    0.64
+                } else {
+                    0.0
+                }
+            }
             name == "ステルスロック" -> {
-                if (!defenderTeam.hasStealthRock && defenderTeam.aliveCount >= 2) 0.62 else 0.05
+                if (!defenderTeam.hasStealthRock && defenderTeam.aliveCount >= 2) (0.66 + if (attackerTeam.team.any { !it.isFainted && it.moves.any { m -> m.moveName in setOf("ほえる", "ふきとばし", "ドラゴンテール", "あくび") } }) 0.12 else 0.0) else 0.02
             }
             name == "まきびし" -> {
-                if (defenderTeam.spikesLayers < 3 && defenderTeam.aliveCount >= 2) 0.56 else 0.05
+                if (defenderTeam.spikesLayers < 3 && defenderTeam.aliveCount >= 2) 0.56 else 0.02
             }
             name == "どくびし" -> {
-                if (defenderTeam.toxicSpikesLayers < 2 && defenderTeam.aliveCount >= 2) 0.50 else 0.05
+                if (defenderTeam.toxicSpikesLayers < 2 && defenderTeam.aliveCount >= 2) 0.50 else 0.02
+            }
+            name == "バトンタッチ" -> {
+                val p = attacker.participant
+                val positiveRanks = listOf(p.attackRank, p.defenseRank, p.spAttackRank, p.spDefenseRank, p.speedRank)
+                    .filter { it > 0 }.sum()
+                val hasBench = attackerTeam.availableSwitchIndices().isNotEmpty()
+                when {
+                    !hasBench -> 0.0
+                    positiveRanks >= 3 || (positiveRanks >= 2 && (attacker.hasSubstitute || attacker.hpRatio <= 0.65 || activeMatchup < 0.0)) -> 1.12
+                    positiveRanks >= 2 -> 0.88
+                    positiveRanks >= 1 && (attacker.hasSubstitute || attacker.hpRatio <= 0.45 || activeMatchup < -0.15) -> 0.78
+                    attacker.hasSubstitute -> 0.70
+                    else -> 0.08
+                }
+            }
+            name in PROTECT_MOVES && atkAbility == "かそく" -> {
+                val justUsedProtect = attacker.lastUsedMoveId == move.moveId
+                val hasBaton = attacker.moves.any { it.moveName == "バトンタッチ" }
+                val speRank = attacker.participant.speedRank
+                when {
+                    justUsedProtect -> 0.02
+                    speRank <= 0 && (hasBaton || activeMatchup < 0.15) -> 0.86
+                    speRank == 1 && hasBaton && attacker.hpRatio >= 0.40 -> 0.68
+                    else -> 0.25
+                }
             }
             name == "みがわり" -> {
-                if (!attacker.hasSubstitute && attacker.hpRatio > 0.35 && activeMatchup >= -0.10) 0.52 else 0.05
+                val hasBaton = attacker.moves.any { it.moveName == "バトンタッチ" }
+                val isSpeedBoost = atkAbility == "かそく"
+                when {
+                    !attacker.hasSubstitute && (hasBaton || isSpeedBoost) && attacker.hpRatio > 0.30 && activeMatchup >= -0.30 -> 0.78
+                    !attacker.hasSubstitute && attacker.hpRatio > 0.35 && activeMatchup >= -0.10 -> 0.52
+                    else -> 0.02
+                }
             }
             name in HEAL_MOVES -> {
-                if (attacker.hpRatio <= 0.58) 0.72 else 0.08
+                if (attacker.hpRatio <= 0.58) 0.72 else 0.04
             }
             name in SETUP_MOVES -> {
-                if (attacker.hpRatio >= 0.55 && activeMatchup >= -0.15) 0.66 else 0.12
+                val hasBaton = attacker.moves.any { it.moveName == "バトンタッチ" }
+                val isSpeedBoost = atkAbility == "かそく"
+                when {
+                    (hasBaton || isSpeedBoost) && attacker.hpRatio >= 0.45 && activeMatchup >= -0.35 -> 0.86
+                    attacker.hpRatio >= 0.55 && activeMatchup >= -0.15 -> 0.66
+                    else -> 0.08
+                }
             }
             name in STATUS_INFLICT_MOVES -> {
-                if (!defender.hasSubstitute && defender.participant.statusCondition.isNullOrBlank()) 0.56 else 0.04
+                val blocked = when (name) {
+                    "おにび" -> 400001 in defTypes || defAbility == "もらいび" || defAbility == "みずのベール"
+                    "でんじは" -> 400008 in defTypes || 400003 in defTypes ||
+                            defAbility in setOf("ちくでん", "ひらいしん", "でんきエンジン", "じゅうなん")
+                    "へびにらみ", "しびれごな" -> 400003 in defTypes || defAbility == "じゅうなん" ||
+                            (name == "しびれごな" && (400004 in defTypes || defAbility == "ぼうじん"))
+                    "どくどく", "どくのこな", "どくガス" ->
+                        ((400007 in defTypes || 400016 in defTypes) && atkAbility != "ふしょく") ||
+                                defAbility == "めんえき" ||
+                                (name == "どくのこな" && (400004 in defTypes || defAbility == "ぼうじん"))
+                    "キノコのほうし", "ねむりごな" ->
+                        400004 in defTypes || defAbility in setOf("ぼうじん", "ふみん", "やるき")
+                    "あくび", "さいみんじゅつ", "うたう" ->
+                        defAbility in setOf("ふみん", "やるき")
+                    else -> false
+                }
+                val alreadyDrowsy = (name == "あくび") && defender.hasStatus(300071)
+                if (!blocked && !alreadyDrowsy && !defender.hasSubstitute && defender.participant.statusCondition.isNullOrBlank()) {
+                    when (name) {
+                        "あくび" -> {
+                            val hasHaz = defenderTeam.hasStealthRock || defenderTeam.spikesLayers > 0
+                            val dp = defender.participant
+                            val defBoosted = listOf(dp.attackRank, dp.spAttackRank, dp.speedRank).any { it > 0 }
+                            0.64 + (if (hasHaz) 0.16 else 0.0) + (if (defBoosted) 0.14 else 0.0)
+                        }
+                        "おにび" -> {
+                            val ds = defender.participant.actualStats
+                            if (ds.attack >= ds.spAttack) 0.70 else 0.28
+                        }
+                        "でんじは", "へびにらみ" -> {
+                            val atkSpe = attacker.computeEffectiveSpeed(state.field, attackerTeam)
+                            val defSpe = defender.computeEffectiveSpeed(state.field, defenderTeam)
+                            if (defSpe > atkSpe) 0.68 else 0.46
+                        }
+                        else -> 0.56
+                    }
+                } else {
+                    0.0
+                }
+            }
+            name == "やどりぎのタネ" -> {
+                if (400004 !in defTypes && !defender.hasSubstitute) 0.52 else 0.0
             }
             name == "リフレクター" -> {
-                if (!attackerTeam.hasPhysicalScreen) 0.54 else 0.04
+                if (!attackerTeam.hasPhysicalScreen) 0.54 else 0.02
             }
             name == "ひかりのかべ" -> {
-                if (!attackerTeam.hasSpecialScreen) 0.54 else 0.04
-            }
-            name == "オーロラベール" -> {
-                if (!attackerTeam.hasPhysicalScreen || !attackerTeam.hasSpecialScreen) 0.64 else 0.04
+                if (!attackerTeam.hasSpecialScreen) 0.54 else 0.02
             }
             name == "おいかぜ" -> {
-                if (attackerTeam.tailwindTurns <= 0) 0.58 else 0.04
+                if (attackerTeam.tailwindTurns <= 0) 0.58 else 0.02
             }
             name == "トリックルーム" -> {
-                if (state.field.trickRoomTurns <= 0) 0.55 else 0.05
+                if (state.field.trickRoomTurns <= 0) 0.55 else 0.02
             }
-            name == "ちょうはつ" || name == "アンコール" -> 0.46
+            name == "ほえる" || name == "ふきとばし" -> {
+                val hasDefBench = defenderTeam.availableSwitchIndices().isNotEmpty()
+                if (!hasDefBench) {
+                    0.0
+                } else {
+                    val dp = defender.participant
+                    val defPosRanks = listOf(dp.attackRank, dp.defenseRank, dp.spAttackRank, dp.spDefenseRank, dp.speedRank)
+                        .filter { it > 0 }.sum()
+                    val hasHazards = defenderTeam.hasStealthRock || defenderTeam.spikesLayers > 0 || defenderTeam.toxicSpikesLayers > 0
+                    when {
+                        defPosRanks >= 2 -> 0.96
+                        defPosRanks == 1 -> 0.70
+                        hasHazards && attacker.hpRatio >= 0.45 -> 0.68
+                        else -> 0.16
+                    }
+                }
+            }
+            name == "ちょうはつ" -> {
+                if (defender.tauntTurns > 0 || defender.hasSubstitute) {
+                    0.02
+                } else {
+                    val defStatusMoves = defender.moves.filter { (it.power ?: 0) <= 0 || it.category.contains("変化") }
+                    val hasThreatStatus = defStatusMoves.any {
+                        it.moveName in SETUP_MOVES || it.moveName in HEAL_MOVES ||
+                            it.moveName in setOf("ステルスロック", "まきびし", "どくびし", "あくび", "バトンタッチ", "トリックルーム")
+                    }
+                    when {
+                        hasThreatStatus -> 0.78
+                        defStatusMoves.isNotEmpty() -> 0.54
+                        else -> 0.05
+                    }
+                }
+            }
+            name == "アンコール" -> {
+                if (defender.encoreTurns > 0 || defender.lastUsedMoveId == null) {
+                    0.02
+                } else {
+                    val lastMv = defender.moves.firstOrNull { it.moveId == defender.lastUsedMoveId }
+                    val lockedStatus = lastMv != null && ((lastMv.power ?: 0) <= 0 || lastMv.category.contains("変化"))
+                    if (lockedStatus) 0.92 else 0.44
+                }
+            }
             name in PROTECT_MOVES -> 0.34
             else -> 0.22
         }

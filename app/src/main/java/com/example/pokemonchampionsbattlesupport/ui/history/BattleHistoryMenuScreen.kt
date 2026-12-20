@@ -301,12 +301,12 @@ private fun HistoryAnalyticsDashboardPane(
                         ) {
                             PokemonIcon(
                                 pokemonId = stat.pokemonId,
-                                pokemonName = pokemon?.pokemonName,
+                                pokemonName = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", ""),
                                 type1Id = pokemon?.type1Id,
                                 size = 30.dp,
                             )
                             Text(
-                                text = pokemon?.pokemonName ?: "#${stat.pokemonId}",
+                                text = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", "") ?: "#${stat.pokemonId}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -431,12 +431,12 @@ private fun OpponentMatchupList(
             ) {
                 PokemonIcon(
                     pokemonId = stat.pokemonId,
-                    pokemonName = pokemon?.pokemonName,
+                    pokemonName = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", ""),
                     type1Id = pokemon?.type1Id,
                     size = 26.dp,
                 )
                 Text(
-                    text = pokemon?.pokemonName ?: "#${stat.pokemonId}",
+                    text = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", "") ?: "#${stat.pokemonId}",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -514,7 +514,7 @@ private fun MatchMenuRow(
                     val p = id?.let(pokemonMap::get)
                     PokemonIcon(
                         pokemonId = id,
-                        pokemonName = p?.pokemonName,
+                        pokemonName = p?.pokemonName?.replace("(通常)", "")?.replace("（通常）", ""),
                         type1Id = p?.type1Id,
                         size = 28.dp,
                     )
@@ -531,7 +531,7 @@ private fun MatchMenuRow(
                     val p = id?.let(pokemonMap::get)
                     PokemonIcon(
                         pokemonId = id,
-                        pokemonName = p?.pokemonName,
+                        pokemonName = p?.pokemonName?.replace("(通常)", "")?.replace("（通常）", ""),
                         type1Id = p?.type1Id,
                         size = 28.dp,
                     )
@@ -716,7 +716,7 @@ private fun SelectedPokemonBadge(
         Box {
             PokemonIcon(
                 pokemonId = pokemonId,
-                pokemonName = pokemon?.pokemonName,
+                pokemonName = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", ""),
                 type1Id = pokemon?.type1Id,
                 size = 48.dp,
             )
@@ -737,7 +737,7 @@ private fun SelectedPokemonBadge(
             }
         }
         Text(
-            text = pokemon?.pokemonName?.take(5) ?: "？",
+            text = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", "")?.take(5) ?: "？",
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
         )
@@ -796,12 +796,12 @@ private fun PreviewMiniSlot(
     ) {
         PokemonIcon(
             pokemonId = pokemonId,
-            pokemonName = pokemon?.pokemonName,
+            pokemonName = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", ""),
             type1Id = pokemon?.type1Id,
             size = 34.dp,
         )
         Text(
-            text = pokemon?.pokemonName?.take(4) ?: "未登録",
+            text = pokemon?.pokemonName?.replace("(通常)", "")?.replace("（通常）", "")?.take(4) ?: "未登録",
             fontSize = 10.sp,
             maxLines = 1,
         )

@@ -94,8 +94,11 @@ class StatEstimator(
 
         // 特性・ふうせんによる無効判定
         val ignoresDefAbility = atkAbility == "かたやぶり" || atkAbility == "テラボルテージ" || atkAbility == "ターボブレイズ"
-        if (!ignoresDefAbility) {
+        val isImmuneByBalloon = effectiveMoveTypeId == TYPE_GROUND && defItem == "ふうせん"
+        if (isImmuneByBalloon || !ignoresDefAbility) {
             val isImmune = when {
+                isImmuneByBalloon -> true
+                ignoresDefAbility -> false
                 effectiveMoveTypeId == TYPE_GROUND && (defAbility == "ふゆう" || defAbility == "どしょく" || defItem == "ふうせん") -> true
                 effectiveMoveTypeId == TYPE_FIRE && defAbility == "もらいび" -> true
                 effectiveMoveTypeId == TYPE_WATER && (defAbility == "ちょすい" || defAbility == "よびみず" || defAbility == "かんそうはだ") -> true
@@ -201,7 +204,7 @@ class StatEstimator(
         // 攻撃側特性の倍率補正
         when (atkAbility) {
             "テクニシャン" -> if (basePower <= 60) otherMult *= 1.5
-            "かたいツメ" -> if (isPhysical) otherMult *= 1.3
+            "かたいツメ" -> if (move.isContact) otherMult *= 1.3
             "ちからずく" -> otherMult *= 1.3
             "おやこあい" -> otherMult *= 1.25
             "こんじょう" -> if (isPhysical && (attacker.participant.effectivelyBurned || !attacker.participant.statusCondition.isNullOrBlank())) {
@@ -422,6 +425,160 @@ class StatEstimator(
         } else {
             null
         }
+    }
+
+    /**
+     * 相手が最低火力(無振り・下降補正・IV31)と仮定した場合の攻撃ダメージ最小乱数を返す。
+     */
+    fun computeMinOpponentDamage(
+        belief: PokemonStatBelief,
+        opponentMove: MoveEntity,
+        playerDefender: BattleParticipant,
+        opponentAttackRank: Int = 0,
+        isCritical: Boolean = false,
+        modifiersWithoutAttackerItem: DamageEstimationModifiers,
+        itemMultiplier: Double = 1.0,
+    ): Int {
+        val power = opponentMove.power ?: 0
+        val category = opponentMove.category.trim().lowercase()
+        if (power <= 0 || modifiersWithoutAttackerItem.isImmune || category == "変化" || category == "status") {
+            return 0
+        }
+        val isPhysical = category == "物理" || category == "physical"
+        val atkType = if (isPhysical) StatType.ATTACK else StatType.SP_ATTACK
+        val minStats = StatCalculator.calculateActualStats(
+            base = belief.toBaseStatSet(),
+            iv = StatSet.MAX_IV,
+            ev = StatSet(0, 0, 0, 0, 0, 0),
+            nature = NatureModifier(up = null, down = atkType),
+            level = belief.level,
+        )
+        val rawAtk = if (isPhysical) minStats.attack else minStats.spAttack
+        val rawDef = if (isPhysical) playerDefender.actualStats.defense else playerDefender.actualStats.spDefense
+        val defRank = if (isPhysical) playerDefender.defenseRank else playerDefender.spDefenseRank
+        val effAtk = max(1, (rawAtk * modifiersWithoutAttackerItem.attackStatMultiplier).roundToInt())
+        val effDef = max(1, (rawDef * modifiersWithoutAttackerItem.defenseStatMultiplier).roundToInt())
+
+        val isStab = (modifiersWithoutAttackerItem.effectiveMoveTypeId == belief.pokemon.type1Id) ||
+            (belief.pokemon.type2Id != null && modifiersWithoutAttackerItem.effectiveMoveTypeId == belief.pokemon.type2Id)
+        val effectiveness = typeChart.getMultiplier(
+            moveTypeId = modifiersWithoutAttackerItem.effectiveMoveTypeId,
+            defenderType1Id = playerDefender.pokemon.type1Id,
+            defenderType2Id = playerDefender.pokemon.type2Id,
+        )
+
+        return DamageCalculator.calculate(
+            level = belief.level,
+            power = power,
+            attackStat = effAtk,
+            defenseStat = effDef,
+            targetMaxHp = playerDefender.actualStats.hp,
+            attackRank = opponentAttackRank,
+            defenseRank = defRank,
+            isCritical = isCritical,
+            isStab = isStab,
+            typeEffectiveness = effectiveness,
+            isBurnedPhysical = modifiersWithoutAttackerItem.isBurnedPhysical,
+            otherMultiplier = modifiersWithoutAttackerItem.otherMultiplier * itemMultiplier,
+        ).minDamage
+    }
+
+    /**
+     * 相手から受けた実ダメージが「こだわりハチマキ/メガネ・無振り下降補正」の最小乱数を下回る場合、
+     * 該当するこだわり火力アイテム名を返して候補から除外する。
+     */
+    fun inferExcludedChoiceOffensiveItemFromDamage(
+        belief: PokemonStatBelief,
+        opponentMove: MoveEntity,
+        playerDefender: BattleParticipant,
+        observedDamage: Int,
+        opponentAttackRank: Int = 0,
+        isCritical: Boolean = false,
+        modifiersWithoutAttackerItem: DamageEstimationModifiers,
+    ): String? {
+        val power = opponentMove.power ?: 0
+        val category = opponentMove.category.trim().lowercase()
+        if (power <= 0 || observedDamage <= 0 || modifiersWithoutAttackerItem.isImmune || isCritical || category == "変化" || category == "status") {
+            return null
+        }
+        val choiceMin = computeMinOpponentDamage(
+            belief = belief,
+            opponentMove = opponentMove,
+            playerDefender = playerDefender,
+            opponentAttackRank = opponentAttackRank,
+            isCritical = false,
+            modifiersWithoutAttackerItem = modifiersWithoutAttackerItem,
+            itemMultiplier = 1.5,
+        )
+        return if (choiceMin > 0 && observedDamage < choiceMin - 2) {
+            val isPhysical = category == "物理" || category == "physical"
+            if (isPhysical) "こだわりハチマキ" else "こだわりメガネ"
+        } else {
+            null
+        }
+    }
+
+    /**
+     * 相手が最大耐久(H252 B/D252+、半減きのみ/チョッキの可能性込み)と仮定した場合の、
+     * こちらの攻撃技が与える最小乱数ダメージ(%)を返す（いのちのたま誤除外防止用）。
+     */
+    fun computeMaxBulkMinDamagePercent(
+        belief: PokemonStatBelief,
+        playerAttacker: BattleParticipant,
+        playerMove: MoveEntity,
+        opponentDefenseRank: Int = 0,
+        isCritical: Boolean = false,
+        modifiersWithoutDefenderItem: DamageEstimationModifiers,
+        assumePossibleAssaultVest: Boolean = false,
+        assumePossibleResistBerry: Boolean = false,
+    ): Double {
+        val power = playerMove.power ?: 0
+        val category = playerMove.category.trim().lowercase()
+        if (power <= 0 || modifiersWithoutDefenderItem.isImmune || category == "変化" || category == "status") {
+            return 0.0
+        }
+        val isPhysical = category == "物理" || category == "physical"
+        val defType = if (isPhysical) StatType.DEFENSE else StatType.SP_DEFENSE
+        val maxBulkEv = if (isPhysical) StatSet(252, 0, 252, 0, 0, 0) else StatSet(252, 0, 0, 0, 252, 0)
+        val maxBulkStats = StatCalculator.calculateActualStats(
+            base = belief.toBaseStatSet(),
+            iv = StatSet.MAX_IV,
+            ev = maxBulkEv,
+            nature = NatureModifier(up = defType, down = null),
+            level = belief.level,
+        )
+        val maxHp = maxBulkStats.hp.coerceAtLeast(1)
+        val rawAtk = if (isPhysical) playerAttacker.actualStats.attack else playerAttacker.actualStats.spAttack
+        val atkRank = if (isPhysical) playerAttacker.attackRank else playerAttacker.spAttackRank
+        val rawDef = if (isPhysical) maxBulkStats.defense else maxBulkStats.spDefense
+        val vestMult = if (!isPhysical && assumePossibleAssaultVest) 1.5 else 1.0
+        val effAtk = max(1, (rawAtk * modifiersWithoutDefenderItem.attackStatMultiplier).roundToInt())
+        val effDef = max(1, (rawDef * modifiersWithoutDefenderItem.defenseStatMultiplier * vestMult).roundToInt())
+
+        val isStab = (modifiersWithoutDefenderItem.effectiveMoveTypeId == playerAttacker.pokemon.type1Id) ||
+            (playerAttacker.pokemon.type2Id != null && modifiersWithoutDefenderItem.effectiveMoveTypeId == playerAttacker.pokemon.type2Id)
+        val effectiveness = typeChart.getMultiplier(
+            moveTypeId = modifiersWithoutDefenderItem.effectiveMoveTypeId,
+            defenderType1Id = belief.pokemon.type1Id,
+            defenderType2Id = belief.pokemon.type2Id,
+        )
+        val berryMult = if (assumePossibleResistBerry && effectiveness > 1.0) 0.5 else 1.0
+
+        val minDmg = DamageCalculator.calculate(
+            level = playerAttacker.level,
+            power = power,
+            attackStat = effAtk,
+            defenseStat = effDef,
+            targetMaxHp = maxHp,
+            attackRank = atkRank,
+            defenseRank = opponentDefenseRank,
+            isCritical = isCritical,
+            isStab = isStab,
+            typeEffectiveness = effectiveness,
+            isBurnedPhysical = modifiersWithoutDefenderItem.isBurnedPhysical,
+            otherMultiplier = modifiersWithoutDefenderItem.otherMultiplier * berryMult,
+        ).minDamage
+        return (minDmg * 100.0) / maxHp
     }
 
     /**

@@ -67,6 +67,9 @@ data class BattlePokemonState(
     val encoreTurns: Int = 0,
     val encoreMoveId: Int? = null,
     val lastUsedMoveId: Int? = null,
+    val chargingMoveId: Int? = null,
+    val lastDamageTakenThisTurn: Int = 0,
+    val lastDamageTakenWasPhysical: Boolean = false,
 ) {
     val maxHp: Int
         get() = participant.actualStats.hp.coerceAtLeast(1)
@@ -122,6 +125,8 @@ data class BattlePokemonState(
             tauntTurns = nextTaunt,
             encoreTurns = nextEncore,
             encoreMoveId = if (nextEncore > 0) encoreMoveId else null,
+            lastDamageTakenThisTurn = 0,
+            lastDamageTakenWasPhysical = false,
         )
     }
 
@@ -200,6 +205,9 @@ data class BattlePokemonState(
             encoreTurns = 0,
             encoreMoveId = null,
             lastUsedMoveId = null,
+            chargingMoveId = null,
+            lastDamageTakenThisTurn = 0,
+            lastDamageTakenWasPhysical = false,
         )
     }
 
@@ -256,14 +264,15 @@ data class TeamState(
         }
 
         val encoreId = if (active.encoreTurns > 0) active.encoreMoveId else null
-        val lockedId = encoreId ?: active.lockedMoveId
+        val lockedId = active.chargingMoveId ?: encoreId ?: active.lockedMoveId
         val blocksStatusMoves = active.tauntTurns > 0 ||
                 active.participant.itemName.orEmpty().contains("チョッキ")
 
         val usableMoves = active.moves.mapIndexedNotNull { idx, move ->
             if (lockedId != null && move.moveId != lockedId) return@mapIndexedNotNull null
-            val isStatus = ((move.power ?: 0) <= 0 && !move.effectCode.contains("POWER_SCALE")) ||
-                    move.category.contains("変化")
+            val isStatus = move.moveName != "メタルバースト" &&
+                    (((move.power ?: 0) <= 0 && !move.effectCode.contains("POWER_SCALE")) ||
+                            move.category.contains("変化"))
             if (blocksStatusMoves && isStatus) return@mapIndexedNotNull null
             BattleAction.UseMove(moveIndex = idx, move = move)
         }.ifEmpty {
@@ -275,6 +284,7 @@ data class TeamState(
         val switchActions = availableSwitchIndices().map { idx ->
             BattleAction.SwitchTo(targetIndex = idx, targetName = team[idx].displayName)
         }
+        if (active.chargingMoveId != null && usableMoves.isNotEmpty()) return usableMoves
         return usableMoves + switchActions
     }
 

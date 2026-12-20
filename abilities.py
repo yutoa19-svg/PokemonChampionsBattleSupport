@@ -291,14 +291,39 @@ def on_switch_in_ability(db, team, opp_team, field) -> None:
     if p.ability == "トレース" and not opp.is_fainted and opp.ability not in ("トレース", "ばけのかわ", "バトルスイッチ", "マイティチェンジ", "かわりもの"):
         p.ability = opp.ability
 
-    # かわりもの（メタモン変身）
+    # かわりもの（メタモン変身：HP以外のステータス・性格・ランク・技・特性をコピー）
     if p.ability == "かわりもの" and not opp.is_fainted and opp.sub_hp <= 0:
-        p.master = opp.master
-        p.ability = opp.ability
-        p.moves = list(opp.moves)
-        p.atk_rank, p.def_rank = opp.atk_rank, opp.def_rank
-        p.spa_rank, p.spd_rank, p.spe_rank = opp.spa_rank, opp.spd_rank, opp.spe_rank
-        return
+        if getattr(opp, "_imposter_orig", None) is None and opp.ability != "かわりもの":
+            if getattr(p, "_imposter_orig", None) is None:
+                setattr(
+                    p,
+                    "_imposter_orig",
+                    (
+                        p.master,
+                        p.ability,
+                        tuple(p.moves),
+                        p.ev_atk,
+                        p.ev_def,
+                        p.ev_spa,
+                        p.ev_spd,
+                        p.ev_spe,
+                        p.nature_up,
+                        p.nature_down,
+                    ),
+                )
+            p.master = opp.master
+            p.ability = opp.ability
+            p.moves = list(opp.moves)
+            p.ev_atk, p.ev_def = opp.ev_atk, opp.ev_def
+            p.ev_spa, p.ev_spd, p.ev_spe = opp.ev_spa, opp.ev_spd, opp.ev_spe
+            p.nature_up, p.nature_down = opp.nature_up, opp.nature_down
+            p.atk_rank, p.def_rank = opp.atk_rank, opp.def_rank
+            p.spa_rank, p.spd_rank, p.spe_rank = opp.spa_rank, opp.spd_rank, opp.spe_rank
+            if hasattr(opp, "_override_type"):
+                setattr(p, "_override_type", getattr(opp, "_override_type"))
+            # コピーした登場時特性（いかく・天候など）をそのまま発動させる
+        else:
+            return
 
     # いかく（せいしんりょく・きもったま・どんかん・マイペース・ばんけん・びびり対応）
     if p.ability == "いかく" and not opp.is_fainted and opp.sub_hp <= 0:
@@ -346,6 +371,22 @@ def on_switch_out_ability(p) -> None:
         setattr(p, "_hero_form", True)
     setattr(p, "_protean_used", False)
     setattr(p, "_override_type", None)
+    orig = getattr(p, "_imposter_orig", None)
+    if orig is not None:
+        (
+            p.master,
+            p.ability,
+            orig_moves,
+            p.ev_atk,
+            p.ev_def,
+            p.ev_spa,
+            p.ev_spd,
+            p.ev_spe,
+            p.nature_up,
+            p.nature_down,
+        ) = orig
+        p.moves = list(orig_moves)
+        setattr(p, "_imposter_orig", None)
 
 
 # =============================================================================
@@ -443,6 +484,8 @@ def modify_damage_ext(
         dmg *= 1.33
     if atk.ability == "メガソーラー" and move_type == _tid(db, "ほのお") and field.weather != "sun":
         dmg *= 1.5
+    if move.name in ("ソーラービーム", "ソーラーブレード") and atk.ability != "メガソーラー" and field.weather in ("rain", "sand", "snow"):
+        dmg *= 0.5
     if atk.ability == "スキルリンク" and move.name in MULTI_HIT_MOVES:
         dmg *= 1.5
     if atk.ability == "そうだいしょう":
@@ -547,9 +590,13 @@ def on_hit_after_damage(
         elif dfn.ability == "どくげしょう" and is_phys:
             atk_team.toxic_spikes = min(2, atk_team.toxic_spikes + 1)
         elif dfn.ability == "すなはき":
-            field.weather, field.weather_turns = "sand", 5
+            if field.weather != "sand" or field.weather_turns <= 0:
+                _it = getattr(dfn, "item", None) or ""
+                field.weather, field.weather_turns = "sand", (8 if "さらさらいわ" in _it else 5)
         elif dfn.ability == "こぼれダネ":
-            field.terrain, field.terrain_turns = "grassy", 5
+            if field.terrain != "grassy" or field.terrain_turns <= 0:
+                _it = getattr(dfn, "item", None) or ""
+                field.terrain, field.terrain_turns = "grassy", (8 if "グランドコート" in _it else 5)
         elif dfn.ability == "ねつこうかん" and move_type == _tid(db, "ほのお"):
             apply_stat_change(dfn, "atk", 1, source=dfn, is_opponent_effect=False)
         elif dfn.ability == "みずがため" and move_type == _tid(db, "みず"):

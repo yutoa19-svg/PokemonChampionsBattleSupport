@@ -89,7 +89,7 @@ fun TopOpponentIntelOverlay(
     onToggleCollapse: () -> Unit,
     onDragDelta: (Int, Int) -> Unit = { _, _ -> },
 ) {
-    val panelBg = if (uiState.isTranslucent) OverlayBgTranslucent else OverlayBg
+    val panelBg = OverlayBgTranslucent
 
     if (uiState.isOpponentPanelCollapsed) {
         Box(
@@ -144,7 +144,7 @@ fun TopOpponentIntelOverlay(
                         .windowDragHandle(onDragDelta),
                 ) {
                     Text(
-                        text = if (intel != null) "≡ 相手: ${intel.pokemonName}" else "≡ 相手型予測: 認識待機中",
+                        text = if (intel != null) "≡ 相手: ${shortenPokemonName(intel.pokemonName)}" else "≡ 相手型予測: 認識待機中",
                         color = Color.White,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -316,9 +316,9 @@ fun OverlayRootContent(
         else -> 1.0f
     }
 
-    val panelBg = if (uiState.isTranslucent && !isDialogMode) OverlayBgTranslucent else OverlayBg
-    val cardBg = if (uiState.isTranslucent && !isDialogMode) OverlayCardBgTranslucent else OverlayCardBg
-    val intelBg = if (uiState.isTranslucent && !isDialogMode) OverlayIntelBgTranslucent else OverlayIntelBg
+    val panelBg = OverlayBgTranslucent
+    val cardBg = OverlayCardBgTranslucent
+    val intelBg = OverlayIntelBgTranslucent
 
     val borderColor = when {
         uiState.mode == OverlayDisplayMode.DISCONNECT_CONFIRM -> OverlayDanger
@@ -465,7 +465,7 @@ private fun MinimizedOverlayBar(
         else -> uiState.mode.label
     }
 
-    val barBg = if (uiState.isTranslucent) OverlayBgTranslucent else OverlayBg
+    val barBg = OverlayBgTranslucent
     val borderColor = if (uiState.ocrOverlapLabel != null) OverlayDanger else OverlayAccent
 
     Row(
@@ -500,9 +500,6 @@ private fun MinimizedOverlayBar(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (uiState.ocrOverlapLabel != null) {
-            MiniChipButton(label = "退避", color = OverlayDanger, onClick = onSnapToSafePosition)
-        }
         MiniChipButton(label = "展開", color = OverlayAccent, onClick = onExpand)
         MiniChipButton(label = "終了", color = Color(0xFF7F2A2A), onClick = onStopOrDisconnect)
     }
@@ -526,12 +523,6 @@ private fun PreBattleOverlayPanel(
         title = "≡ PCBS 対戦準備",
         onDragDelta = onDragDelta,
         trailingContent = {
-            MiniChipButton(
-                label = if (uiState.isTranslucent) "濃い" else "透過",
-                color = Color(0xFF37474F),
-                onClick = onToggleTranslucent,
-            )
-            MiniChipButton(label = "縮小", color = Color(0xFF455A64), onClick = onToggleMinimize)
             MiniChipButton(label = "隠す", color = Color(0xFF394867), onClick = onHideOverlay)
             MiniChipButton(label = "終了", color = Color(0xFF7F2A2A), onClick = onStopService)
         },
@@ -664,13 +655,7 @@ private fun SelectionOverlayPanel(
         title = "≡ 選出おすすめ",
         onDragDelta = onDragDelta,
         trailingContent = {
-            MiniChipButton(
-                label = if (uiState.isTranslucent) "濃い" else "透過",
-                color = Color(0xFF37474F),
-                onClick = onToggleTranslucent,
-            )
             MiniChipButton(label = "行動", color = Color(0xFF2E7D32), onClick = { onSelectMode(OverlayDisplayMode.IN_BATTLE) })
-            MiniChipButton(label = "縮小", color = Color(0xFF455A64), onClick = onToggleMinimize)
             MiniChipButton(label = "隠す", color = Color(0xFF394867), onClick = onHideOverlay)
             MiniChipButton(label = "終了", color = Color(0xFF7F2A2A), onClick = onOpenDisconnectConfirm)
         },
@@ -852,14 +837,7 @@ private fun InBattleActionOverlayPanel(
         title = "≡ 行動評価$depthLabel",
         onDragDelta = onDragDelta,
         trailingContent = {
-            MiniChipButton(label = "退避", color = Color(0xFF26547C), onClick = onSnapToSafePosition)
-            MiniChipButton(
-                label = if (uiState.isTranslucent) "濃い" else "透過",
-                color = Color(0xFF37474F),
-                onClick = onToggleTranslucent,
-            )
             MiniChipButton(label = "補正", color = Color(0xFF5D4037), onClick = onOpenSampleDisambiguation)
-            MiniChipButton(label = "縮小", color = Color(0xFF455A64), onClick = onToggleMinimize)
             MiniChipButton(label = "隠す", color = Color(0xFF394867), onClick = onHideOverlay)
             MiniChipButton(label = "終了", color = Color(0xFF7F2A2A), onClick = onOpenDisconnectConfirm)
         },
@@ -989,7 +967,7 @@ private fun InBattleActionOverlayPanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(if (uiState.isTranslucent) 0.92f else 1f),
+            .alpha(0.92f),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         uiState.actionRankings.take(3).forEach { item ->
@@ -1227,6 +1205,40 @@ private fun ManualRecoveryCompactPanel(
 
             // ---- タブ1: 自分ポケモンの補正 ----
             1 -> {
+                if (fieldState.playerPartyCandidates.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "選出(${fieldState.confirmedSelectionIds.size}/3):",
+                            color = OverlaySubText,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        fieldState.playerPartyCandidates.forEach { (pid, pname) ->
+                            val selected = pid in fieldState.confirmedSelectionIds
+                            RecoveryToggleChip(
+                                label = shortenPokemonName(pname),
+                                active = selected,
+                                activeColor = Color(0xFF2E7D32),
+                                onClick = {
+                                    onManualRecovery(ManualRecoveryAction.TogglePlayerSelectionMember(pid))
+                                },
+                            )
+                        }
+                        if (fieldState.confirmedSelectionIds.isNotEmpty()) {
+                            MiniChipButton(
+                                label = "解除",
+                                color = Color(0xFF455A64),
+                                onClick = { onManualRecovery(ManualRecoveryAction.ClearPlayerSelection) },
+                            )
+                        }
+                    }
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1480,7 +1492,7 @@ private fun DisambiguationOverlayPanel(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = candidate.displayName,
+                        text = shortenPokemonName(candidate.displayName),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,

@@ -324,8 +324,9 @@ class ScreenCaptureManager(
         return when (currentScene) {
             DetectedScene.VS_SCREEN -> (base * 0.65).roundToLong().coerceIn(400L, 900L)
             DetectedScene.BATTLE_ANIMATION -> (base * 0.75).roundToLong().coerceIn(450L, 1000L)
-            DetectedScene.TEAM_SELECTION -> base.coerceIn(500L, 1500L)
+            DetectedScene.TEAM_SELECTION -> (base * 0.55).roundToLong().coerceIn(350L, 650L)
             DetectedScene.BATTLE_COMMAND -> (base * 1.25).roundToLong().coerceIn(700L, 2000L)
+            DetectedScene.PLAYER_SWITCH_SCREEN -> (base * 0.70).roundToLong().coerceIn(400L, 900L)
             DetectedScene.RANKED_LOBBY,
             DetectedScene.BATTLE_RESULT,
             DetectedScene.DISCONNECT_ERROR,
@@ -344,8 +345,9 @@ class ScreenCaptureManager(
         return when (currentScene) {
             DetectedScene.VS_SCREEN -> 1_600L
             DetectedScene.BATTLE_ANIMATION -> 2_000L
-            DetectedScene.TEAM_SELECTION -> 2_800L
+            DetectedScene.TEAM_SELECTION -> 450L
             DetectedScene.BATTLE_COMMAND -> 4_500L
+            DetectedScene.PLAYER_SWITCH_SCREEN -> 850L
             DetectedScene.RANKED_LOBBY,
             DetectedScene.BATTLE_RESULT,
             DetectedScene.DISCONNECT_ERROR,

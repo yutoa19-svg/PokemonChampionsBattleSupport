@@ -6,6 +6,7 @@ enum class DetectedScene {
     TEAM_SELECTION,
     VS_SCREEN,
     BATTLE_COMMAND,
+    PLAYER_SWITCH_SCREEN,
     BATTLE_ANIMATION,
     BATTLE_RESULT,
     DISCONNECT_ERROR,
@@ -28,11 +29,14 @@ sealed interface BattleOcrEvent {
     data class OpponentSelectionIconsDetected(
         val pokemonIds: List<Int>,
         val opponentName: String? = null,
+        val slotMatches: List<Pair<Int, Float>?> = emptyList(),
     ) : BattleOcrEvent
 
-    /** 選出画面で「待機中」を検知し、確定した自分の選出3スロット（0〜5のインデックス、先発順）を取得 */
+    /** 選出画面で確定した自分の選出3スロット（0〜5のインデックス、先発順）と確定フレーム再OCR名を取得 */
     data class PlayerSelectionConfirmed(
         val selectedSlotIndices: List<Int>,
+        val selectedSlotNames: List<String?> = emptyList(),
+        val isWaitingLocked: Boolean = false,
     ) : BattleOcrEvent
 
     /** VS 画面でレートとトレーナー名を検知 */
@@ -48,12 +52,15 @@ sealed interface BattleOcrEvent {
         val pokemonName: String?,
         val currentHp: Int?,
         val maxHp: Int?,
+        val detectedMegaPokemonId: Int? = null,
     ) : BattleOcrEvent
 
     /** 相手の場のポケモン名・HP（%）を検知 */
     data class OpponentHudUpdated(
         val pokemonName: String?,
         val hpPercent: Int?,
+        val detectedMegaPokemonId: Int? = null,
+        val aliveBallsCount: Int? = null,
     ) : BattleOcrEvent
 
     /** 技の発動を検知 */
@@ -76,6 +83,26 @@ sealed interface BattleOcrEvent {
         val isPlayer: Boolean,
         val pokemonName: String,
         val rawText: String,
+    ) : BattleOcrEvent
+
+    /** ポケモンのひんし（「〜は たおれた!」）を検知 */
+    data class Fainted(
+        val isPlayer: Boolean,
+        val pokemonName: String,
+        val rawText: String,
+    ) : BattleOcrEvent
+
+    /** 交代画面（死に出し含む）左3枠のポケモン名と現在/最大HP */
+    data class SwitchScreenSlotInfo(
+        val slotIndex: Int,
+        val pokemonName: String?,
+        val currentHp: Int?,
+        val maxHp: Int?,
+    )
+
+    /** 交代画面（能力/ステータス・左3枠HP一覧）を検知 */
+    data class SwitchScreenDetected(
+        val slots: List<SwitchScreenSlotInfo>,
     ) : BattleOcrEvent
 
     /** メガシンカを検知 */

@@ -24,3 +24,14 @@ self_play_priors_backup.json
 verify_db_abilities.py
 
 collector/work/
+
+# Old typechart backups & temporary verification scripts
+self_play_history_old_typechart/
+self_play_priors_old_typechart.json
+test_self_play_patch.py
+tmp_smoke_history/
+tmp_smoke_priors.json
+tmp_smoke_assets.json
+tmp_bench_history/
+tmp_bench_priors.json
+tmp_bench_assets.json

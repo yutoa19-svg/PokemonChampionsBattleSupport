@@ -37,6 +37,22 @@ class TurnResolver(
      * 1ターンの行動ペアを確率分岐付きで解決する（Expectimax探索用）。
      * useFivePointRolls = true の場合、ダメージ乱数を最小・最大＋均等3点の計5段階で分岐する。
      */
+    /**
+     * 死に出し・交代技（クイックターン等）着地専用の無償交代処理（相手攻撃・ターン経過なし）。
+     */
+    fun applyFreeSwitchOnly(
+        state: BattleState,
+        side: BattleSide,
+        switchAction: BattleAction.SwitchTo,
+    ): TurnOutcome {
+        val initial = TurnOutcome(state = state, probability = 1.0, log = emptyList())
+        return applySwitches(
+            outcome = initial,
+            playerAction = if (side == BattleSide.PLAYER) switchAction else null,
+            opponentAction = if (side == BattleSide.OPPONENT) switchAction else null,
+        )
+    }
+
     fun resolveTurn(
         state: BattleState,
         playerAction: BattleAction,
@@ -48,6 +64,18 @@ class TurnResolver(
         }
 
         val initial = TurnOutcome(state = state, probability = 1.0, log = emptyList())
+
+        // 0. 死に出しフェーズ（ひんし側の繰り出し＋設置技・登場特性のみ実行し、相手攻撃・ターン経過は行わない）
+        val isPlayerDeadSwap = state.player.active.isFainted && playerAction is BattleAction.SwitchTo
+        val isOpponentDeadSwap = state.opponent.active.isFainted && opponentAction is BattleAction.SwitchTo
+        if (isPlayerDeadSwap || isOpponentDeadSwap) {
+            val deadSwapped = applySwitches(
+                outcome = initial,
+                playerAction = if (isPlayerDeadSwap) playerAction else null,
+                opponentAction = if (isOpponentDeadSwap) opponentAction else null,
+            )
+            return listOf(deadSwapped)
+        }
 
         // 1. 交代フェーズ（ステルスロック・まきびし・どくびし・登場時特性を適用）
         val afterSwitches = applySwitches(initial, playerAction, opponentAction)
@@ -203,8 +231,11 @@ class TurnResolver(
 
         // 2. 特性によるタイプ無効判定（かたやぶり持ちは防御特性を貫通）
         val ignoresDefAbility = atkAbility == "かたやぶり" || atkAbility == "テラボルテージ" || atkAbility == "ターボブレイズ"
-        if (!ignoresDefAbility) {
+        val isImmuneByBalloon = effectiveMoveTypeId == TYPE_GROUND && defItem == "ふうせん"
+        if (isImmuneByBalloon || !ignoresDefAbility) {
             val isImmuneByAbility = when {
+                isImmuneByBalloon -> true
+                ignoresDefAbility -> false
                 effectiveMoveTypeId == TYPE_GROUND && (!defender.isGroundedOn(field) || defAbility == "どしょく") -> true
                 effectiveMoveTypeId == TYPE_FIRE && defAbility == "もらいび" -> true
                 effectiveMoveTypeId == TYPE_WATER && (defAbility == "ちょすい" || defAbility == "よびみず" || defAbility == "かんそうはだ") -> true
@@ -387,7 +418,7 @@ class TurnResolver(
 
         when (atkAbility) {
             "テクニシャン" -> if (basePower <= 60) multiplier *= 1.5
-            "かたいツメ" -> if (isPhysical) multiplier *= 1.3
+            "かたいツメ" -> if (move.isContact) multiplier *= 1.3
             "ちからずく" -> multiplier *= 1.3
             "おやこあい" -> multiplier *= 1.25
             "すいほう" -> if (effectiveMoveTypeId == TYPE_WATER) multiplier *= 2.0
@@ -571,6 +602,12 @@ class TurnResolver(
         ) {
             power *= 2
         }
+        if ((move.moveName == "ソーラービーム" || move.moveName == "ソーラーブレード") &&
+            atkAbility != "メガソーラー" &&
+            (field.weather == BattleWeather.RAIN || field.weather == BattleWeather.SANDSTORM || field.weather == BattleWeather.SNOW)
+        ) {
+            power /= 2
+        }
         if (code.contains("POWER_MULT_IF_TERRAIN:300024:1.5") &&
             field.terrain == BattleTerrain.PSYCHIC &&
             attacker.isGroundedOn(field)
@@ -588,6 +625,14 @@ class TurnResolver(
             "ライトメタル" -> w *= 0.5
         }
         return w
+    }
+
+    fun getTypeMultiplier(
+        moveTypeId: Int,
+        defenderType1Id: Int,
+        defenderType2Id: Int?,
+    ): Double {
+        return typeChart.getMultiplier(moveTypeId, defenderType1Id, defenderType2Id)
     }
 
     private fun computeEffectiveness(
@@ -627,8 +672,8 @@ class TurnResolver(
 
     private fun applySwitches(
         outcome: TurnOutcome,
-        playerAction: BattleAction,
-        opponentAction: BattleAction,
+        playerAction: BattleAction?,
+        opponentAction: BattleAction?,
     ): TurnOutcome {
         var nextState = outcome.state
         val logs = outcome.log.toMutableList()
@@ -654,7 +699,8 @@ class TurnResolver(
         var next = state
         val team = next.getTeam(incomingSide)
         val incoming = team.active
-        if (incoming.isFainted) return next
+        if (incoming.isFainted) next = applyImposterTransform(next, incomingSide, logs)
+        return next
 
         val hasBoots = incoming.participant.itemName.orEmpty().contains("ブーツ")
         val ignoresDamageHazards = hasBoots || incoming.participant.abilityName == "マジックガード"
@@ -699,6 +745,53 @@ class TurnResolver(
         return applySwitchInAbility(next, incomingSide)
     }
 
+    private fun applyImposterTransform(
+        state: BattleState,
+        incomingSide: BattleSide,
+        logs: MutableList<String>,
+    ): BattleState {
+        val incoming = state.getTeam(incomingSide).active
+        val isImposter = incoming.participant.abilityName == "かわりもの" ||
+            (incoming.participant.pokemon.pokemonId == 100132 && incoming.participant.abilityName != "じゅうなん")
+        if (!isImposter || incoming.isFainted) return state
+
+        val oppSide = if (incomingSide == BattleSide.PLAYER) BattleSide.OPPONENT else BattleSide.PLAYER
+        val target = state.getTeam(oppSide).active
+        if (target.isFainted || target.substituteHp > 0 || target.participant.pokemon.pokemonId == 100132) return state
+
+        val tp = target.participant.pokemon
+        val copiedPokemon = incoming.participant.pokemon.copy(
+            type1Id = tp.type1Id,
+            type2Id = tp.type2Id,
+            baseAtk = tp.baseAtk,
+            baseDef = tp.baseDef,
+            baseSpa = tp.baseSpa,
+            baseSpd = tp.baseSpd,
+            baseSpe = tp.baseSpe,
+        )
+        val copiedEv = target.participant.ev.copy(hp = incoming.participant.ev.hp)
+        val sideLabel = if (incomingSide == BattleSide.PLAYER) "自分" else "相手"
+        logs.add("$sideLabel: かわりもの発動（${target.displayName}に変身）")
+        return state.updateTeam(incomingSide) { team ->
+            team.updateActive { self ->
+                self.copy(
+                    participant = self.participant.copy(
+                        pokemon = copiedPokemon,
+                        ev = copiedEv,
+                        nature = target.participant.nature,
+                        abilityName = target.participant.abilityName ?: self.participant.abilityName,
+                        attackRank = target.participant.attackRank,
+                        defenseRank = target.participant.defenseRank,
+                        spAttackRank = target.participant.spAttackRank,
+                        spDefenseRank = target.participant.spDefenseRank,
+                        speedRank = target.participant.speedRank,
+                    ),
+                    moves = if (target.moves.isNotEmpty()) target.moves else self.moves,
+                )
+            }
+        }
+    }
+
     private fun applySwitchInAbility(
         state: BattleState,
         incomingSide: BattleSide,
@@ -728,31 +821,39 @@ class TurnResolver(
             }
             "ひでり" -> {
                 val turns = if (incomingItem.contains("あついいわ")) 8 else 5
-                next = next.copy(field = next.field.copy(weather = BattleWeather.SUN, weatherTurns = turns))
+                if (next.field.weather != BattleWeather.SUN || next.field.weatherTurns <= 0) next = next.copy(field = next.field.copy(weather = BattleWeather.SUN, weatherTurns = turns))
             }
             "あめふらし" -> {
                 val turns = if (incomingItem.contains("しめったいわ")) 8 else 5
-                next = next.copy(field = next.field.copy(weather = BattleWeather.RAIN, weatherTurns = turns))
+                if (next.field.weather != BattleWeather.RAIN || next.field.weatherTurns <= 0) next = next.copy(field = next.field.copy(weather = BattleWeather.RAIN, weatherTurns = turns))
             }
             "すなおこし" -> {
                 val turns = if (incomingItem.contains("さらさらいわ")) 8 else 5
-                next = next.copy(field = next.field.copy(weather = BattleWeather.SANDSTORM, weatherTurns = turns))
+                if (next.field.weather != BattleWeather.SANDSTORM || next.field.weatherTurns <= 0) next = next.copy(field = next.field.copy(weather = BattleWeather.SANDSTORM, weatherTurns = turns))
             }
             "ゆきふらし" -> {
                 val turns = if (incomingItem.contains("つめたいいわ")) 8 else 5
-                next = next.copy(field = next.field.copy(weather = BattleWeather.SNOW, weatherTurns = turns))
+                if (next.field.weather != BattleWeather.SNOW || next.field.weatherTurns <= 0) next = next.copy(field = next.field.copy(weather = BattleWeather.SNOW, weatherTurns = turns))
             }
             "エレキメイカー" -> {
                 val turns = if (incomingItem.contains("グランドコート")) 8 else 5
-                next = next.copy(field = next.field.copy(terrain = BattleTerrain.ELECTRIC, terrainTurns = turns))
+                if (next.field.terrain != BattleTerrain.ELECTRIC || next.field.terrainTurns <= 0) next = next.copy(field = next.field.copy(terrain = BattleTerrain.ELECTRIC, terrainTurns = turns))
             }
             "グラスメイカー" -> {
                 val turns = if (incomingItem.contains("グランドコート")) 8 else 5
-                next = next.copy(field = next.field.copy(terrain = BattleTerrain.GRASSY, terrainTurns = turns))
+                if (next.field.terrain != BattleTerrain.GRASSY || next.field.terrainTurns <= 0) next = next.copy(field = next.field.copy(terrain = BattleTerrain.GRASSY, terrainTurns = turns))
             }
             "サイコメイカー" -> {
                 val turns = if (incomingItem.contains("グランドコート")) 8 else 5
-                next = next.copy(field = next.field.copy(terrain = BattleTerrain.PSYCHIC, terrainTurns = turns))
+                if (next.field.terrain != BattleTerrain.PSYCHIC || next.field.terrainTurns <= 0) {
+                    next = next.copy(field = next.field.copy(terrain = BattleTerrain.PSYCHIC, terrainTurns = turns))
+                }
+            }
+            "ミストメイカー" -> {
+                val turns = if (incomingItem.contains("グランドコート")) 8 else 5
+                if (next.field.terrain != BattleTerrain.MISTY || next.field.terrainTurns <= 0) {
+                    next = next.copy(field = next.field.copy(terrain = BattleTerrain.MISTY, terrainTurns = turns))
+                }
             }
             "バリアフリー" -> {
                 next = next.copy(
@@ -786,7 +887,17 @@ class TurnResolver(
                 val d = calculateDamage(oppActive, cand, m, field = state.field, defenderTeam = team)
                 (d.rolls[d.rolls.size / 2].toDouble() / cand.maxHp.coerceAtLeast(1))
             } ?: 0.3
-            cand.hpRatio - oppMaxPct
+            val batonSynergy = if (passRanks) {
+                val src = currentActive.participant
+                val stats = cand.participant.actualStats
+                var syn = 0.0
+                if (src.attackRank > 0) syn += (stats.attack / 200.0) * 0.25 * src.attackRank
+                if (src.spAttackRank > 0) syn += (stats.spAttack / 200.0) * 0.25 * src.spAttackRank
+                if (src.speedRank > 0) syn += (maxOf(stats.attack, stats.spAttack) / 200.0) * 0.22 * src.speedRank
+                if (src.defenseRank > 0 || src.spDefenseRank > 0) syn += 0.15
+                syn.coerceAtMost(0.9)
+            } else 0.0
+            cand.hpRatio - oppMaxPct * (if (passRanks) 0.65 else 1.0) + batonSynergy
         } ?: benchCandidates.first()
 
         var next = state.updateTeam(switchingSide) { it.switchTo(bestBenchIdx) }
@@ -849,7 +960,7 @@ class TurnResolver(
         }
     }
 
-    private fun effectivePriority(attacker: BattlePokemonState, move: MoveEntity): Int {
+    fun effectivePriority(attacker: BattlePokemonState, move: MoveEntity): Int {
         var prio = move.priority
         val ability = attacker.participant.abilityName.orEmpty()
         val isStatus = (move.power ?: 0) <= 0 || move.category.trim().lowercase() in setOf("変化", "status")
@@ -876,7 +987,7 @@ class TurnResolver(
         val atkItem = attacker.participant.itemName.orEmpty()
         val isChoiceItem = atkItem.contains("こだわり")
 
-        val stateWithRevealed = outcome.state.updateTeam(attackerSide) { team ->
+        var stateWithRevealed = outcome.state.updateTeam(attackerSide) { team ->
             team.updateActive { p ->
                 val revealed = p.markMoveRevealed(action.move.moveId)
                     .copy(lastUsedMoveId = action.move.moveId)
@@ -901,13 +1012,43 @@ class TurnResolver(
             )
         }
 
+        val atkAbilityEarly = attacker.participant.abilityName.orEmpty()
+        val isSolarChargeMove = moveName == "ソーラービーム" || moveName == "ソーラーブレード"
+        if (isSolarChargeMove) {
+            val isChargingNow = attacker.chargingMoveId == action.move.moveId
+            val weather = stateWithRevealed.field.weather
+            val skipByWeatherOrAbility = weather == BattleWeather.SUN || atkAbilityEarly == "メガソーラー"
+            val skipByHerb = !isChargingNow && !skipByWeatherOrAbility && atkItem.contains("パワフルハーブ")
+            if (isChargingNow) {
+                stateWithRevealed = stateWithRevealed.updateTeam(attackerSide) { t ->
+                    t.updateActive { it.copy(chargingMoveId = null) }
+                }
+            } else if (skipByHerb) {
+                stateWithRevealed = stateWithRevealed.updateTeam(attackerSide) { t ->
+                    t.updateActive { it.copy(participant = it.participant.copy(itemName = null)) }
+                }
+            } else if (!skipByWeatherOrAbility) {
+                val chargedState = stateWithRevealed.updateTeam(attackerSide) { t ->
+                    t.updateActive { it.copy(chargingMoveId = action.move.moveId) }
+                }
+                return listOf(
+                    TurnOutcome(
+                        state = chargedState,
+                        probability = outcome.probability,
+                        log = outcome.log + "$sideLabel: ${attacker.displayName}の$moveName(ため)",
+                    ),
+                )
+            }
+        }
+
         val accuracy = action.move.accuracy ?: 100
         val hitProb = (accuracy.coerceIn(1, 100)) / 100.0
         val missProb = 1.0 - hitProb
 
         val categoryNorm = action.move.category.trim().lowercase()
-        val isStatusMove = (action.move.power ?: 0) <= 0 && !action.move.effectCode.contains("POWER_SCALE") ||
-                categoryNorm == "変化" || categoryNorm == "status"
+        val isStatusMove = moveName != "メタルバースト" &&
+                (((action.move.power ?: 0) <= 0 && !action.move.effectCode.contains("POWER_SCALE")) ||
+                        categoryNorm == "変化" || categoryNorm == "status")
         val isPhysical = categoryNorm == "物理" || categoryNorm == "physical"
 
         val atkAbility = attacker.participant.abilityName.orEmpty()
@@ -924,6 +1065,43 @@ class TurnResolver(
                     state = stateWithRevealed,
                     probability = outcome.probability,
                     log = outcome.log + "$sideLabel: ${attacker.displayName}の$moveName → まもられた",
+                ),
+            )
+        }
+
+        if (moveName == "メタルバースト") {
+            val taken = attacker.lastDamageTakenThisTurn
+            if (taken <= 0) {
+                return listOf(
+                    TurnOutcome(
+                        state = stateWithRevealed,
+                        probability = outcome.probability,
+                        log = outcome.log + "$sideLabel: ${attacker.displayName}のメタルバースト → 失敗",
+                    ),
+                )
+            }
+            val reflectDmg = (taken * 1.5).toInt().coerceAtLeast(1)
+            val hitOutcome = applySingleDamageRoll(
+                baseState = stateWithRevealed,
+                baseProb = outcome.probability * hitProb,
+                baseLog = outcome.log,
+                attackerSide = attackerSide,
+                defenderSide = defenderSide,
+                attacker = attacker,
+                defender = defender,
+                action = action,
+                isPhysical = true,
+                rawDamage = reflectDmg,
+                effectiveness = 1.0,
+                sideLabel = sideLabel,
+            )
+            if (missProb <= 0.0) return listOf(hitOutcome)
+            return listOf(
+                hitOutcome,
+                TurnOutcome(
+                    state = stateWithRevealed,
+                    probability = outcome.probability * missProb,
+                    log = outcome.log + "$sideLabel: ${attacker.displayName}のメタルバースト → 外れ",
                 ),
             )
         }
@@ -1100,6 +1278,12 @@ class TurnResolver(
         var hitState = baseState.updateTeam(defenderSide) { team ->
             team.updateActive { def ->
                 var updated = def.takeDamage(appliedDamage)
+                if (appliedDamage > 0 && !brokeDisguise) {
+                    updated = updated.copy(
+                        lastDamageTakenThisTurn = appliedDamage,
+                        lastDamageTakenWasPhysical = isPhysical,
+                    )
+                }
                 if (brokeDisguise) {
                     updated = updated.copy(disguiseBroken = true)
                 }
@@ -1275,10 +1459,10 @@ class TurnResolver(
                 field = state.field.copy(trickRoomTurns = if (state.field.trickRoomTurns > 0) 0 else 5),
             )
             "じゅうりょく" -> state.copy(field = state.field.copy(gravityTurns = 5))
-            "にほんばれ" -> state.copy(field = state.field.copy(weather = BattleWeather.SUN, weatherTurns = if (atkItem.contains("あついいわ")) 8 else 5))
-            "あまごい" -> state.copy(field = state.field.copy(weather = BattleWeather.RAIN, weatherTurns = if (atkItem.contains("しめったいわ")) 8 else 5))
-            "すなあらし" -> state.copy(field = state.field.copy(weather = BattleWeather.SANDSTORM, weatherTurns = if (atkItem.contains("さらさらいわ")) 8 else 5))
-            "ゆきげしき" -> state.copy(field = state.field.copy(weather = BattleWeather.SNOW, weatherTurns = if (atkItem.contains("つめたいいわ")) 8 else 5))
+            "にほんばれ" -> if (state.field.weather != BattleWeather.SUN || state.field.weatherTurns <= 0) state.copy(field = state.field.copy(weather = BattleWeather.SUN, weatherTurns = if (atkItem.contains("あついいわ")) 8 else 5)) else state
+            "あまごい" -> if (state.field.weather != BattleWeather.RAIN || state.field.weatherTurns <= 0) state.copy(field = state.field.copy(weather = BattleWeather.RAIN, weatherTurns = if (atkItem.contains("しめったいわ")) 8 else 5)) else state
+            "すなあらし" -> if (state.field.weather != BattleWeather.SANDSTORM || state.field.weatherTurns <= 0) state.copy(field = state.field.copy(weather = BattleWeather.SANDSTORM, weatherTurns = if (atkItem.contains("さらさらいわ")) 8 else 5)) else state
+            "ゆきげしき" -> if (state.field.weather != BattleWeather.SNOW || state.field.weatherTurns <= 0) state.copy(field = state.field.copy(weather = BattleWeather.SNOW, weatherTurns = if (atkItem.contains("つめたいいわ")) 8 else 5)) else state
             "すてゼリフ" -> {
                 val lowered = state.updateTeam(defenderSide) { t ->
                     t.updateActive { target ->
@@ -1398,7 +1582,7 @@ class TurnResolver(
                         else -> null
                     }
                     if (terrain != null) {
-                        next = next.copy(field = next.field.copy(terrain = terrain, terrainTurns = turns))
+                        if (next.field.terrain != terrain || next.field.terrainTurns <= 0) next = next.copy(field = next.field.copy(terrain = terrain, terrainTurns = turns))
                     }
                 }
             }

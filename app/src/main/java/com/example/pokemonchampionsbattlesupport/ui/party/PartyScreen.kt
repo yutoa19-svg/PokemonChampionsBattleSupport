@@ -87,6 +87,9 @@ fun PartyScreen(
             onEditClick = { viewModel.startEdit(it.entity) },
             onScoreClick = viewModel::scoreParty,
             onDeleteClick = { viewModel.deleteParty(it.entity.partyId) },
+            onToggleFavorite = viewModel::toggleFavorite,
+            favoriteNotice = uiState.favoriteNotice,
+            onDismissFavoriteNotice = viewModel::clearFavoriteNotice,
             modifier = modifier,
         )
     } else {
@@ -148,6 +151,9 @@ private fun PartyListContent(
     onEditClick: (PartyListItem) -> Unit,
     onScoreClick: (PartyListItem) -> Unit,
     onDeleteClick: (PartyListItem) -> Unit,
+    onToggleFavorite: (PartyListItem) -> Unit,
+    favoriteNotice: String?,
+    onDismissFavoriteNotice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var pendingDelete by remember { mutableStateOf<PartyListItem?>(null) }
@@ -197,11 +203,25 @@ private fun PartyListContent(
                         onEdit = { onEditClick(party) },
                         onScore = { onScoreClick(party) },
                         onDelete = { pendingDelete = party },
+                        onToggleFavorite = { onToggleFavorite(party) },
                     )
                 }
                 item { Spacer(modifier = Modifier.height(72.dp)) }
             }
         }
+    }
+
+    favoriteNotice?.let { msg ->
+        AlertDialog(
+            onDismissRequest = onDismissFavoriteNotice,
+            title = { Text("お気に入りパーティ") },
+            text = { Text(msg) },
+            confirmButton = {
+                TextButton(onClick = onDismissFavoriteNotice) {
+                    Text("OK")
+                }
+            },
+        )
     }
 
     pendingDelete?.let { target ->
@@ -237,6 +257,7 @@ private fun PartyCard(
     onEdit: () -> Unit,
     onScore: () -> Unit,
     onDelete: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     val firstRow = remember(party.slots) { (0..2).map { party.slots.getOrNull(it) } }
     val secondRow = remember(party.slots) { (3..5).map { party.slots.getOrNull(it) } }
@@ -255,14 +276,29 @@ private fun PartyCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = party.entity.partyName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
                     modifier = Modifier.weight(1f),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = if (party.entity.isFavorite) "★" else "☆",
+                        fontSize = 22.sp,
+                        color = if (party.entity.isFavorite) Color(0xFFFFB300) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(onClick = onToggleFavorite)
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                    )
+                    Text(
+                        text = party.entity.partyName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 Text(
                     text = "${party.memberCount}/6",
                     style = MaterialTheme.typography.labelLarge,

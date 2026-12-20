@@ -44,6 +44,14 @@ class UserDataRepository(
         partyDao.deleteById(partyId)
     }
 
+    suspend fun countFavoriteParties(): Int = partyDao.countFavorites()
+
+    suspend fun setPartyFavorite(partyId: Long, isFavorite: Boolean) {
+        partyDao.setFavorite(partyId, isFavorite)
+    }
+
+    suspend fun getFavoriteParties(): List<PartyEntity> = partyDao.getFavorites()
+
     /**
      * 保存済みの育成個体とマスターデータから、計算エンジン用の BattleParticipant を組み立てる
      */

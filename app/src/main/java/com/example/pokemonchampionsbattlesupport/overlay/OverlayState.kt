@@ -68,6 +68,8 @@ data class OverlayManualFieldState(
     val opponentFaintedCount: Int = 0,
     val playerRankSummary: String = "なし",
     val opponentRankSummary: String = "なし",
+    val playerPartyCandidates: List<Pair<Int, String>> = emptyList(),
+    val confirmedSelectionIds: List<Int> = emptyList(),
 )
 
 sealed interface ManualRecoveryAction {
@@ -94,6 +96,8 @@ sealed interface ManualRecoveryAction {
     data object MarkOpponentItemConsumed : ManualRecoveryAction
     data object ResetPlayerRanks : ManualRecoveryAction
     data object ResetOpponentRanks : ManualRecoveryAction
+    data class TogglePlayerSelectionMember(val pokemonId: Int) : ManualRecoveryAction
+    data object ClearPlayerSelection : ManualRecoveryAction
     data object ForceRecompute : ManualRecoveryAction
 }
 
@@ -107,7 +111,7 @@ data class OverlayUiState(
     val isServiceRunning: Boolean = false,
     val isOverlayVisible: Boolean = false,
     val isMinimized: Boolean = false,
-    val isTranslucent: Boolean = false,
+    val isTranslucent: Boolean = true,
     val isOpponentPanelCollapsed: Boolean = false,
     val isVsScreenActive: Boolean = false,
     val isBattleLogHidden: Boolean = false,

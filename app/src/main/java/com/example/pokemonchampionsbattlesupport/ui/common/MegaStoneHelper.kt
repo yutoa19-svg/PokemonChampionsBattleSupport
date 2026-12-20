@@ -15,12 +15,21 @@ object MegaStoneHelper {
 
     private val MEGA_STONE_SUFFIX_REGEX = Regex("^(.+?)ナイト([XYZ])?$")
 
+    private val NON_MEGA_PREFIX_SPECIES = setOf("メガニウム", "メガヤンマ")
+
     fun extractBaseSpeciesName(rawName: String): String {
-        return rawName.trim()
+        val stripped = rawName.trim()
             .replace('（', '(')
             .replace('）', ')')
             .substringBefore('(')
             .trim()
+        if (stripped.startsWith("メガ") && stripped !in NON_MEGA_PREFIX_SPECIES) {
+            return stripped
+                .removePrefix("メガ")
+                .replace(Regex("[XYZＸＹＺ]$"), "")
+                .trim()
+        }
+        return stripped
     }
 
     private fun extractFormInner(rawName: String): String? {
@@ -32,8 +41,14 @@ object MegaStoneHelper {
     }
 
     fun isMegaFormName(rawName: String): Boolean {
-        val form = extractFormInner(rawName) ?: return false
-        return form.startsWith("メガ")
+        val form = extractFormInner(rawName)
+        if (form != null && form.startsWith("メガ")) return true
+        val stripped = rawName.trim()
+            .replace('（', '(')
+            .replace('）', ')')
+            .substringBefore('(')
+            .trim()
+        return stripped.startsWith("メガ") && stripped !in NON_MEGA_PREFIX_SPECIES
     }
 
     fun isMegaFormPokemon(pokemon: PokemonEntity): Boolean = isMegaFormName(pokemon.pokemonName)
@@ -47,12 +62,20 @@ object MegaStoneHelper {
     }
 
     fun extractMegaVariantFromPokemonName(rawName: String): String {
-        val form = extractFormInner(rawName) ?: return ""
-        if (!form.startsWith("メガ")) return ""
-        val suffix = form
-            .removePrefix("メガシンカ")
-            .removePrefix("メガ")
-            .trim()
+        val form = extractFormInner(rawName)
+        val suffix = if (form != null && form.startsWith("メガ")) {
+            form.removePrefix("メガシンカ").removePrefix("メガ").trim()
+        } else if (isMegaFormName(rawName)) {
+            rawName.trim()
+                .replace('（', '(')
+                .replace('）', ')')
+                .substringBefore('(')
+                .trim()
+                .removePrefix("メガ")
+                .trim()
+        } else {
+            return ""
+        }
         return when {
             suffix.endsWith("X") -> "X"
             suffix.endsWith("Y") -> "Y"

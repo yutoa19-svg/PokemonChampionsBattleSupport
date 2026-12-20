@@ -1,5 +1,7 @@
 package com.example.pokemonchampionsbattlesupport.domain.estimator
 
+import kotlin.math.ln
+import com.example.pokemonchampionsbattlesupport.data.repository.PokemonPriorStat
 import com.example.pokemonchampionsbattlesupport.data.db.entity.PokemonEntity
 import com.example.pokemonchampionsbattlesupport.data.repository.PokemonMetaPrior
 
@@ -19,6 +21,7 @@ data class MemberSetHypothesis(
     val role: InferredRole,
     val spreadHint: UsageSpreadHint?,
     val probability: Double,
+    val moveNames: List<String> = emptyList(),
 )
 
 /**
@@ -39,6 +42,11 @@ data class OpponentMemberObservation(
     val metaPrior: PokemonMetaPrior?,
     val confirmedItemName: String?,
     val currentEstimatedItemName: String?,
+    val selfPlayStat: PokemonPriorStat? = null,
+    val revealedMoveNames: Set<String> = emptySet(),
+    val isLead: Boolean = false,
+    val excludedItems: Set<String> = emptySet(),
+    val excludeMegaStones: Boolean = false,
 )
 
 /**
@@ -68,7 +76,7 @@ object OpponentTeamHypothesisBuilder {
         val rawCandidatesBySlot: List<List<MemberSetHypothesis>> = members.map { obs ->
             buildMemberCandidates(
                 obs = obs,
-                bannedItems = confirmedByOtherSlot[obs.slotIndex].orEmpty(),
+                bannedItems = confirmedByOtherSlot[obs.slotIndex].orEmpty() + obs.excludedItems,
                 maxCandidates = maxCandidatesPerMember,
             )
         }
@@ -134,65 +142,207 @@ object OpponentTeamHypothesisBuilder {
         maxCandidates: Int,
     ): List<MemberSetHypothesis> {
         val spreads = obs.metaPrior?.spreads.orEmpty()
+        val prior = obs.metaPrior
         val confirmed = obs.confirmedItemName?.trim()?.takeIf { it.isNotEmpty() }
-        if (confirmed != null) {
+        val revealed = obs.revealedMoveNames
+
+        val candidates = mutableListOf<MemberSetHypothesis>()
+        val seenKeys = mutableSetOf<String>()
+
+        // 1. 自己対戦の強い型(top_sets)のうち信頼度が高く観測情報と矛盾しない候補を優先採用
+        val spStat = obs.selfPlayStat
+        if (spStat != null && spStat.topSets.isNotEmpty()) {
+            val reliableSets = spStat.topSets.filter { s ->
+                val itemOk = when {
+                    confirmed != null -> s.item == confirmed
+                    s.item != null -> !isItemBanned(s.item, bannedItems, obs.excludeMegaStones)
+                    else -> true
+                }
+                val sampleOk = s.games >= 3 || (spStat.games >= 12 && s.games >= 2 && s.winRate > 0.0)
+                itemOk && sampleOk && s.moves.size >= 3
+            }
+            val scoredSets = reliableSets.map { s ->
+                val baseWeight = (s.winRate.coerceIn(0.15, 0.85) + 0.25) * ln(s.games.toDouble() + 1.5)
+                val moveCompat = if (revealed.isNotEmpty()) {
+                    val hits = revealed.count { it in s.moves }
+                    0.35 + 1.65 * ((hits + 0.5) / (revealed.size + 0.5))
+                } else 1.0
+                val leadFactor = if (obs.isLead) (0.75 + 0.50 * s.leadRate.coerceIn(0.0, 1.0)) else 1.0
+                s to (baseWeight * moveCompat * leadFactor)
+            }.sortedByDescending { it.second }
+
+            for ((s, weight) in scoredSets) {
+                if (candidates.size >= maxCandidates) break
+                val mergedMoves = (revealed.toList() + s.moves).distinct().take(4)
+                val key = "${s.item.orEmpty()}|${mergedMoves.sorted().joinToString(",")}"
+                if (key in seenKeys) continue
+                seenKeys.add(key)
+                val role = resolveSelfPlayRole(s.role, obs.pokemon, s.item)
+                candidates.add(
+                    MemberSetHypothesis(
+                        slotIndex = obs.slotIndex,
+                        itemName = s.item,
+                        role = role,
+                        spreadHint = pickSpreadForItem(spreads, role),
+                        probability = weight,
+                        moveNames = mergedMoves,
+                    ),
+                )
+            }
+        }
+
+        // 2. 自己対戦サンプル不足分（ウインディ通常など）や持ち物確定時の技バリエーションを metaPrior からロール整合補完
+        if (candidates.size < maxCandidates) {
+            val itemPairs: List<Pair<String?, Double>> = when {
+                confirmed != null -> listOf(confirmed to 1.0, confirmed to 0.55)
+                prior != null && prior.itemRates.isNotEmpty() -> {
+                    prior.itemRates.entries
+                        .filter { it.key.isNotBlank() && !isItemBanned(it.key, bannedItems, obs.excludeMegaStones) && it.value > 0.0 }
+                        .sortedByDescending { it.value }
+                        .take(maxCandidates + 1)
+                        .map { it.key to it.value }
+                }
+                prior != null && prior.topItems.isNotEmpty() -> {
+                    prior.topItems
+                        .filter { it.isNotBlank() && !isItemBanned(it, bannedItems, obs.excludeMegaStones) }
+                        .take(maxCandidates + 1)
+                        .mapIndexed { idx, name -> name to (1.0 / (idx + 1)) }
+                }
+                else -> {
+                    val fallbackItem = obs.currentEstimatedItemName?.takeIf { it.isNotBlank() && !isItemBanned(it, bannedItems, obs.excludeMegaStones) }
+                    listOf(fallbackItem to 1.0)
+                }
+            }
+
+            var variantIndex = 0
+            for ((itemName, weight) in itemPairs) {
+                if (candidates.size >= maxCandidates) break
+                val role = classifyRole(obs.pokemon, itemName)
+                val roleMoves = buildRoleCoherentMoves(
+                    prior = prior,
+                    role = role,
+                    itemName = itemName,
+                    revealedMoveNames = revealed,
+                    variantIndex = variantIndex,
+                )
+                variantIndex++
+                val key = "${itemName.orEmpty()}|${roleMoves.sorted().joinToString(",")}"
+                if (key in seenKeys) continue
+                seenKeys.add(key)
+                candidates.add(
+                    MemberSetHypothesis(
+                        slotIndex = obs.slotIndex,
+                        itemName = itemName,
+                        role = role,
+                        spreadHint = pickSpreadForItem(spreads, role),
+                        probability = weight.coerceAtLeast(0.05),
+                        moveNames = roleMoves,
+                    ),
+                )
+            }
+        }
+
+        if (candidates.isEmpty()) {
             val role = classifyRole(obs.pokemon, confirmed)
             return listOf(
                 MemberSetHypothesis(
                     slotIndex = obs.slotIndex,
                     itemName = confirmed,
                     role = role,
-                    spreadHint = pickSpreadForItem(spreads, role),
-                    probability = 1.0,
-                ),
-            )
-        }
-
-        val prior = obs.metaPrior
-        val itemPairs: List<Pair<String, Double>> = when {
-            prior != null && prior.itemRates.isNotEmpty() -> {
-                prior.itemRates.entries
-                    .filter { it.key.isNotBlank() && it.key !in bannedItems && it.value > 0.0 }
-                    .sortedByDescending { it.value }
-                    .take(maxCandidates)
-                    .map { it.key to it.value }
-            }
-            prior != null && prior.topItems.isNotEmpty() -> {
-                prior.topItems
-                    .filter { it.isNotBlank() && it !in bannedItems }
-                    .take(maxCandidates)
-                    .mapIndexed { idx, name -> name to (1.0 / (idx + 1)) }
-            }
-            else -> {
-                val fallbackItem = obs.currentEstimatedItemName?.takeIf { it.isNotBlank() && it !in bannedItems }
-                if (fallbackItem != null) listOf(fallbackItem to 1.0) else emptyList()
-            }
-        }
-
-        if (itemPairs.isEmpty()) {
-            val role = classifyRole(obs.pokemon, null)
-            return listOf(
-                MemberSetHypothesis(
-                    slotIndex = obs.slotIndex,
-                    itemName = null,
-                    role = role,
                     spreadHint = spreads.firstOrNull(),
                     probability = 1.0,
+                    moveNames = buildRoleCoherentMoves(prior, role, confirmed, revealed, 0),
                 ),
             )
         }
 
-        val total = itemPairs.sumOf { it.second }.coerceAtLeast(1e-9)
-        return itemPairs.map { (itemName, weight) ->
-            val role = classifyRole(obs.pokemon, itemName)
-            MemberSetHypothesis(
-                slotIndex = obs.slotIndex,
-                itemName = itemName,
-                role = role,
-                spreadHint = pickSpreadForItem(spreads, role),
-                probability = weight / total,
-            )
+        val total = candidates.sumOf { it.probability }.coerceAtLeast(1e-9)
+        return candidates.map { it.copy(probability = it.probability / total) }
+    }
+
+    private fun resolveSelfPlayRole(roleStr: String, pokemon: PokemonEntity, itemName: String?): InferredRole {
+        if (itemName.orEmpty().contains("ナイト")) return InferredRole.MEGA
+        return when (roleStr.lowercase()) {
+            "cushion", "wall", "support" -> InferredRole.CUSHION
+            "sweeper" -> InferredRole.SWEEPER
+            else -> classifyRole(pokemon, itemName)
         }
+    }
+
+    private fun buildRoleCoherentMoves(
+        prior: PokemonMetaPrior?,
+        role: InferredRole,
+        itemName: String?,
+        revealedMoveNames: Set<String>,
+        variantIndex: Int,
+    ): List<String> {
+        val pool = prior?.topMoves?.filter { it.isNotBlank() }.orEmpty()
+        if (pool.isEmpty()) return revealedMoveNames.take(4)
+
+        val item = itemName.orEmpty()
+        val isAssaultVest = item.contains("チョッキ")
+        val isChoice = item.contains("こだわり")
+        val supportKeywords = setOf(
+            "あさのひざし", "はねやすめ", "じこさいせい", "つきのひかり", "こうごうせい", "ねがいごと",
+            "おにび", "でんじは", "どくどく", "あくび", "キノコのほうし", "ねむりごな",
+            "ステルスロック", "まきびし", "どくびし", "まもる", "みがわり", "アンコール", "ちょうはつ",
+            "リフレクター", "ひかりのかべ", "オーロラベール", "おいかぜ", "トリックルーム",
+            "ほえる", "ふきとばし", "すてゼリフ", "つるぎのまい", "わるだくみ", "りゅうのまい",
+            "めいそう", "ビルドアップ", "からをやぶる", "てっぺき", "ドわすれ", "コスモパワー",
+        )
+
+        val filteredPool = if (isAssaultVest) {
+            pool.filterNot { it in supportKeywords }.ifEmpty { pool }
+        } else {
+            pool
+        }
+
+        val picked = mutableListOf<String>()
+        revealedMoveNames.forEach { if (it !in picked) picked.add(it) }
+
+        val offensivePool = filteredPool.filterNot { it in supportKeywords }
+        val supportPool = filteredPool.filter { it in supportKeywords }
+
+        when {
+            isAssaultVest || isChoice -> {
+                // 攻撃・範囲重視：variant 1以降は5〜10位のサブウェポン（ねっさのだいち/インファイト等）も組み込む
+                val core = if (variantIndex == 0) offensivePool else (offensivePool.take(2) + offensivePool.drop(3) + offensivePool)
+                for (mv in core) {
+                    if (picked.size >= 4) break
+                    if (mv !in picked) picked.add(mv)
+                }
+            }
+            role == InferredRole.CUSHION -> {
+                // クッション型：補助2枠＋攻撃/範囲2枠（variant 1以降はサブウェポン優先）
+                for (mv in supportPool.take(2)) {
+                    if (picked.size >= 4) break
+                    if (mv !in picked) picked.add(mv)
+                }
+                val atkOrder = if (variantIndex == 0) offensivePool else (offensivePool.drop(2) + offensivePool)
+                for (mv in atkOrder) {
+                    if (picked.size >= 4) break
+                    if (mv !in picked) picked.add(mv)
+                }
+            }
+            else -> {
+                // アタッカー/スイーパー/メガ：上位攻撃技＋variantごとのサブウェポン変化
+                val ordered = if (variantIndex == 0) {
+                    offensivePool.take(3) + filteredPool
+                } else {
+                    offensivePool.take(2) + offensivePool.drop(2).take(4) + filteredPool
+                }
+                for (mv in ordered) {
+                    if (picked.size >= 4) break
+                    if (mv !in picked) picked.add(mv)
+                }
+            }
+        }
+
+        for (mv in filteredPool) {
+            if (picked.size >= 4) break
+            if (mv !in picked) picked.add(mv)
+        }
+        return picked.take(4)
     }
 
     private fun applySoftItemExclusion(
@@ -212,8 +362,8 @@ object OpponentTeamHypothesisBuilder {
                     for (otherIdx in candidatesBySlot.indices) {
                         if (otherIdx == myIdx) continue
                         val otherProb = candidatesBySlot[otherIdx]
-                            .firstOrNull { it.itemName == item }
-                            ?.probability ?: 0.0
+                            .filter { it.itemName == item }
+                            .sumOf { it.probability }
                         if (otherProb > 0.0) {
                             penalty *= (1.0 - 0.75 * otherProb).coerceAtLeast(0.15)
                         }
@@ -231,16 +381,24 @@ object OpponentTeamHypothesisBuilder {
         val megaCount = picked.count { it.role == InferredRole.MEGA }
         val cushionCount = picked.count { it.role == InferredRole.CUSHION }
 
-        // 選出3体中にメガ枠が2体以上いる可能性は低い
         if (megaCount >= 2) {
             multiplier *= 0.20
         }
-        // クッション役が2体ならやや減衰、3体全員クッションは極めて稀
         when {
             cushionCount >= 3 -> multiplier *= 0.25
             cushionCount == 2 -> multiplier *= 0.65
         }
         return multiplier
+    }
+
+    private fun isItemBanned(
+        itemName: String,
+        bannedItems: Set<String>,
+        excludeMegaStones: Boolean,
+    ): Boolean {
+        if (itemName in bannedItems) return true
+        if (excludeMegaStones && (itemName.contains("ナイト") || itemName.contains("メガストーン"))) return true
+        return false
     }
 
     private fun classifyRole(pokemon: PokemonEntity, itemName: String?): InferredRole {

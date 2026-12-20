@@ -24,6 +24,8 @@ data class PartyEntity(
     @ColumnInfo(name = "slot6_user_pokemon_id")
     val slot6UserPokemonId: Long? = null,
     val memo: String = "",
+    @ColumnInfo(name = "is_favorite")
+    val isFavorite: Boolean = false,
     @ColumnInfo(name = "updated_at")
     val updatedAt: Long = System.currentTimeMillis(),
 ) {

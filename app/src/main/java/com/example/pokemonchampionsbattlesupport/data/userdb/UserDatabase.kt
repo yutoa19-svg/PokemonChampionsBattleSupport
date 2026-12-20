@@ -21,7 +21,7 @@ import com.example.pokemonchampionsbattlesupport.data.userdb.entity.UserPokemonE
         BattleMatchEntity::class,
         BattleTimelinePointEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -88,6 +88,12 @@ abstract class UserDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `parties` ADD COLUMN `is_favorite` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         @Volatile
         private var instance: UserDatabase? = null
 
@@ -98,7 +104,7 @@ abstract class UserDatabase : RoomDatabase() {
                     UserDatabase::class.java,
                     DATABASE_NAME,
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { instance = it }
             }

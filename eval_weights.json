@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "features": [
+    "alive_diff",
+    "hp_ratio_diff",
+    "active_offense_diff",
+    "speed_adv",
+    "lethal_delta",
+    "backline_pressure",
+    "endgame_sweep",
+    "item_value_diff",
+    "mega_unused_diff",
+    "hazard_diff",
+    "screen_tailwind_diff",
+    "status_diff",
+    "control_diff",
+    "rank_diff"
+  ],
+  "bias": 0.0,
+  "sample_count": 0,
+  "val_log_loss": null,
+  "val_brier": null,
+  "weights": {
+    "alive_diff": 0.85,
+    "hp_ratio_diff": 0.65,
+    "active_offense_diff": 0.28,
+    "speed_adv": 0.1,
+    "lethal_delta": 0.36,
+    "backline_pressure": 0.16,
+    "endgame_sweep": 0.24,
+    "item_value_diff": 0.22,
+    "mega_unused_diff": 0.14,
+    "hazard_diff": 0.2,
+    "screen_tailwind_diff": 0.14,
+    "status_diff": 0.25,
+    "control_diff": 0.22,
+    "rank_diff": 0.32
+  }
+}

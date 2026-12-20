@@ -14,6 +14,7 @@ import com.example.pokemonchampionsbattlesupport.data.preferences.AppSettingsRep
 import com.example.pokemonchampionsbattlesupport.data.repository.MetaPriorRegistry
 import com.example.pokemonchampionsbattlesupport.data.repository.MegaFormRegistry
 import com.example.pokemonchampionsbattlesupport.data.repository.MegaFormSpec
+import com.example.pokemonchampionsbattlesupport.data.repository.FavoritePartyExporter
 import com.example.pokemonchampionsbattlesupport.data.repository.UserDataRepository
 import com.example.pokemonchampionsbattlesupport.data.userdb.UserDatabase
 import com.example.pokemonchampionsbattlesupport.data.userdb.entity.PartyEntity
@@ -72,6 +73,7 @@ data class PartyEditorState(
     val partyName: String = "",
     val slots: List<Long?> = List(6) { null },
     val memo: String = "",
+    val isFavorite: Boolean = false,
     val saveError: String? = null,
 ) {
     val canSave: Boolean
@@ -85,6 +87,7 @@ data class PartyUiState(
     val isScoring: Boolean = false,
     val scoreReport: PartyScoreReport? = null,
     val showActualStatsInCard: Boolean = true,
+    val favoriteNotice: String? = null,
 )
 
 private data class PartyMasterLookup(
@@ -105,6 +108,7 @@ private data class PartyUiControls(
     val editor: PartyEditorState?,
     val scoring: PartyScoringUiState,
     val showActualStatsInCard: Boolean,
+    val favoriteNotice: String?,
 )
 
 class PartyViewModel(application: Application) : AndroidViewModel(application) {
@@ -121,6 +125,7 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _editorState = MutableStateFlow<PartyEditorState?>(null)
     private val _scoringState = MutableStateFlow(PartyScoringUiState())
+    private val _favoriteNotice = MutableStateFlow<String?>(null)
     private var scoringJob: Job? = null
 
     private var cachedTypeChart: Map<Pair<Int, Int>, Double>? = null
@@ -129,6 +134,7 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             megaFormRegistry.preload()
             _megaForms.value = megaFormRegistry.allForms()
+            FavoritePartyExporter.export(getApplication())
         }
     }
 
@@ -153,11 +159,13 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
         _editorState,
         _scoringState,
         settingsRepo.settings,
-    ) { editor, scoring, appSettings ->
+        _favoriteNotice,
+    ) { editor, scoring, appSettings, favNotice ->
         PartyUiControls(
             editor = editor,
             scoring = scoring,
             showActualStatsInCard = appSettings.showActualStatsInCard,
+            favoriteNotice = favNotice,
         )
     }
 
@@ -253,6 +261,7 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
             isScoring = controls.scoring.isScoring,
             scoreReport = controls.scoring.report,
             showActualStatsInCard = controls.showActualStatsInCard,
+            favoriteNotice = controls.favoriteNotice,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -270,6 +279,7 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
             partyName = entity.partyName,
             slots = entity.slotIds(),
             memo = entity.memo,
+            isFavorite = entity.isFavorite,
         )
     }
 
@@ -366,8 +376,10 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
                 slot5UserPokemonId = editor.slots.getOrNull(4),
                 slot6UserPokemonId = editor.slots.getOrNull(5),
                 memo = editor.memo.trim(),
+                isFavorite = editor.isFavorite,
             )
             userRepository.saveParty(entity)
+            FavoritePartyExporter.export(getApplication())
             _editorState.value = null
         }
     }
@@ -375,6 +387,31 @@ class PartyViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteParty(partyId: Long) {
         viewModelScope.launch {
             userRepository.deleteParty(partyId)
+            FavoritePartyExporter.export(getApplication())
+        }
+    }
+
+    fun clearFavoriteNotice() {
+        _favoriteNotice.value = null
+    }
+
+    fun toggleFavorite(party: PartyListItem) {
+        viewModelScope.launch {
+            val target = !party.entity.isFavorite
+            if (target) {
+                val currentCount = withContext(Dispatchers.IO) { userRepository.countFavoriteParties() }
+                if (currentCount >= FavoritePartyExporter.MAX_FAVORITE_PARTIES) {
+                    _favoriteNotice.value = "お気に入りパーティは最大${FavoritePartyExporter.MAX_FAVORITE_PARTIES}件までです。他の★を解除してから設定してください。"
+                    return@launch
+                }
+            }
+            withContext(Dispatchers.IO) {
+                userRepository.setPartyFavorite(party.entity.partyId, target)
+            }
+            FavoritePartyExporter.export(getApplication())
+            if (target && party.memberCount < 6) {
+                _favoriteNotice.value = "★登録しました（現在${party.memberCount}/6体）。自己対戦シミュレーションの10%枠では6体揃った★パーティが対象になります。"
+            }
         }
     }
 

@@ -33,6 +33,31 @@ class BattleFrameAnalyzer(
         val viewport = GameViewportDetector.detect(frame, cutoutInsets)
         val events = mutableListOf<BattleOcrEvent>()
 
+        // 0. 交代画面（死に出し含む）チェック：右上「様子を見る/COMMAND」または上部中央「能力/ステータス」
+        val switchTopRight = normalizeOcrText(
+            ocrWhiteHudRoi(frame, BattleScreenRoi.SWITCH_SCREEN_TOP_RIGHT, deshearItalic = false, viewport = viewport),
+        )
+        val isSwitchTopRight = switchTopRight.contains("様子") ||
+                switchTopRight.contains("見る") ||
+                switchTopRight.contains("COMMAND", ignoreCase = true)
+        val isSwitchScreen = isSwitchTopRight || run {
+            val switchTabs = normalizeOcrText(ocrRoi(frame, BattleScreenRoi.SWITCH_SCREEN_TABS, viewport))
+            switchTabs.contains("能力") && switchTabs.contains("ステータス")
+        }
+        if (isSwitchScreen) {
+            val switchSlots = readSwitchScreenPlayerSlots(frame, viewport)
+            events.add(BattleOcrEvent.SwitchScreenDetected(switchSlots))
+            val summary = switchSlots.joinToString(" / ") { s ->
+                val hp = if (s.currentHp != null && s.maxHp != null) "${s.currentHp}/${s.maxHp}" else "?"
+                "${s.pokemonName ?: "?"}($hp)"
+            }
+            return FrameAnalysisResult(
+                scene = DetectedScene.PLAYER_SWITCH_SCREEN,
+                events = events,
+                debugSummary = "交代画面検知: $summary",
+            )
+        }
+
         // 1. コマンド画面チェック（背景の少ない「様子を見る」帯を前処理OCR、失敗時に広域コマンド欄へフォールバック）
         val yousuText = normalizeOcrText(
             ocrWhiteHudRoi(frame, BattleScreenRoi.COMMAND_YOUSU_BUTTON, deshearItalic = false, viewport = viewport),
@@ -63,11 +88,18 @@ class BattleFrameAnalyzer(
             }
 
             if (playerName != null || playerHpPair != null) {
+                val playerMegaId = iconMatcher?.detectMegaFormInHud(
+                    frame = frame,
+                    viewport = viewport,
+                    iconRoi = BattleScreenRoi.PLAYER_ICON_HUD,
+                    rawPokemonName = playerName,
+                )
                 events.add(
                     BattleOcrEvent.PlayerHudUpdated(
                         pokemonName = playerName,
                         currentHp = playerHpPair?.first,
                         maxHp = playerHpPair?.second,
+                        detectedMegaPokemonId = playerMegaId,
                     ),
                 )
             }
@@ -82,10 +114,19 @@ class BattleFrameAnalyzer(
             }
 
             if (opponentName != null || opponentHpPct != null) {
+                val oppMegaId = iconMatcher?.detectMegaFormInHud(
+                    frame = frame,
+                    viewport = viewport,
+                    iconRoi = BattleScreenRoi.OPPONENT_ICON_HUD,
+                    rawPokemonName = opponentName,
+                )
+                val oppAliveBalls = detectOpponentAliveBalls(frame, viewport)
                 events.add(
                     BattleOcrEvent.OpponentHudUpdated(
                         pokemonName = opponentName,
                         hpPercent = opponentHpPct,
+                        detectedMegaPokemonId = oppMegaId,
+                        aliveBallsCount = oppAliveBalls,
                     ),
                 )
             }
@@ -116,6 +157,15 @@ class BattleFrameAnalyzer(
         val opponentPopup = normalizeOcrText(ocrRoi(frame, BattleScreenRoi.OPPONENT_POPUP_BADGE, viewport))
         parsePopupBadge(opponentPopup, isPlayer = false)?.let(events::add)
 
+        val logMatchEnd = events.filterIsInstance<BattleOcrEvent.MatchEnded>().firstOrNull()
+        if (logMatchEnd != null) {
+            return FrameAnalysisResult(
+                scene = DetectedScene.BATTLE_RESULT,
+                events = listOf(logMatchEnd),
+                debugSummary = if (logMatchEnd.isPlayerWin) "試合終了検知(ログ): WIN" else "試合終了検知(ログ): LOSE",
+            )
+        }
+
         if (events.isNotEmpty()) {
             return FrameAnalysisResult(
                 scene = DetectedScene.BATTLE_ANIMATION,
@@ -137,6 +187,64 @@ class BattleFrameAnalyzer(
             )
         }
 
+        // 対戦終了（WIN / LOSE）検知（選出画面より先に判定し、リボン帯も補助参照）
+        val leftResultText = (
+            ocrRoi(frame, BattleScreenRoi.RESULT_LEFT, viewport) + " " +
+                ocrWhiteHudRoi(frame, BattleScreenRoi.RESULT_LEFT, deshearItalic = false, viewport = viewport) + " " +
+                ocrWhiteHudRoi(frame, BattleScreenRoi.RESULT_LEFT_RIBBON, deshearItalic = false, viewport = viewport)
+            ).uppercase()
+        val rightResultText = (
+            ocrRoi(frame, BattleScreenRoi.RESULT_RIGHT, viewport) + " " +
+                ocrWhiteHudRoi(frame, BattleScreenRoi.RESULT_RIGHT, deshearItalic = false, viewport = viewport) + " " +
+                ocrWhiteHudRoi(frame, BattleScreenRoi.RESULT_RIGHT_RIBBON, deshearItalic = false, viewport = viewport)
+            ).uppercase()
+        val leftWin = leftResultText.contains("WIN") || leftResultText.contains("W1N") || leftResultText.contains("勝利")
+        val leftLose = leftResultText.contains("LOSE") || leftResultText.contains("L0SE") || leftResultText.contains("敗北")
+        val rightWin = rightResultText.contains("WIN") || rightResultText.contains("W1N") || rightResultText.contains("勝利")
+        val rightLose = rightResultText.contains("LOSE") || rightResultText.contains("L0SE") || rightResultText.contains("敗北")
+
+        if ((leftWin && !leftLose) || (rightLose && !rightWin)) {
+            events.add(BattleOcrEvent.MatchEnded(isPlayerWin = true))
+            return FrameAnalysisResult(
+                scene = DetectedScene.BATTLE_RESULT,
+                events = events,
+                debugSummary = "試合終了検知: WIN",
+            )
+        }
+        if ((leftLose && !leftWin) || (rightWin && !rightLose)) {
+            events.add(BattleOcrEvent.MatchEnded(isPlayerWin = false))
+            return FrameAnalysisResult(
+                scene = DetectedScene.BATTLE_RESULT,
+                events = events,
+                debugSummary = "試合終了検知: LOSE",
+            )
+        }
+
+        // 1592.png 形式のリザルト画面（獲得VP / 連勝中 / 対戦をやめる・続ける）検知
+        val resultRightCard = normalizeOcrText(
+            ocrWhiteHudRoi(
+                frame,
+                NormalizedRect(left = 0.45f, top = 0.02f, right = 0.96f, bottom = 0.96f),
+                deshearItalic = false,
+                viewport = viewport,
+            ),
+        )
+        val hasVpResult = resultRightCard.contains("獲得VP") ||
+            resultRightCard.contains("VP") && resultRightCard.contains("ランク")
+        val hasWinStreak = resultRightCard.contains("連勝")
+        val hasResultButtons = resultRightCard.contains("対戦をやめる") ||
+            resultRightCard.contains("対戦を続ける") ||
+            resultRightCard.contains("チームを編成")
+        if (hasVpResult || hasWinStreak || (hasResultButtons && resultRightCard.contains("ランク"))) {
+            val isWin = hasWinStreak || resultRightCard.contains("勝利") || resultRightCard.contains("WIN")
+            events.add(BattleOcrEvent.MatchEnded(isPlayerWin = isWin))
+            return FrameAnalysisResult(
+                scene = DetectedScene.BATTLE_RESULT,
+                events = events,
+                debugSummary = "試合終了検知(リザルト画面): ${if (isWin) "WIN" else "LOSE"}",
+            )
+        }
+
         // 選出画面検知 ＋ 右側の相手6体アイコン照合 ＋ 左側の自分6枠自動読み取り ＋「待機中」選出確定検知
         val waitingText = normalizeOcrText(ocrRoi(frame, BattleScreenRoi.SELECTION_WAITING_BUTTON, viewport)) +
                 " " +
@@ -145,8 +253,14 @@ class BattleFrameAnalyzer(
                 waitingText.contains("たいき") ||
                 (waitingText.contains("待") && waitingText.contains("中"))
 
-        if (isWaitingState || centerText.contains("選出") || centerText.contains("戦うポケモン") || centerText.contains("対戦準備中")) {
-            val matchedIds = iconMatcher?.matchOpponentSelectionSlots(frame, viewport).orEmpty()
+        val hasSelectionButton = waitingText.contains("選出") ||
+                waitingText.contains("完了") ||
+                Regex("[0-3]\\s*/\\s*3").containsMatchIn(waitingText)
+        val hasFullThreeSelected = Regex("3\\s*/\\s*3").containsMatchIn(waitingText) || waitingText.contains("選出完了")
+
+        if (isWaitingState || hasSelectionButton || centerText.contains("選出") || centerText.contains("戦うポケモン") || centerText.contains("対戦準備中")) {
+            val slotMatchResults = iconMatcher?.matchOpponentSelectionSlotsDetailed(frame, viewport).orEmpty()
+            val matchedIds = slotMatchResults.mapNotNull { it?.pokemonId }.distinct()
             val oppName = normalizeOcrText(ocrRoi(frame, BattleScreenRoi.SELECTION_OPPONENT_NAME, viewport))
                 .lines()
                 .map { it.trim() }
@@ -157,6 +271,7 @@ class BattleFrameAnalyzer(
                     BattleOcrEvent.OpponentSelectionIconsDetected(
                         pokemonIds = matchedIds,
                         opponentName = oppName,
+                        slotMatches = slotMatchResults.map { it?.let { r -> r.pokemonId to r.distance } },
                     ),
                 )
             }
@@ -169,12 +284,19 @@ class BattleFrameAnalyzer(
                 }
             }
 
-            // 「待機中」を検知したら、左パーティ6枠から黄緑背景＋番号(1,2,3)で自分の選出3体を確定
-            if (isWaitingState) {
-                val confirmedSlots = detectConfirmedPlayerSelectionSlots(frame, viewport)
-                if (confirmedSlots.size == 3) {
-                    events.add(BattleOcrEvent.PlayerSelectionConfirmed(confirmedSlots))
+            // 選出画面では毎フレーム左端の「1/2/3」番号バッジを監視し、選び直しや即確定にも追従する
+            val confirmedSlots = detectConfirmedPlayerSelectionSlots(frame, viewport, isWaitingState || hasFullThreeSelected)
+            if (confirmedSlots.size == 3) {
+                val confirmedNames = confirmedSlots.map { slotIdx ->
+                    readSinglePlayerSelectionSlotName(frame, slotIdx, viewport)
                 }
+                events.add(
+                    BattleOcrEvent.PlayerSelectionConfirmed(
+                        selectedSlotIndices = confirmedSlots,
+                        selectedSlotNames = confirmedNames,
+                        isWaitingLocked = isWaitingState,
+                    ),
+                )
             }
 
             val detectedOwnCount = events
@@ -194,31 +316,6 @@ class BattleFrameAnalyzer(
                 } else {
                     "選出画面検知 (相手アイコン: ${matchedIds.size}体)"
                 },
-            )
-        }
-
-        // 対戦終了（WIN / LOSE）検知
-        val leftResultText = ocrRoi(frame, BattleScreenRoi.RESULT_LEFT, viewport).uppercase()
-        val rightResultText = ocrRoi(frame, BattleScreenRoi.RESULT_RIGHT, viewport).uppercase()
-        val leftWin = leftResultText.contains("WIN")
-        val leftLose = leftResultText.contains("LOSE")
-        val rightWin = rightResultText.contains("WIN")
-        val rightLose = rightResultText.contains("LOSE")
-
-        if ((leftWin && !leftLose) || (rightLose && !rightWin)) {
-            events.add(BattleOcrEvent.MatchEnded(isPlayerWin = true))
-            return FrameAnalysisResult(
-                scene = DetectedScene.BATTLE_RESULT,
-                events = events,
-                debugSummary = "試合終了検知: WIN",
-            )
-        }
-        if ((leftLose && !leftWin) || (rightWin && !rightLose)) {
-            events.add(BattleOcrEvent.MatchEnded(isPlayerWin = false))
-            return FrameAnalysisResult(
-                scene = DetectedScene.BATTLE_RESULT,
-                events = events,
-                debugSummary = "試合終了検知: LOSE",
             )
         }
 
@@ -280,32 +377,56 @@ class BattleFrameAnalyzer(
      * 選出画面左側の自分パーティ6枠（上→下）から各スロットのポケモン名を自動読み取りする。
      * 枠ごとのY座標を使って1〜6番目の対応を保ち、不足分は SELECTION_PLAYER_TEAM 全体OCRで補完する。
      */
+    /** 選出画面の単一スロット（0〜5）の名前行を2パターンのROI＋白文字前処理で再OCRする */
+    private suspend fun readSinglePlayerSelectionSlotName(
+        frame: Bitmap,
+        slotIdx: Int,
+        viewport: GameViewport,
+    ): String? {
+        val slotRoi = BattleScreenRoi.SELECTION_PLAYER_SLOTS.getOrNull(slotIdx) ?: return null
+        val slotW = (slotRoi.right - slotRoi.left).coerceAtLeast(0.05f)
+        val slotH = (slotRoi.bottom - slotRoi.top).coerceAtLeast(0.04f)
+
+        val candidateRois = listOf(
+            // 標準：左端の1/2/3バッジ・右端スプライト・下段の持ち物行を除外
+            NormalizedRect(
+                left = slotRoi.left + slotW * 0.15f,
+                top = slotRoi.top,
+                right = slotRoi.left + slotW * 0.78f,
+                bottom = (slotRoi.top + slotH * 0.56f).coerceAtMost(slotRoi.bottom),
+                regionGroup = slotRoi.regionGroup,
+            ),
+            // 補完：選択ハイライト・わずかなズレ時に少し広めに切り出す
+            NormalizedRect(
+                left = slotRoi.left + slotW * 0.115f,
+                top = slotRoi.top,
+                right = slotRoi.left + slotW * 0.80f,
+                bottom = (slotRoi.top + slotH * 0.62f).coerceAtMost(slotRoi.bottom),
+                regionGroup = slotRoi.regionGroup,
+            ),
+        )
+
+        for (nameRoi in candidateRois) {
+            val raw = normalizeOcrText(ocrRoi(frame, nameRoi, viewport))
+            val name = extractKatakanaOrPokemonName(raw)
+            if (name != null) return name
+
+            val whiteRaw = normalizeOcrText(
+                ocrWhiteHudRoi(frame, nameRoi, deshearItalic = false, viewport = viewport),
+            )
+            val whiteName = extractKatakanaOrPokemonName(whiteRaw)
+            if (whiteName != null) return whiteName
+        }
+        return null
+    }
+
     private suspend fun readPlayerSelectionTeamNames(
         frame: Bitmap,
         viewport: GameViewport,
     ): List<String?> {
-        val teamLeft = BattleScreenRoi.SELECTION_PLAYER_TEAM.left
-        val teamRight = BattleScreenRoi.SELECTION_PLAYER_TEAM.right
-
         val slotNames = MutableList<String?>(BattleScreenRoi.SELECTION_PLAYER_SLOTS.size) { null }
-        BattleScreenRoi.SELECTION_PLAYER_SLOTS.forEachIndexed { idx, slotRoi ->
-            val slotH = (slotRoi.bottom - slotRoi.top).coerceAtLeast(0.04f)
-            // 名前行を主に捉えるため、左端〜右端の上側65%を切り出す（下の持ち物行との混在を軽減）
-            val nameRoi = NormalizedRect(
-                left = minOf(teamLeft, slotRoi.left),
-                top = slotRoi.top,
-                right = maxOf(teamRight, slotRoi.right),
-                bottom = (slotRoi.top + slotH * 0.68f).coerceAtMost(slotRoi.bottom),
-            )
-            val raw = normalizeOcrText(ocrRoi(frame, nameRoi, viewport))
-            var name = extractKatakanaOrPokemonName(raw)
-            if (name == null) {
-                val whiteRaw = normalizeOcrText(
-                    ocrWhiteHudRoi(frame, nameRoi, deshearItalic = false, viewport = viewport),
-                )
-                name = extractKatakanaOrPokemonName(whiteRaw)
-            }
-            slotNames[idx] = name
+        BattleScreenRoi.SELECTION_PLAYER_SLOTS.indices.forEach { idx ->
+            slotNames[idx] = readSinglePlayerSelectionSlotName(frame, idx, viewport)
         }
 
         // スロット別で3体未満しか取れなかった場合のみ、SELECTION_PLAYER_TEAM 一括OCRでフォールバック補完
@@ -411,12 +532,20 @@ class BattleFrameAnalyzer(
         val compact = text.replace("\n", " ").replace(Regex("\\s+"), " ").trim()
         val noSpace = compact.replace(" ", "")
 
-        // 1. メガシンカ
-        if (noSpace.contains("リングが") && noSpace.contains("反応した")) {
+        // 1. メガシンカ（「リングが反応した」および「メガシンカした」ログの両方に対応）
+        if (
+            (noSpace.contains("リング") && (noSpace.contains("反応") || noSpace.contains("はんのう"))) ||
+            (noSpace.contains("ナイト") && (noSpace.contains("反応") || noSpace.contains("はんのう") || noSpace.contains("輝"))) ||
+            noSpace.contains("メガシンカ") ||
+            noSpace.contains("メガ進化")
+        ) {
             val isOpponent = noSpace.contains("相手の") ||
                     (!knownOpponentName.isNullOrBlank() && noSpace.contains(knownOpponentName))
             val megaMatch = MEGA_REGEX.find(compact)
-            val pokeName = cleanPokemonToken(megaMatch?.groupValues?.getOrNull(1).orEmpty())
+            val pokeName = cleanPokemonToken(
+                megaMatch?.groupValues?.getOrNull(1)
+                    ?: compact.substringBefore("は").substringAfter("相手の").trim(),
+            )
             val stoneName = cleanToken(megaMatch?.groupValues?.getOrNull(2).orEmpty())
             if (pokeName.isNotBlank()) {
                 return BattleOcrEvent.MegaEvolved(
@@ -426,6 +555,26 @@ class BattleFrameAnalyzer(
                     rawText = compact,
                 )
             }
+        }
+
+        // 1.5 ひんしログ（「カバルドンは たおれた!」「相手の サーフゴーは たおれた!」）
+        if (noSpace.contains("たおれた") || noSpace.contains("倒れた")) {
+            val isOpponent = noSpace.contains("相手の") ||
+                    noSpace.contains("あいての") ||
+                    (!knownOpponentName.isNullOrBlank() && noSpace.contains(knownOpponentName))
+            val before = compact
+                .substringBefore("たおれた")
+                .substringBefore("倒れた")
+                .substringBefore("は")
+                .substringAfter("相手の")
+                .substringAfter("あいての")
+                .trim()
+            val pokeName = extractLastKatakanaToken(before) ?: cleanPokemonToken(before)
+            return BattleOcrEvent.Fainted(
+                isPlayer = !isOpponent,
+                pokemonName = pokeName,
+                rawText = compact,
+            )
         }
 
         // 2. 交代技等での戻り（「○○は 戻っていった」「○○のところへ 戻った」）
@@ -522,6 +671,20 @@ class BattleFrameAnalyzer(
                     rawText = compact,
                 )
             }
+        }
+
+        // 7.5 勝敗・降参メッセージ検知（リザルト画面を取りこぼした場合の確実なフォールバック）
+        if (noSpace.contains("勝負に勝った") || noSpace.contains("しょうぶにかった") ||
+            noSpace.contains("相手の降参") || noSpace.contains("あいてのこうさん") ||
+            (noSpace.contains("相手") && (noSpace.contains("降参") || noSpace.contains("こうさん")))
+        ) {
+            return BattleOcrEvent.MatchEnded(isPlayerWin = true)
+        }
+        if (noSpace.contains("勝負に負けた") || noSpace.contains("しょうぶにまけた") ||
+            noSpace.contains("目の前が真っ暗") || noSpace.contains("めのまえがまっくら") ||
+            ((noSpace.contains("降参") || noSpace.contains("こうさん")) && !noSpace.contains("相手"))
+        ) {
+            return BattleOcrEvent.MatchEnded(isPlayerWin = false)
         }
 
         // 8. その他の意味のあるバトルメッセージ（天候・フィールド・壁・状態異常・変化技・持ち物消費）
@@ -651,41 +814,212 @@ class BattleFrameAnalyzer(
      * 左パーティ6枠の背景色（黄緑色）と左端の番号バッジ（1, 2, 3）から、
      * 確定した自分の選出3スロット（0〜5のインデックス、先発順）を返す。
      */
+    /** 交代画面（死に出し含む）の左3枠から選出3体の名前と現在/最大HPを読み取る */
+    private suspend fun readSwitchScreenPlayerSlots(
+        frame: Bitmap,
+        viewport: GameViewport,
+    ): List<BattleOcrEvent.SwitchScreenSlotInfo> {
+        return BattleScreenRoi.SWITCH_SCREEN_PLAYER_SLOTS.mapIndexed { idx, slotRoi ->
+            val slotW = (slotRoi.right - slotRoi.left).coerceAtLeast(0.05f)
+            val slotH = (slotRoi.bottom - slotRoi.top).coerceAtLeast(0.04f)
+            val nameRoi = NormalizedRect(
+                left = slotRoi.left + slotW * 0.04f,
+                top = slotRoi.top,
+                right = slotRoi.left + slotW * 0.74f,
+                bottom = slotRoi.top + slotH * 0.54f,
+            )
+            val hpRoi = NormalizedRect(
+                left = slotRoi.left + slotW * 0.10f,
+                top = slotRoi.top + slotH * 0.44f,
+                right = slotRoi.left + slotW * 0.74f,
+                bottom = slotRoi.bottom,
+            )
+            val hpBarRoi = NormalizedRect(
+                left = slotRoi.left + slotW * 0.14f,
+                top = slotRoi.top + slotH * 0.66f,
+                right = slotRoi.left + slotW * 0.72f,
+                bottom = slotRoi.top + slotH * 0.94f,
+            )
+            val nameRaw = normalizeOcrText(ocrWhiteHudRoi(frame, nameRoi, deshearItalic = false, viewport = viewport))
+            val name = extractKatakanaOrPokemonName(nameRaw) ?: extractKatakanaOrPokemonName(
+                normalizeOcrText(ocrRoi(frame, nameRoi, viewport)),
+            )
+            val hpRaw = ocrWhiteHudRoi(frame, hpRoi, deshearItalic = true, viewport = viewport)
+            val hpPair = parseHpFraction(hpRaw) ?: parseHpFraction(ocrRoi(frame, hpRoi, viewport))
+            val resolvedHp = when {
+                hpPair != null -> hpPair
+                !name.isNullOrBlank() && !hasVisibleSwitchHpBar(frame, hpBarRoi, viewport) -> 0 to 100
+                else -> null
+            }
+            BattleOcrEvent.SwitchScreenSlotInfo(
+                slotIndex = idx,
+                pokemonName = name,
+                currentHp = resolvedHp?.first,
+                maxHp = resolvedHp?.second,
+            )
+        }
+    }
+
+    /** 交代画面のHPバーに緑・黄・赤の生存バーが残っているかを判定（空ならひんし） */
+    private fun hasVisibleSwitchHpBar(
+        frame: Bitmap,
+        barRoi: NormalizedRect,
+        viewport: GameViewport,
+    ): Boolean {
+        val bmp = barRoi.crop(frame, viewport) ?: return true
+        return try {
+            val hsv = FloatArray(3)
+            var barHits = 0
+            val stepX = (bmp.width / 24).coerceAtLeast(1)
+            val stepY = (bmp.height / 8).coerceAtLeast(1)
+            for (y in 0 until bmp.height step stepY) {
+                for (x in 0 until bmp.width step stepX) {
+                    Color.colorToHSV(bmp.getPixel(x, y), hsv)
+                    val h = hsv[0]
+                    val s = hsv[1]
+                    val v = hsv[2]
+                    val isGreenOrYellow = h in 38f..155f && s >= 0.45f && v >= 0.45f
+                    val isVividRed = (h <= 18f || h >= 345f) && s >= 0.55f && v >= 0.50f
+                    if (isGreenOrYellow || isVividRed) barHits++
+                }
+            }
+            barHits >= 4
+        } finally {
+            if (!bmp.isRecycled) bmp.recycle()
+        }
+    }
+
     private suspend fun detectConfirmedPlayerSelectionSlots(
         frame: Bitmap,
         viewport: GameViewport,
+        isWaitingState: Boolean = false,
     ): List<Int> {
         val selectedWithOrder = mutableListOf<Pair<Int, Int>>() // (order 1..3, slotIndex 0..5)
-        val fallbackSelected = mutableListOf<Int>()
+        val badgeDetectedSlots = mutableListOf<Int>()
+        val badgeRatios = FloatArray(BattleScreenRoi.SELECTION_PLAYER_SLOTS.size)
 
         BattleScreenRoi.SELECTION_PLAYER_SLOTS.forEachIndexed { slotIdx, slotRoi ->
-            val cropped = slotRoi.crop(frame, viewport) ?: return@forEachIndexed
-            try {
-                if (isYellowGreenSelectedSlot(cropped)) {
-                    fallbackSelected.add(slotIdx)
-                    // 枠の左端28%を切り出して番号「1 / 2 / 3」をOCR
-                    val badgeW = (cropped.width * 0.28f).toInt().coerceAtLeast(8)
-                    val badgeBmp = Bitmap.createBitmap(cropped, 0, 0, badgeW, cropped.height)
-                    val badgeText = try {
-                        normalizeDigitsForHp(ocrEngine.recognizeText(badgeBmp))
-                    } finally {
-                        if (!badgeBmp.isRecycled) badgeBmp.recycle()
-                    }
-                    val order = Regex("[123]").find(badgeText)?.value?.toIntOrNull()
-                    if (order != null) {
-                        selectedWithOrder.add(order to slotIdx)
-                    }
+            val slotW = (slotRoi.right - slotRoi.left).coerceAtLeast(0.05f)
+            val slotH = (slotRoi.bottom - slotRoi.top).coerceAtLeast(0.04f)
+
+            // 左端の白抜き「1 / 2 / 3」バッジ専用領域（上下の枠線と右側のポケモン名を除外）
+            val badgeCheckRoi = NormalizedRect(
+                left = (slotRoi.left - slotW * 0.015f).coerceAtLeast(0f),
+                top = slotRoi.top + slotH * 0.18f,
+                right = slotRoi.left + slotW * 0.118f,
+                bottom = slotRoi.top + slotH * 0.82f,
+                regionGroup = slotRoi.regionGroup,
+            )
+            val badgeBmp = badgeCheckRoi.crop(frame, viewport)
+            val whiteRatio = if (badgeBmp != null) {
+                try {
+                    whiteOrderBadgeRatio(badgeBmp)
+                } finally {
+                    if (!badgeBmp.isRecycled) badgeBmp.recycle()
                 }
-            } finally {
-                if (!cropped.isRecycled) cropped.recycle()
+            } else 0f
+            badgeRatios[slotIdx] = whiteRatio
+
+            if (whiteRatio < 0.08f) return@forEachIndexed
+            badgeDetectedSlots.add(slotIdx)
+
+            val badgeOcrRoi = NormalizedRect(
+                left = (slotRoi.left - slotW * 0.02f).coerceAtLeast(0f),
+                top = slotRoi.top + slotH * 0.08f,
+                right = slotRoi.left + slotW * 0.135f,
+                bottom = slotRoi.top + slotH * 0.88f,
+                regionGroup = slotRoi.regionGroup,
+            )
+            val whiteText = normalizeOrderBadgeDigit(
+                ocrWhiteHudRoi(frame, badgeOcrRoi, deshearItalic = true, viewport = viewport),
+            )
+            val rawText = if (Regex("[123]").containsMatchIn(whiteText)) {
+                whiteText
+            } else {
+                normalizeOrderBadgeDigit(ocrRoi(frame, badgeOcrRoi, viewport))
+            }
+            val order = Regex("[123]").find(rawText)?.value?.toIntOrNull()
+            if (order != null) {
+                selectedWithOrder.add(order to slotIdx)
             }
         }
 
-        if (selectedWithOrder.size == 3 && selectedWithOrder.map { it.first }.distinct().size == 3) {
-            return selectedWithOrder.sortedBy { it.first }.map { it.second }
+        val uniqueOrders = selectedWithOrder.distinctBy { it.first }
+        if (uniqueOrders.size == 3) {
+            return uniqueOrders.sortedBy { it.first }.map { it.second }
         }
-        return fallbackSelected.take(3)
+
+        // 候補3枠を決定：ちょうど3枠検出時は数字OCR成功数に関わらず即確定
+        val pool: List<Int> = when {
+            badgeDetectedSlots.size == 3 -> badgeDetectedSlots
+            badgeDetectedSlots.size > 3 && (isWaitingState || uniqueOrders.size >= 2) -> {
+                val orderedSlotSet = uniqueOrders.map { it.second }.toSet()
+                val sortedByScore = badgeDetectedSlots.sortedWith(
+                    compareByDescending<Int> { it in orderedSlotSet }
+                        .thenByDescending { badgeRatios[it] },
+                )
+                val thirdRatio = badgeRatios[sortedByScore[2]]
+                val fourthRatio = badgeRatios[sortedByScore[3]]
+                if (uniqueOrders.size >= 2 || (thirdRatio >= 0.08f && thirdRatio >= fourthRatio * 1.18f)) {
+                    sortedByScore.take(3)
+                } else emptyList()
+            }
+            else -> emptyList()
+        }
+
+        if (pool.size == 3) {
+            val assigned = mutableMapOf<Int, Int>()
+            val usedSlots = mutableSetOf<Int>()
+            for ((ord, sIdx) in uniqueOrders) {
+                if (ord in 1..3 && sIdx in pool && ord !in assigned && sIdx !in usedSlots) {
+                    assigned[ord] = sIdx
+                    usedSlots.add(sIdx)
+                }
+            }
+            val remainingOrders = listOf(1, 2, 3).filter { it !in assigned }
+            val remainingSlots = pool.filter { it !in usedSlots }
+            remainingOrders.zip(remainingSlots).forEach { (ord, sIdx) -> assigned[ord] = sIdx }
+            if (assigned.size == 3) {
+                return listOf(assigned[1]!!, assigned[2]!!, assigned[3]!!)
+            }
+        }
+        return emptyList()
     }
+
+    /** 斜体白抜きの「1 / 2 / 3」バッジOCR結果から誤読文字を補正 */
+    private fun normalizeOrderBadgeDigit(raw: String): String {
+        val base = normalizeDigitsForHp(raw)
+        if (Regex("[123]").containsMatchIn(base)) return base
+        return raw.replace('I', '1')
+            .replace('l', '1')
+            .replace('|', '1')
+            .replace('/', '1')
+            .replace('!', '1')
+            .replace('Z', '2')
+            .replace('z', '2')
+            .replace('B', '3')
+    }
+
+    /** 選出済み枠の左端に表示される白抜き「1 / 2 / 3」バッジの明度・低彩度ピクセル割合を判定 */
+    private fun whiteOrderBadgeRatio(bmp: Bitmap): Float {
+        val hsv = FloatArray(3)
+        var whiteHits = 0
+        var total = 0
+        val stepX = (bmp.width / 12).coerceAtLeast(1)
+        val stepY = (bmp.height / 12).coerceAtLeast(1)
+        for (y in stepY until bmp.height - stepY step stepY) {
+            for (x in stepX until bmp.width - stepX step stepX) {
+                Color.colorToHSV(bmp.getPixel(x, y), hsv)
+                if (hsv[1] <= 0.28f && hsv[2] >= 0.78f) {
+                    whiteHits++
+                }
+                total++
+            }
+        }
+        return if (total > 0) whiteHits.toFloat() / total else 0f
+    }
+
+    private fun hasWhiteOrderBadgePixels(bmp: Bitmap): Boolean = whiteOrderBadgeRatio(bmp) >= 0.08f
 
     /** 選出された枠の明るい黄緑色（HSV: 色相 55〜105°, 彩度 >= 0.35, 明度 >= 0.45）を判定 */
     private fun isYellowGreenSelectedSlot(bmp: Bitmap): Boolean {
@@ -715,6 +1049,79 @@ class BattleFrameAnalyzer(
                 text.contains("ランク")
     }
 
+    /**
+     * 相手HPバー直下の点灯ボール（●●●）数を検出する。
+     * 背景フラッシュや曖昧なフレームでは誤判定防止のため null を返す。
+     */
+    private fun detectOpponentAliveBalls(
+        frame: Bitmap,
+        viewport: GameViewport?,
+    ): Int? {
+        val bmp = BattleScreenRoi.OPPONENT_BALLS_HUD.crop(frame, viewport) ?: return null
+        return try {
+            val w = bmp.width
+            val h = bmp.height
+            if (w < 24 || h < 10) return null
+            val yStart = (h * 0.16f).toInt().coerceIn(0, h - 1)
+            val yEnd = (h * 0.84f).toInt().coerceIn(yStart + 1, h)
+            val bandH = (yEnd - yStart).coerceAtLeast(1)
+
+            val hsv = FloatArray(3)
+            val colHits = IntArray(w)
+            var totalHits = 0
+            for (x in 0 until w) {
+                var hits = 0
+                for (y in yStart until yEnd) {
+                    Color.colorToHSV(bmp.getPixel(x, y), hsv)
+                    val hue = hsv[0]
+                    val sat = hsv[1]
+                    val value = hsv[2]
+                    if (hue in 58f..140f && sat >= 0.34f && value >= 0.48f) {
+                        hits++
+                    }
+                }
+                colHits[x] = hits
+                totalHits += hits
+            }
+            // 画面全体の緑演出などを除外
+            if (totalHits > w * bandH * 0.45f) return null
+
+            val colThreshold = maxOf(2, (bandH * 0.16f).toInt())
+            val minBallW = maxOf(3, (w * 0.055f).toInt())
+            val maxBallW = maxOf(minBallW + 2, (w * 0.28f).toInt())
+            var clusters = 0
+            var x = 0
+            while (x < w) {
+                if (colHits[x] >= colThreshold) {
+                    val start = x
+                    var gap = 0
+                    while (x < w) {
+                        if (colHits[x] >= colThreshold) {
+                            gap = 0
+                            x++
+                        } else if (gap < 1) {
+                            gap++
+                            x++
+                        } else {
+                            break
+                        }
+                    }
+                    val end = (x - gap).coerceAtLeast(start + 1)
+                    val segW = end - start
+                    if (segW > maxBallW) return null
+                    if (segW >= minBallW) clusters++
+                } else {
+                    x++
+                }
+            }
+            if (clusters > 3) null else clusters
+        } catch (_: Exception) {
+            null
+        } finally {
+            bmp.recycle()
+        }
+    }
+
     companion object {
         private val RATE_REGEX = Regex("レート\\s*([0-9]{3,4}(?:\\.[0-9]{1,3})?)")
         private val LOBBY_DECIMAL_RATE_REGEX = Regex("\\b([12]\\d{3}(?:\\.\\d{1,3})?)\\b")
@@ -726,7 +1133,7 @@ class BattleFrameAnalyzer(
         private val PLAYER_MOVE_REGEX = Regex("([ァ-ヶーa-zA-Z0-9一-龥]{2,12})の\\s*([^!]{2,18})!")
         private val OPPONENT_SWITCH_OUT_REGEX = Regex("は\\s*([^を\\s]{2,12})を\\s*(?:ひ|引)?っ?込めた")
         private val SENT_OUT_REGEX = Regex("は\\s*([^を\\s]{2,12})を\\s*(?:くり|繰).*出した")
-        private val PLAYER_SEND_OUT_REGEX = Regex("(?:ゆけ|いけ|行け|がんばれ)っ?!\\s*([ァ-ヶーa-zA-Z0-9一-龥]{2,12})!")
+        private val PLAYER_SEND_OUT_REGEX = Regex("(?:ゆけ|いけ|行け|がんばれ)っ?[！!]?\\s*([ァ-ヶーa-zA-Z0-9一-龥]{2,12})[！!]?")
         private val MEGA_REGEX = Regex("(?:相手の\\s*)?([^の\\s]{2,12})の\\s*([^と\\s]{2,18})と")
         private val POPUP_REGEX = Regex("([ァ-ヶー]{2,10})の\\s*([ァ-ヶーぁ-ん一-龥]{2,14})")
 
@@ -735,6 +1142,52 @@ class BattleFrameAnalyzer(
         private val KATAKANA_TOKEN_REGEX = Regex("[ァ-ヶー]{2,10}")
 
         private val GENERIC_LOG_KEYWORDS = listOf(
+            // 実機フラグOCR同期
+            "日差しが強くなった",
+            "日差しが元に戻った",
+            "雨が降り始めた",
+            "雨が上がった",
+            "雨があがった",
+            "雪が降り始めた",
+            "雪が止んだ",
+            "雪がやんだ",
+            "砂あらしが吹き始めた",
+            "砂あらしがおさまった",
+            "襲う",
+            "おそう",
+            "足下",
+            "足元",
+            "かけめぐる",
+            "不思議な感じ",
+            "不思議感",
+            "おいしげった",
+            "生い茂った",
+            "立ち込めた",
+            "消え去った",
+            "体力が回復した",
+            "体がしびれて",
+            "動けない",
+            "眠っている",
+            "目を覚ました",
+            "毒をあびた",
+            "毒を浴びた",
+            "猛毒をあびた",
+            "猛毒を浴びた",
+            "毒のダメージ",
+            "凍ってしまって",
+            "こおりが溶けた",
+            "溶けた",
+            "ぐぐーんと",
+            "ぐぐんと",
+            "ぐんと",
+            "がくーんと",
+            "がくつと",
+            // 状態異常の付与・回復（ひらがな表記含む）
+            "やけどをおった", "やけどを負った", "やけどのダメージ", "やけどがなおった",
+            "まひして", "しびれて", "まひがなおった",
+            "もうどく", "どくをあびた", "どくを浴びた", "どくのダメージ", "どくがなおった",
+            "ねむってしまった", "眠ってしまった", "ぐうぐう", "めがさめた", "目が覚めた",
+            "こおりついた", "凍りついた", "こおって", "こおりがとけた", "なおった", "とけた",
             // 天候・フィールド・場の状態
             "砂あらし", "雨", "日差し", "雪",
             "エレキフィールド", "グラスフィールド", "サイコフィールド", "ミストフィールド",

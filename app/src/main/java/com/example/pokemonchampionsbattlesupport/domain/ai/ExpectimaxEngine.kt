@@ -3,6 +3,7 @@ package com.example.pokemonchampionsbattlesupport.domain.ai
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleAction
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattlePokemonState
 import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleState
+import com.example.pokemonchampionsbattlesupport.domain.simulator.BattleSide
 import com.example.pokemonchampionsbattlesupport.domain.simulator.TurnResolver
 
 data class WeightedBattleState(
@@ -141,6 +142,122 @@ class ExpectimaxEngine(
         return lastCompletedResults
     }
 
+    /**
+     * 交代画面（死に出し・クイックターン等の交代技着地・任意交代）向けに、
+     * 生存中の控えポケモン（SwitchTo）のみを評価してランキング化する。
+     */
+    fun evaluateSwitchCandidatesAcrossHypotheses(
+        hypotheses: List<WeightedBattleState>,
+        isFreeSwitchIn: Boolean,
+        depth: Int = DEFAULT_MAX_DEPTH,
+        timeLimitMs: Long = DEFAULT_TIME_LIMIT_MS,
+        shouldCancel: () -> Boolean = { false },
+        onDepthCompleted: ((completedDepth: Int, results: List<ActionEvaluation>) -> Unit)? = null,
+    ): List<ActionEvaluation> {
+        val validHypotheses = normalizeHypotheses(hypotheses)
+        if (validHypotheses.isEmpty()) return emptyList()
+
+        val primaryState = validHypotheses.first().state
+        val switchActions = primaryState.player.availableSwitchIndices().map { idx ->
+            BattleAction.SwitchTo(targetIndex = idx, targetName = primaryState.player.team[idx].displayName)
+        }
+        if (switchActions.isEmpty()) return emptyList()
+
+        // 通常の任意交代（相手も同ターンに攻撃してくる）は通常探索を SwitchTo のみに絞って評価
+        if (!isFreeSwitchIn) {
+            val evalCache = HashMap<BattleState, Double>(2048)
+            val policyCache = HashMap<BattleState, List<WeightedAction>>(1024)
+            val oppDistPerHypothesis = validHypotheses.map { hyp ->
+                val rawDist = cachedPredictActions(hyp.state, policyCache)
+                val maxBranches = if (validHypotheses.size > 1) MAX_ROOT_BRANCHES_MULTI_HYP else MAX_ROOT_BRANCHES
+                pruneAndRenormalize(rawDist, maxBranches = maxBranches, minProb = 0.02)
+            }
+            val targetMaxDepth = depth.coerceAtLeast(1)
+            val deadlineNanos = if (timeLimitMs > 0L) System.nanoTime() + timeLimitMs * 1_000_000L else Long.MAX_VALUE
+            var lastResults: List<ActionEvaluation> = emptyList()
+            for (currentDepth in 1..targetMaxDepth) {
+                if (currentDepth > 1 && isAborted(deadlineNanos, shouldCancel)) break
+                val res = evaluateHypothesesAtFixedDepth(
+                    hypotheses = validHypotheses,
+                    oppDistPerHypothesis = oppDistPerHypothesis,
+                    playerActions = switchActions,
+                    depth = currentDepth,
+                    deadlineNanos = if (currentDepth == 1) Long.MAX_VALUE else deadlineNanos,
+                    shouldCancel = if (currentDepth == 1) ({ false }) else shouldCancel,
+                    evalCache = evalCache,
+                    policyCache = policyCache,
+                ) ?: break
+                lastResults = res
+                onDepthCompleted?.invoke(currentDepth, res)
+            }
+            return lastResults
+        }
+
+        // 無償降臨（死に出し・交代技着地）：各控えを無償着地させた盤面から深度1→depthまで評価
+        val evalCache = HashMap<BattleState, Double>(2048)
+        val landedByAction: Map<BattleAction.SwitchTo, List<WeightedBattleState>> = switchActions.associateWith { sw ->
+            validHypotheses.map { hyp ->
+                val landedState = turnResolver.applyFreeSwitchOnly(hyp.state, BattleSide.PLAYER, sw).state
+                hyp.copy(state = landedState)
+            }
+        }
+
+        val targetMaxDepth = depth.coerceAtLeast(1)
+        val deadlineNanos = if (timeLimitMs > 0L) System.nanoTime() + timeLimitMs * 1_000_000L else Long.MAX_VALUE
+        var lastResults: List<ActionEvaluation> = emptyList()
+
+        for (currentDepth in 1..targetMaxDepth) {
+            if (currentDepth > 1 && isAborted(deadlineNanos, shouldCancel)) break
+            val perActionResults = ArrayList<ActionEvaluation>(switchActions.size)
+            var aborted = false
+
+            for (sw in switchActions) {
+                if (currentDepth > 1 && isAborted(deadlineNanos, shouldCancel)) {
+                    aborted = true
+                    break
+                }
+                val landedHyps = landedByAction[sw].orEmpty()
+                val score = if (currentDepth == 1 || landedHyps.all { it.state.isTerminal }) {
+                    landedHyps.sumOf { it.probability * cachedEvaluate(it.state, evalCache) }
+                } else {
+                    val remainingMs = if (deadlineNanos == Long.MAX_VALUE) {
+                        timeLimitMs
+                    } else {
+                        ((deadlineNanos - System.nanoTime()) / 1_000_000L).coerceAtLeast(50L)
+                    }
+                    val subResults = evaluatePlayerActionsAcrossHypotheses(
+                        hypotheses = landedHyps,
+                        depth = (currentDepth - 1).coerceAtLeast(1),
+                        timeLimitMs = remainingMs,
+                        shouldCancel = shouldCancel,
+                        onDepthCompleted = null,
+                    )
+                    subResults.firstOrNull()?.expectedScore
+                        ?: landedHyps.sumOf { it.probability * cachedEvaluate(it.state, evalCache) }
+                }
+                val winRate = MatchEvaluator.scoreToWinRate(score)
+                perActionResults.add(
+                    ActionEvaluation(
+                        action = sw,
+                        expectedScore = score,
+                        branches = emptyList(),
+                        expectedWinRate = winRate,
+                        evaluatedDepth = currentDepth,
+                    ),
+                )
+            }
+
+            if (aborted) break
+            val sorted = perActionResults.sortedWith(
+                compareByDescending<ActionEvaluation> { it.expectedWinRate }
+                    .thenByDescending { it.expectedScore },
+            )
+            lastResults = sorted
+            onDepthCompleted?.invoke(currentDepth, sorted)
+        }
+        return lastResults
+    }
+
     private fun normalizeHypotheses(raw: List<WeightedBattleState>): List<WeightedBattleState> {
         val positive = raw.filter { it.probability > 0.0 }.sortedByDescending { it.probability }.take(MAX_HYPOTHESES)
         if (positive.isEmpty()) return emptyList()
@@ -165,49 +282,74 @@ class ExpectimaxEngine(
 
             var totalExpectedScore = 0.0
             var totalExpectedWinRate = 0.0
+            var worstNotableScore = Double.POSITIVE_INFINITY
+            var worstNotableWinRate = Double.POSITIVE_INFINITY
+            var worstAnyScore = Double.POSITIVE_INFINITY
+            var worstAnyWinRate = Double.POSITIVE_INFINITY
             val primaryBranches = mutableListOf<OpponentBranchEvaluation>()
 
             for (hIdx in hypotheses.indices) {
                 val hyp = hypotheses[hIdx]
                 val oppDist = oppDistPerHypothesis[hIdx]
+                val hypScore: Double
+                val hypWinRate: Double
                 if (oppDist.isEmpty()) {
-                    val s = cachedEvaluate(hyp.state, evalCache)
-                    totalExpectedScore += hyp.probability * s
-                    totalExpectedWinRate += hyp.probability * MatchEvaluator.scoreToWinRate(s)
-                    continue
-                }
+                    hypScore = cachedEvaluate(hyp.state, evalCache)
+                    hypWinRate = MatchEvaluator.scoreToWinRate(hypScore)
+                } else {
+                    var accScore = 0.0
+                    var accWinRate = 0.0
+                    for (oppWeighted in oppDist) {
+                        val pair = evaluateActionPair(
+                            state = hyp.state,
+                            playerAction = pAction,
+                            opponentAction = oppWeighted.action,
+                            remainingDepth = depth - 1,
+                            useFivePointRolls = hypotheses.size == 1,
+                            deadlineNanos = deadlineNanos,
+                            shouldCancel = shouldCancel,
+                            evalCache = evalCache,
+                            policyCache = policyCache,
+                        ) ?: return null
 
-                var hypScore = 0.0
-                var hypWinRate = 0.0
-                for (oppWeighted in oppDist) {
-                    val pair = evaluateActionPair(
-                        state = hyp.state,
-                        playerAction = pAction,
-                        opponentAction = oppWeighted.action,
-                        remainingDepth = depth - 1,
-                        useFivePointRolls = hypotheses.size == 1,
-                        deadlineNanos = deadlineNanos,
-                        shouldCancel = shouldCancel,
-                        evalCache = evalCache,
-                        policyCache = policyCache,
-                    ) ?: return null
-
-                    hypScore += oppWeighted.probability * pair.first
-                    hypWinRate += oppWeighted.probability * pair.second
-                    if (hIdx == 0) {
-                        primaryBranches.add(OpponentBranchEvaluation(oppWeighted, pair.first, pair.second))
+                        accScore += oppWeighted.probability * pair.first
+                        accWinRate += oppWeighted.probability * pair.second
+                        if (hIdx == 0) {
+                            primaryBranches.add(OpponentBranchEvaluation(oppWeighted, pair.first, pair.second))
+                        }
                     }
+                    hypScore = accScore
+                    hypWinRate = accWinRate
                 }
                 totalExpectedScore += hyp.probability * hypScore
                 totalExpectedWinRate += hyp.probability * hypWinRate
+                if (hypScore < worstAnyScore) worstAnyScore = hypScore
+                if (hypWinRate < worstAnyWinRate) worstAnyWinRate = hypWinRate
+                if (hyp.probability >= RISK_HYPOTHESIS_MIN_PROB) {
+                    if (hypScore < worstNotableScore) worstNotableScore = hypScore
+                    if (hypWinRate < worstNotableWinRate) worstNotableWinRate = hypWinRate
+                }
+            }
+
+            // 未選出の裏・型違い仮説に対するリスク回避（期待値78% + 最悪仮説22%）
+            val finalScore: Double
+            val finalWinRate: Double
+            if (hypotheses.size >= 2) {
+                val wScore = if (worstNotableScore.isFinite()) worstNotableScore else worstAnyScore
+                val wWinRate = if (worstNotableWinRate.isFinite()) worstNotableWinRate else worstAnyWinRate
+                finalScore = totalExpectedScore * (1.0 - HYPOTHESIS_RISK_AVERSION) + wScore * HYPOTHESIS_RISK_AVERSION
+                finalWinRate = totalExpectedWinRate * (1.0 - HYPOTHESIS_RISK_AVERSION) + wWinRate * HYPOTHESIS_RISK_AVERSION
+            } else {
+                finalScore = totalExpectedScore
+                finalWinRate = totalExpectedWinRate
             }
 
             evaluations.add(
                 ActionEvaluation(
                     action = pAction,
-                    expectedScore = totalExpectedScore,
+                    expectedScore = finalScore,
                     branches = primaryBranches,
-                    expectedWinRate = totalExpectedWinRate.coerceIn(0.0, 1.0),
+                    expectedWinRate = finalWinRate.coerceIn(0.0, 1.0),
                     evaluatedDepth = depth,
                 ),
             )
@@ -224,6 +366,9 @@ class ExpectimaxEngine(
         expandMega: Boolean,
     ): List<BattleAction> {
         val baseActions = state.player.legalActions()
+        if (!expandMega && state.opponent.active.isFainted && !state.player.active.isFainted) {
+            return baseActions.take(1)
+        }
         if (!expandMega) return baseActions
 
         val active = state.player.active
@@ -468,7 +613,11 @@ class ExpectimaxEngine(
         state: BattleState,
         policyCache: MutableMap<BattleState, List<WeightedAction>>,
     ): List<WeightedAction> {
-        return policyCache.getOrPut(state) { opponentPolicy.predictActions(state) }
+        val dist = policyCache.getOrPut(state) { opponentPolicy.predictActions(state) }
+        if (state.player.active.isFainted && !state.opponent.active.isFainted) {
+            return dist.firstOrNull()?.let { listOf(it.copy(probability = 1.0)) } ?: emptyList()
+        }
+        return dist
     }
 
     private companion object {
@@ -490,3 +639,7 @@ class ExpectimaxEngine(
         const val STAR1_EPSILON = 1e-6
     }
 }
+
+// 複数仮説（未選出の裏・型違い）統合時の最悪ケース回避重み（0.0=単純平均 / 0.22=標準バランス）
+private const val HYPOTHESIS_RISK_AVERSION = 0.22
+private const val RISK_HYPOTHESIS_MIN_PROB = 0.12

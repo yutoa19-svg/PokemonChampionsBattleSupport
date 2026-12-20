@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PartyDao {
-    @Query("SELECT * FROM parties ORDER BY updated_at DESC")
+    @Query("SELECT * FROM parties ORDER BY is_favorite DESC, updated_at DESC")
     fun observeAll(): Flow<List<PartyEntity>>
 
     @Query("SELECT * FROM parties WHERE party_id = :partyId")
@@ -20,6 +20,15 @@ interface PartyDao {
 
     @Query("DELETE FROM parties WHERE party_id = :partyId")
     suspend fun deleteById(partyId: Long)
+
+    @Query("SELECT COUNT(*) FROM parties WHERE is_favorite = 1")
+    suspend fun countFavorites(): Int
+
+    @Query("UPDATE parties SET is_favorite = :isFavorite WHERE party_id = :partyId")
+    suspend fun setFavorite(partyId: Long, isFavorite: Boolean)
+
+    @Query("SELECT * FROM parties WHERE is_favorite = 1 ORDER BY updated_at DESC")
+    suspend fun getFavorites(): List<PartyEntity>
 
     @Query(
         """

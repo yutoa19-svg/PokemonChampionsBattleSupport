@@ -32,6 +32,8 @@ import com.example.pokemonchampionsbattlesupport.domain.ai.OpponentPolicy
 import com.example.pokemonchampionsbattlesupport.domain.ai.OpponentPolicyProfile
 import com.example.pokemonchampionsbattlesupport.domain.ai.TeamSelectionEvaluator
 import com.example.pokemonchampionsbattlesupport.domain.calculator.DamageCalculator
+import com.example.pokemonchampionsbattlesupport.domain.model.StatType
+import com.example.pokemonchampionsbattlesupport.domain.calculator.StatCalculator
 import com.example.pokemonchampionsbattlesupport.domain.estimator.PokemonStatBelief
 import com.example.pokemonchampionsbattlesupport.domain.estimator.StatEstimator
 import com.example.pokemonchampionsbattlesupport.domain.model.BattleParticipant
@@ -97,13 +99,18 @@ class LiveBattleSessionManager(context: Context) {
     private var userPokemonById: Map<Long, UserPokemonEntity> = emptyMap()
     private var partyById: Map<Long, PartyEntity> = emptyMap()
     private var cachedTypeChart: Map<Pair<Int, Int>, Double> = emptyMap()
+    private var learnsetByPokemonId: Map<Int, Set<Int>> = emptyMap()
+    private var pendingPlayerPivotSwitch: Boolean = false
     private var isCatalogLoaded = false
 
     private var selectionOpponentIds: List<Int> = emptyList()
+    private val selectionOpponentSlotVotes: Array<MutableMap<Int, Double>> = Array(6) { mutableMapOf() }
     private var confirmedPlayerSelectionIds: List<Int> = emptyList()
     private var opponentRatingTier: String = "beginner"
     private var detectedPlayerSelectionSlotIds: List<Int?> = emptyList()
     private var hasAutoMatchedPartyInSession: Boolean = false
+    private var hasWaitingConfirmedSelection: Boolean = false
+    private var isPlayerSelectionManuallyLocked: Boolean = false
     private var lastLobbySignature: String = ""
 
     private var playerName: String = "自分"
@@ -182,6 +189,11 @@ class LiveBattleSessionManager(context: Context) {
     private var lastLogTimestampMs: Long = 0L
     private var pendingDisambiguationRawName: String? = null
     private var pendingMegaDisambiguation: Pair<Boolean, String>? = null
+    private var playerHudMegaVotes: Pair<Int, Int>? = null
+    private var opponentHudMegaVotes: Pair<Int, Int>? = null
+    private var opponentAliveBallsVote: Pair<Int, Int>? = null
+    private var lastOpponentDepartedWithoutSwitchKey: String? = null
+    private var opponentSwitchedOutThisTurn: Boolean = false
     private val promptedRawNames = mutableSetOf<String>()
 
     private data class MutableTrackedSlot(
@@ -199,6 +211,9 @@ class LiveBattleSessionManager(context: Context) {
         var itemConsumed: Boolean = false,
         var choiceLockedMoveName: String? = null,
         var hasUsedStatusMove: Boolean = false,
+        val ruledOutItems: MutableSet<String> = mutableSetOf(),
+        var hpBeforeSwitchOut: Int = 100,
+        var pendingHazardCheckOnEntry: Boolean = false,
         var revealedAbility: String? = null,
         var attackRank: Int = 0,
         var defenseRank: Int = 0,
@@ -339,6 +354,19 @@ class LiveBattleSessionManager(context: Context) {
                     }
                 }
                 cachedTypeChart = chart
+                val learnsetMap = HashMap<Int, MutableSet<Int>>(512)
+                runCatching {
+                    masterDb.openHelper.readableDatabase
+                        .query("SELECT pokemon_id, move_id FROM pokemon_moves")
+                        .use { cursor ->
+                            while (cursor.moveToNext()) {
+                                val pid = cursor.getInt(0)
+                                val mid = cursor.getInt(1)
+                                learnsetMap.getOrPut(pid) { HashSet() }.add(mid)
+                            }
+                        }
+                }
+                learnsetByPokemonId = learnsetMap
                 isCatalogLoaded = true
             }
             refreshUserPartyCache(force = true)
@@ -362,13 +390,13 @@ class LiveBattleSessionManager(context: Context) {
         deepSearchJob?.cancel(); deepSearchJob = null
         selectionJob?.cancel(); selectionJob = null
         lastComputedSignature = ""; lastSelectionSignature = ""; lastUserCacheRefreshMs = 0L
-        selectionOpponentIds = emptyList(); confirmedPlayerSelectionIds = emptyList()
+        selectionOpponentIds = emptyList(); selectionOpponentSlotVotes.forEach { it.clear() }; confirmedPlayerSelectionIds = emptyList(); hasWaitingConfirmedSelection = false; isPlayerSelectionManuallyLocked = false
         opponentRatingTier = "beginner"; detectedPlayerSelectionSlotIds = emptyList()
         hasAutoMatchedPartyInSession = false; lastLobbySignature = ""
         playerName = "自分"; opponentName = "相手"; playerRate = 1500.0; opponentRate = 1500.0
         policyProfile = OpponentPolicyProfile.STANDARD
         rateProfileLabel = "${OpponentPolicyProfile.STANDARD.displayLabel} (${OpponentPolicyProfile.STANDARD.tierKey})"
-        turnNumber = 0; hasSeenCommandScreen = false; awaitingNewTurnCommand = false; matchAlreadySaved = false
+        turnNumber = 0; hasSeenCommandScreen = false; awaitingNewTurnCommand = false; matchAlreadySaved = false; pendingPlayerPivotSwitch = false
         playerActiveKey = null; opponentActiveKey = null; playerLastActionText = ""; opponentLastActionText = ""
         playerSwitchFromId = null; opponentSwitchFromId = null; fieldSummary = "なし"
         currentWeather = BattleWeather.NONE; weatherTurnsRemaining = 0
@@ -383,7 +411,7 @@ class LiveBattleSessionManager(context: Context) {
         playerSlots.clear(); opponentSlots.clear()
         currentTurnLogs.clear(); timelinePoints.clear()
         lastLogSignature = ""; lastLogTimestampMs = 0L
-        pendingDisambiguationRawName = null; pendingMegaDisambiguation = null; promptedRawNames.clear()
+        pendingDisambiguationRawName = null; pendingMegaDisambiguation = null; promptedRawNames.clear(); playerHudMegaVotes = null; opponentHudMegaVotes = null; opponentAliveBallsVote = null; lastOpponentDepartedWithoutSwitchKey = null; opponentSwitchedOutThisTurn = false
         OverlayStateHolder.clearBattleEvaluationData()
     }
 
@@ -393,6 +421,166 @@ class LiveBattleSessionManager(context: Context) {
         turnHadSwitchOrHeal = false; turnHadCriticalHit = false; turnOrderUpdatedThisTurn = false
         turnPlayerHitRockyHelmet = false; turnOpponentHitRockyHelmet = false
         turnMoveRecords.clear()
+    }
+
+    private fun isZoroarkPokemonId(pokemonId: Int?): Boolean {
+        if (pokemonId == null) return false
+        return pokemonId == 100571 || pokemonId == 110571 || canonicalSpeciesKey(pokemonId) == "name:ゾロアーク"
+    }
+
+    private fun findOpponentZoroarkEntityInPreview(): PokemonEntity? {
+        for (pid in selectionOpponentIds) {
+            if (isZoroarkPokemonId(pid)) {
+                pokemonById[pid]?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun isMoveImpossibleForSpeciesButZoroarkCanLearn(
+        speciesId: Int?,
+        moveId: Int,
+        zoroarkId: Int,
+    ): Boolean {
+        if (speciesId == null || isZoroarkPokemonId(speciesId)) return false
+        val speciesMoves = learnsetByPokemonId[speciesId]
+        val zoroMoves = learnsetByPokemonId[zoroarkId]
+        if (speciesMoves.isNullOrEmpty() || zoroMoves.isNullOrEmpty()) return false
+        return moveId !in speciesMoves && moveId in zoroMoves
+    }
+
+    /**
+     * イリュージョン解除／習得不可技検知時に、偽装スロットへ溜まった技・持ち物・ランク・先発順を
+     * 正体のゾロアーク枠へ移管し、偽装されていた本物ポケモン枠を汚染ゼロでリセットする。
+     */
+    private fun handleOpponentIllusionBroken(
+        disguisedKey: String? = opponentActiveKey,
+        preferredZoroarkId: Int? = null,
+        reason: String = "イリュージョン解除",
+    ): MutableTrackedSlot? {
+        val zEntity = preferredZoroarkId?.let { pokemonById[it] }
+            ?: findOpponentZoroarkEntityInPreview()
+            ?: pokemonById[110571]
+            ?: pokemonById[100571]
+            ?: return null
+
+        val dSlot = disguisedKey?.let { opponentSlots[it] }
+        if (dSlot != null && isZoroarkPokemonId(dSlot.pokemonId)) {
+            dSlot.revealedAbility = "イリュージョン"
+            return dSlot
+        }
+
+        val existingZoro = opponentSlots.values.firstOrNull { isZoroarkPokemonId(it.pokemonId) }
+        val zSlot = existingZoro ?: MutableTrackedSlot(
+            slotKey = zEntity.pokemonName,
+            pokemonId = zEntity.pokemonId,
+            displayName = zEntity.pokemonName,
+            statBelief = PokemonStatBelief.initial(zEntity),
+        )
+        zSlot.pokemonId = zEntity.pokemonId
+        zSlot.displayName = zEntity.pokemonName
+        zSlot.revealedAbility = "イリュージョン"
+
+        if (dSlot != null && dSlot !== zSlot) {
+            val fakeDisplay = formatPokemonDisplayName(dSlot.displayName)
+            zSlot.revealedMoves.addAll(dSlot.revealedMoves)
+            zSlot.usedMovesSinceSwitchIn.addAll(dSlot.usedMovesSinceSwitchIn)
+            if (zSlot.lastMoveName.isNullOrBlank()) zSlot.lastMoveName = dSlot.lastMoveName
+            if (zSlot.choiceLockedMoveName.isNullOrBlank()) zSlot.choiceLockedMoveName = dSlot.choiceLockedMoveName
+            zSlot.hasUsedStatusMove = zSlot.hasUsedStatusMove || dSlot.hasUsedStatusMove
+            if (zSlot.revealedItem == null && dSlot.revealedItem != null) {
+                zSlot.revealedItem = dSlot.revealedItem
+                zSlot.itemConsumed = dSlot.itemConsumed
+            }
+            if (zSlot.suspectedItem == null && dSlot.suspectedItem != null) {
+                zSlot.suspectedItem = dSlot.suspectedItem
+            }
+            zSlot.hpPercent = dSlot.hpPercent
+            zSlot.hpText = dSlot.hpText
+            zSlot.attackRank = dSlot.attackRank
+            zSlot.defenseRank = dSlot.defenseRank
+            zSlot.spAttackRank = dSlot.spAttackRank
+            zSlot.spDefenseRank = dSlot.spDefenseRank
+            zSlot.speedRank = dSlot.speedRank
+            zSlot.statusCondition = dSlot.statusCondition
+            zSlot.sleepTurns = dSlot.sleepTurns
+            zSlot.toxicCounter = dSlot.toxicCounter
+            zSlot.tauntTurns = dSlot.tauntTurns
+            zSlot.encoreTurns = dSlot.encoreTurns
+            zSlot.encoreMoveName = dSlot.encoreMoveName
+            zSlot.hasSubstitute = dSlot.hasSubstitute
+            zSlot.isSeeded = dSlot.isSeeded
+            zSlot.turnsOnField = dSlot.turnsOnField
+
+            // 偽装されていたスロットを削除し、本物が後から出ても汚染されないようにする
+            val oldKey = dSlot.slotKey
+            opponentSlots.remove(oldKey)
+            opponentSlots[zSlot.slotKey] = zSlot
+
+            val oldOrderIdx = opponentRevealedOrder.indexOf(oldKey)
+            opponentRevealedOrder.remove(zSlot.slotKey)
+            if (oldOrderIdx >= 0) {
+                val safeIdx = oldOrderIdx.coerceAtMost(opponentRevealedOrder.size)
+                opponentRevealedOrder.remove(oldKey)
+                opponentRevealedOrder.add(safeIdx.coerceAtMost(opponentRevealedOrder.size), zSlot.slotKey)
+            } else if (zSlot.slotKey !in opponentRevealedOrder) {
+                opponentRevealedOrder.add(zSlot.slotKey)
+            }
+
+            opponentActiveKey = zSlot.slotKey
+            if (turnStartOpponentKey == oldKey) turnStartOpponentKey = zSlot.slotKey
+            OverlayStateHolder.setStatusNote(
+                "イリュージョン看破($reason): $fakeDisplay → ${formatPokemonDisplayName(zEntity.pokemonName)}",
+            )
+        } else {
+            opponentSlots[zSlot.slotKey] = zSlot
+            if (zSlot.slotKey !in opponentRevealedOrder) opponentRevealedOrder.add(zSlot.slotKey)
+            opponentActiveKey = zSlot.slotKey
+        }
+        lastComputedSignature = ""
+        return zSlot
+    }
+
+    private fun canonicalSpeciesKey(pokemonId: Int): String {
+        val entity = pokemonById[pokemonId] ?: return "id:$pokemonId"
+        val base = MegaStoneHelper.findBaseFormEntity(entity, pokemonCatalog)
+        val rawName = formatPokemonDisplayName(base.pokemonName)
+        val baseName = rawName.substringBefore("(").substringBefore("（").substringBefore(" ").trim()
+        return if (baseName.isNotEmpty()) "name:$baseName" else "id:${base.pokemonId}"
+    }
+
+    private fun allowedPlayerBaseIds(): Set<Int> {
+        val partyBaseIds = getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
+            .mapNotNull { ue ->
+                pokemonById[ue.pokemonId]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId }
+            }
+            .toSet()
+        if (confirmedPlayerSelectionIds.size == 3) {
+            val confirmedBaseIds = confirmedPlayerSelectionIds.map { id ->
+                pokemonById[id]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: id
+            }.toSet()
+            return if (partyBaseIds.isNotEmpty()) partyBaseIds.intersect(confirmedBaseIds).ifEmpty { confirmedBaseIds } else confirmedBaseIds
+        }
+        return partyBaseIds
+    }
+
+    private fun syncConfirmedSelectionToOverlay(ids: List<Int>, note: String? = null) {
+        val uniqueBySpecies = mutableListOf<Int>()
+        val seenKeys = mutableSetOf<String>()
+        for (id in ids) {
+            val key = canonicalSpeciesKey(id)
+            if (key in seenKeys) continue
+            seenKeys.add(key)
+            uniqueBySpecies.add(id)
+            if (uniqueBySpecies.size == 3) break
+        }
+        confirmedPlayerSelectionIds = uniqueBySpecies
+        val names = uniqueBySpecies.mapNotNull { pokemonById[it]?.let { p -> formatPokemonDisplayName(p.pokemonName) } }
+        OverlayStateHolder.updateConfirmedMySelection(names)
+        if (note != null && names.isNotEmpty()) {
+            OverlayStateHolder.setStatusNote(note)
+        }
+        lastComputedSignature = ""
     }
 
     fun updateSelectionOpponentIds(pokemonIds: List<Int>) {
@@ -559,7 +747,41 @@ class LiveBattleSessionManager(context: Context) {
                 OverlayStateHolder.setStatusNote("手動補正: 相手の能力ランクを初期化しました")
             }
             ManualRecoveryAction.ForceRecompute -> OverlayStateHolder.setStatusNote("盤面を強制再計算しました")
-        }
+                    is ManualRecoveryAction.TogglePlayerSelectionMember -> {
+                val baseId = pokemonById[action.pokemonId]?.let {
+                    MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId
+                } ?: action.pokemonId
+                val updated = confirmedPlayerSelectionIds.toMutableList()
+                if (baseId in updated) {
+                    updated.remove(baseId)
+                } else {
+                    if (updated.size >= 3) {
+                        val activeBaseId = playerActiveKey?.let { playerSlots[it]?.pokemonId }?.let { id ->
+                            pokemonById[id]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: id
+                        }
+                        val dropIdx = updated.indexOfFirst { it != activeBaseId }.takeIf { it >= 0 } ?: 0
+                        updated.removeAt(dropIdx)
+                    }
+                    updated.add(baseId)
+                }
+                confirmedPlayerSelectionIds = updated
+                isPlayerSelectionManuallyLocked = updated.isNotEmpty()
+                val names = updated.mapNotNull { pokemonById[it]?.let { p -> formatPokemonDisplayName(p.pokemonName) } }
+                OverlayStateHolder.updateConfirmedMySelection(names)
+                OverlayStateHolder.setStatusNote(
+                    if (names.isEmpty()) "手動補正: 選出ロック解除" else "手動補正: 選出=${names.joinToString("/")}",
+                )
+                lastComputedSignature = ""
+            }
+            ManualRecoveryAction.ClearPlayerSelection -> {
+                confirmedPlayerSelectionIds = emptyList()
+                isPlayerSelectionManuallyLocked = false
+                hasWaitingConfirmedSelection = false
+                OverlayStateHolder.updateConfirmedMySelection(emptyList())
+                OverlayStateHolder.setStatusNote("手動補正: 選出ロック解除")
+                lastComputedSignature = ""
+            }
+}
 
         rebuildFieldSummary()
         lastComputedSignature = ""
@@ -576,6 +798,22 @@ class LiveBattleSessionManager(context: Context) {
         slot.sleepTurns = 0
         val side = if (isPlayer) "自分" else "相手"
         OverlayStateHolder.setStatusNote("手動補正: $side ${slot.displayName} 状態異常=${next ?: "なし"}")
+    }
+
+    private fun handleHudMegaVote(isPlayer: Boolean, slot: MutableTrackedSlot, detectedMegaId: Int?) {
+        if (slot.isMegaEvolved || detectedMegaId == null || findAlreadyMegaEvolvedSlot(isPlayer) != null) {
+            if (isPlayer) playerHudMegaVotes = null else opponentHudMegaVotes = null
+            return
+        }
+        val prev = if (isPlayer) playerHudMegaVotes else opponentHudMegaVotes
+        val nextCount = if (prev?.first == detectedMegaId) prev.second + 1 else 1
+        if (isPlayer) playerHudMegaVotes = detectedMegaId to nextCount else opponentHudMegaVotes = detectedMegaId to nextCount
+        if (nextCount >= 2) {
+            val megaEntity = pokemonById[detectedMegaId] ?: return
+            applyMegaEntityToSlot(slot, isPlayer, megaEntity, slot.revealedItem)
+            lastComputedSignature = ""
+            if (isPlayer) playerHudMegaVotes = null else opponentHudMegaVotes = null
+        }
     }
 
     private fun findAlreadyMegaEvolvedSlot(isPlayer: Boolean, excludeSlotKey: String? = null): MutableTrackedSlot? {
@@ -867,9 +1105,38 @@ class LiveBattleSessionManager(context: Context) {
                 refreshUserPartyCache()
                 result.events.filterIsInstance<BattleOcrEvent.OpponentSelectionIconsDetected>().firstOrNull()?.let { ev ->
                     ev.opponentName?.let { opponentName = it }
-                    if (ev.pokemonIds.size >= selectionOpponentIds.size && ev.pokemonIds.isNotEmpty()) {
-                        updateSelectionOpponentIds(ev.pokemonIds)
-                        val names = ev.pokemonIds.mapNotNull { pokemonById[it]?.pokemonName }
+                    val resolvedIds = if (ev.slotMatches.size == selectionOpponentSlotVotes.size) {
+                        ev.slotMatches.forEachIndexed { slotIdx, pair ->
+                            if (pair != null) {
+                                val (pid, dist) = pair
+                                val w = 1.0 / (dist.toDouble().coerceAtLeast(5.0) + 10.0)
+                                val votes = selectionOpponentSlotVotes[slotIdx]
+                                votes[pid] = (votes[pid] ?: 0.0) + w
+                            }
+                        }
+                        val rankedSlots = selectionOpponentSlotVotes.mapIndexedNotNull { slotIdx, votes ->
+                            val best = votes.maxByOrNull { it.value } ?: return@mapIndexedNotNull null
+                            Triple(slotIdx, best.key, best.value)
+                        }.sortedByDescending { it.third }
+                        val assigned = arrayOfNulls<Int>(selectionOpponentSlotVotes.size)
+                        val usedSpeciesKeys = mutableSetOf<String>()
+                        for ((slotIdx, _, _) in rankedSlots) {
+                            val cand = selectionOpponentSlotVotes[slotIdx].entries
+                                .sortedByDescending { it.value }
+                                .firstOrNull { canonicalSpeciesKey(it.key) !in usedSpeciesKeys }
+                                ?.key
+                            if (cand != null) {
+                                assigned[slotIdx] = cand
+                                usedSpeciesKeys.add(canonicalSpeciesKey(cand))
+                            }
+                        }
+                        assigned.filterNotNull()
+                    } else {
+                        if (ev.pokemonIds.size >= selectionOpponentIds.size) ev.pokemonIds else selectionOpponentIds
+                    }
+                    if (resolvedIds.isNotEmpty() && resolvedIds != selectionOpponentIds) {
+                        updateSelectionOpponentIds(resolvedIds)
+                        val names = resolvedIds.mapNotNull { pokemonById[it]?.let { p -> formatPokemonDisplayName(p.pokemonName) } }
                         if (names.isNotEmpty()) {
                             OverlayStateHolder.setStatusNote("相手検知(${names.size}体): ${names.joinToString("/")}")
                         }
@@ -881,13 +1148,24 @@ class LiveBattleSessionManager(context: Context) {
                 }
 
                 result.events.filterIsInstance<BattleOcrEvent.PlayerSelectionConfirmed>().firstOrNull()?.let { ev ->
+                    if (isPlayerSelectionManuallyLocked) return@let
+                    if (hasWaitingConfirmedSelection && !ev.isWaitingLocked && confirmedPlayerSelectionIds.size == 3) return@let
                     val partyEntities = getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
-                    val resolvedIds = resolveConfirmedSelectionIds(ev.selectedSlotIndices, partyEntities)
-                    if (resolvedIds.size == 3) {
-                        confirmedPlayerSelectionIds = resolvedIds
-                        val selectedNames = confirmedPlayerSelectionIds.mapNotNull { pokemonById[it]?.pokemonName }
-                        OverlayStateHolder.updateConfirmedMySelection(selectedNames)
-                        OverlayStateHolder.setStatusNote("選出確定: ${selectedNames.joinToString(" / ")}（VS画面待機中）")
+                    val resolvedIds = resolveConfirmedSelectionIds(ev.selectedSlotIndices, ev.selectedSlotNames, partyEntities)
+                    val dedupResolved = mutableListOf<Int>()
+                    val seenResolvedKeys = mutableSetOf<String>()
+                    for (rid in resolvedIds) {
+                        val sk = canonicalSpeciesKey(rid)
+                        if (sk in seenResolvedKeys) continue
+                        seenResolvedKeys.add(sk)
+                        dedupResolved.add(rid)
+                        if (dedupResolved.size == 3) break
+                    }
+                    if (dedupResolved.size == 3) {
+                        if (ev.isWaitingLocked) hasWaitingConfirmedSelection = true
+                        val modeTag = if (ev.isWaitingLocked) "待機中確定" else "選出確定"
+                        val labels = dedupResolved.mapNotNull { pokemonById[it]?.let { p -> formatPokemonDisplayName(p.pokemonName) } }
+                        syncConfirmedSelectionToOverlay(dedupResolved, "$modeTag: ${labels.joinToString(" / ")}")
                     }
                 }
 
@@ -933,6 +1211,7 @@ class LiveBattleSessionManager(context: Context) {
             }
 
             DetectedScene.BATTLE_COMMAND -> {
+                pendingPlayerPivotSwitch = false
                 OverlayStateHolder.setBattleLogHidden(false)
                 selectionJob?.cancel()
                 refreshUserPartyCache()
@@ -942,8 +1221,12 @@ class LiveBattleSessionManager(context: Context) {
             DetectedScene.BATTLE_ANIMATION -> {
                 deepSearchJob?.cancel()
                 OverlayStateHolder.setDeepSearching(false)
-                OverlayStateHolder.setBattleLogHidden(true)
+                OverlayStateHolder.setBattleLogHidden(false)
                 handleBattleAnimationEvents(result.events)
+                val logEndEvent = result.events.filterIsInstance<BattleOcrEvent.MatchEnded>().firstOrNull()
+                if (logEndEvent != null && !matchAlreadySaved) {
+                    finalizeAndSaveMatch(logEndEvent.isPlayerWin)
+                }
             }
 
             DetectedScene.BATTLE_RESULT -> {
@@ -962,7 +1245,93 @@ class LiveBattleSessionManager(context: Context) {
             }
 
             DetectedScene.UNKNOWN -> Unit
-        }
+        
+            DetectedScene.PLAYER_SWITCH_SCREEN -> {
+                refreshUserPartyCache()
+                result.events.filterIsInstance<BattleOcrEvent.SwitchScreenDetected>().firstOrNull()?.let { ev ->
+                    val partyUserEntities = getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
+                    val partyBaseEntities = partyUserEntities.mapNotNull { ue ->
+                        pokemonById[ue.pokemonId]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog) }
+                    }.distinctBy { it.pokemonId }
+                    val fallbackCatalog = pokemonCatalog.filterNot { MegaStoneHelper.isMegaFormPokemon(it) }
+
+                    val detectedIds = mutableListOf<Int>()
+                    val seenSpecies = mutableSetOf<String>()
+                    var faintedSlot0Key: String? = null
+                    var slot0Key: String? = null
+
+                    for (slotInfo in ev.slots) {
+                        val rawName = slotInfo.pokemonName?.trim().orEmpty()
+                        if (rawName.isBlank()) continue
+                        val cleaned = cleanOcrPokemonName(rawName)
+                        if (cleaned.length < 2) continue
+
+                        val matched = if (partyBaseEntities.isNotEmpty()) {
+                            resolvePokemonFuzzy(cleaned, partyBaseEntities)
+                        } else {
+                            resolvePokemonFuzzy(cleaned, fallbackCatalog)
+                        } ?: continue
+
+                        val baseId = matched.pokemonId
+                        val sk = canonicalSpeciesKey(baseId)
+                        if (sk !in seenSpecies) {
+                            seenSpecies.add(sk)
+                            detectedIds.add(baseId)
+                        }
+
+                        val slot = playerSlots.values.firstOrNull { s ->
+                            val sBaseId = s.pokemonId?.let { id ->
+                                pokemonById[id]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: id
+                            }
+                            sBaseId == baseId || (s.pokemonId != null && canonicalSpeciesKey(s.pokemonId!!) == sk)
+                        } ?: getOrCreateSlot(isPlayer = true, rawName = matched.pokemonName)
+
+                        if (slotInfo.slotIndex == 0) slot0Key = slot.slotKey
+
+                        val curHp = slotInfo.currentHp
+                        val maxHp = slotInfo.maxHp
+                        if (curHp != null && maxHp != null && maxHp > 0) {
+                            val clampedHp = curHp.coerceIn(0, maxHp)
+                            val pct = ((clampedHp * 100.0) / maxHp).toInt().coerceIn(0, 100)
+                            slot.currentHpExact = clampedHp
+                            slot.maxHpExact = maxHp
+                            slot.hpPercent = pct
+                            slot.hpText = "$clampedHp/$maxHp"
+                            if (clampedHp <= 0 && slotInfo.slotIndex == 0) {
+                                faintedSlot0Key = slot.slotKey
+                            }
+                        }
+                    }
+
+                    if (faintedSlot0Key != null) {
+                        playerActiveKey = faintedSlot0Key
+                    } else if (playerActiveKey == null && slot0Key != null) {
+                        playerActiveKey = slot0Key
+                    }
+
+                    if (detectedIds.size == 3 && !isPlayerSelectionManuallyLocked) {
+                        if (detectedIds.toSet() != confirmedPlayerSelectionIds.toSet()) {
+                            val labels = detectedIds.mapNotNull { pokemonById[it]?.let { p -> formatPokemonDisplayName(p.pokemonName) } }
+                            syncConfirmedSelectionToOverlay(detectedIds, "選出同期(交代画面): ${labels.joinToString(" / ")}")
+                        }
+                    }
+
+                    val activeIsFainted = faintedSlot0Key != null ||
+                        (playerActiveKey?.let { playerSlots[it]?.hpPercent == 0 } == true)
+                    val isFreeSwitch = activeIsFainted || pendingPlayerPivotSwitch
+
+                    if (OverlayStateHolder.state.value.mode != OverlayDisplayMode.IN_BATTLE && opponentActiveKey != null) {
+                        OverlayStateHolder.setMode(OverlayDisplayMode.IN_BATTLE)
+                    }
+                    refreshOverlayRecommendations(
+                        forceRecompute = false,
+                        switchScreenMode = true,
+                        isFreeSwitchIn = isFreeSwitch,
+                        isDeadSwap = activeIsFainted,
+                    )
+                }
+            }
+}
     }
 
     private fun refreshSelectionPlans(forceRecompute: Boolean = false) {
@@ -1100,6 +1469,7 @@ class LiveBattleSessionManager(context: Context) {
                             slot.hpPercent = ((ev.currentHp * 100.0) / ev.maxHp).toInt().coerceIn(0, 100)
                             slot.hpText = "${ev.currentHp}/${ev.maxHp}"
                         }
+                        handleHudMegaVote(isPlayer = true, slot = slot, detectedMegaId = ev.detectedMegaPokemonId)
                     }
                 }
                 is BattleOcrEvent.OpponentHudUpdated -> {
@@ -1107,7 +1477,14 @@ class LiveBattleSessionManager(context: Context) {
                     if (!name.isNullOrBlank()) {
                         val slot = getOrCreateSlot(isPlayer = false, rawName = name)
                         if (opponentActiveKey != null && opponentActiveKey != slot.slotKey) {
-                            onActivePokemonChangedByHud(isPlayer = false, prevKey = opponentActiveKey!!, newSlot = slot)
+                            val prevOppKey = opponentActiveKey!!
+                            val prevOppSlot = opponentSlots[prevOppKey]
+                            lastOpponentDepartedWithoutSwitchKey = if (!opponentSwitchedOutThisTurn && prevOppSlot != null && prevOppSlot.hpPercent > 0) {
+                                prevOppKey
+                            } else {
+                                null
+                            }
+                            onActivePokemonChangedByHud(isPlayer = false, prevKey = prevOppKey, newSlot = slot)
                         }
                         opponentActiveKey = slot.slotKey
                         if (ev.hpPercent != null) {
@@ -1115,6 +1492,27 @@ class LiveBattleSessionManager(context: Context) {
                             slot.hpText = "${slot.hpPercent}%"
                         }
                         checkOpponentDisambiguationIfNeeded(slot.slotKey, slot)
+                        handleHudMegaVote(isPlayer = false, slot = slot, detectedMegaId = ev.detectedMegaPokemonId)
+                    }
+                    // 残数ボールが連続3フレームで減少していれば、たおれたログ抜けを補完（0読み誤爆防止のため1..2のみ）
+                    val balls = ev.aliveBallsCount
+                    if (balls != null && balls in 1..2) {
+                        val prevVote = opponentAliveBallsVote
+                        val nextCount = if (prevVote?.first == balls) prevVote.second + 1 else 1
+                        opponentAliveBallsVote = balls to nextCount
+                        val knownFainted = opponentSlots.values.count { it.hpPercent <= 0 }
+                        val trackedAlive = (3 - knownFainted).coerceIn(0, 3)
+                        if (nextCount >= 3 && balls < trackedAlive) {
+                            val depSlot = lastOpponentDepartedWithoutSwitchKey?.let { opponentSlots[it] }
+                            if (depSlot != null && depSlot.slotKey != opponentActiveKey && depSlot.hpPercent > 0) {
+                                markSlotFainted(depSlot, isPlayer = false)
+                                appendTurnLog("相手: ${depSlot.displayName}はたおれた(残数ボール補正)")
+                                lastOpponentDepartedWithoutSwitchKey = null
+                                lastComputedSignature = ""
+                            }
+                        }
+                    } else if (balls == 3) {
+                        opponentAliveBallsVote = 3 to 1
                     }
                 }
                 else -> Unit
@@ -1135,7 +1533,7 @@ class LiveBattleSessionManager(context: Context) {
             recordPoint(TimelinePhaseType.TURN_END, finishedTurn, estimateCurrentWinRate(), logsSnapshot)
             currentTurnLogs.clear()
             playerSwitchFromId = null; opponentSwitchFromId = null
-            playerLastActionText = ""; opponentLastActionText = ""
+            playerLastActionText = ""; opponentLastActionText = ""; opponentSwitchedOutThisTurn = false
             turnNumber = finishedTurn + 1
             awaitingNewTurnCommand = false
             advanceTrackedFieldTurns()
@@ -1163,6 +1561,8 @@ class LiveBattleSessionManager(context: Context) {
         prevSlot?.resetRanks()
         prevSlot?.resetVolatileOnSwitchOut()
         newSlot.turnsOnField = 0
+        if (!isPlayer) opponentActiveKey?.let { opponentSlots[it] }?.let { it.hpBeforeSwitchOut = it.hpPercent }
+        newSlot.pendingHazardCheckOnEntry = !isPlayer && opponentHasStealthRock
         newSlot.usedMovesSinceSwitchIn.clear()
         newSlot.choiceLockedMoveName = null
         newSlot.isAegislashBladeForm = false
@@ -1185,26 +1585,46 @@ class LiveBattleSessionManager(context: Context) {
 
             when (ev) {
                 is BattleOcrEvent.MoveUsed -> {
-                    val slot = getOrCreateSlot(ev.isPlayer, ev.pokemonName)
-                    slot.revealedMoves.add(ev.moveName)
-                    slot.usedMovesSinceSwitchIn.add(ev.moveName)
-                    slot.lastMoveName = ev.moveName
-                    val moveEntity = moveByName[ev.moveName]
+                    var slot = getOrCreateSlot(ev.isPlayer, ev.pokemonName)
+                    val moveEntity = moveByName[ev.moveName] ?: findMoveByFuzzyName(ev.moveName, moveCatalog)
+                    val canonicalUsedMove = moveEntity?.moveName ?: ev.moveName
+                    if (!ev.isPlayer && moveEntity != null) {
+                        val zoroPreview = findOpponentZoroarkEntityInPreview()
+                        if (zoroPreview != null &&
+                            isMoveImpossibleForSpeciesButZoroarkCanLearn(slot.pokemonId, moveEntity.moveId, zoroPreview.pokemonId)
+                        ) {
+                            handleOpponentIllusionBroken(
+                                disguisedKey = slot.slotKey,
+                                preferredZoroarkId = zoroPreview.pokemonId,
+                                reason = "習得不可技「$canonicalUsedMove」",
+                            )?.let { slot = it }
+                        }
+                    }
+                    slot.revealedMoves.add(canonicalUsedMove)
+                    slot.usedMovesSinceSwitchIn.add(canonicalUsedMove)
+                    slot.lastMoveName = canonicalUsedMove
 
                     applySpeciesFormRulesOnMove(slot, ev.isPlayer, moveEntity, ev.moveName)
 
                     val isStatusMove = moveEntity != null &&
                             ((moveEntity.power ?: 0) <= 0 || moveEntity.category.contains("変化"))
                     if (isStatusMove) {
-                        slot.hasUsedStatusMove = true
+                        slot.hasUsedStatusMove = true; slot.ruledOutItems.add("とつげきチョッキ")
                         if (slot.suspectedItem.orEmpty().contains("チョッキ")) slot.suspectedItem = null
                     }
 
                     if (slot.usedMovesSinceSwitchIn.size >= 2) {
                         slot.choiceLockedMoveName = null
                         if (isChoiceItemName(slot.suspectedItem)) slot.suspectedItem = null
+                        slot.ruledOutItems.addAll(listOf("こだわりハチマキ", "こだわりメガネ", "こだわりスカーフ"))
                     } else if (!slot.itemConsumed && isChoiceItemName(resolveTrackedItemName(slot, ev.isPlayer))) {
-                        slot.choiceLockedMoveName = ev.moveName
+                        val canonical = resolveCanonicalMoveName(ev.moveName, slot, ev.isPlayer)
+                        slot.choiceLockedMoveName = canonical
+                        slot.lastMoveName = canonical
+                        if (canonical != ev.moveName) {
+                            slot.revealedMoves.remove(ev.moveName)
+                            slot.revealedMoves.add(canonical)
+                        }
                     }
 
                     if (ev.isPlayer) {
@@ -1229,6 +1649,12 @@ class LiveBattleSessionManager(context: Context) {
                     val side = if (ev.isPlayer) "自分" else "相手"
                     appendTurnLog("$side: ${slot.displayName}の${ev.moveName}")
                     addedAnyLog = true
+                
+                    if (ev.isPlayer && canonicalUsedMove in PIVOT_MOVES) {
+                        pendingPlayerPivotSwitch = true
+                        lastComputedSignature = ""
+                        refreshOverlayRecommendations(forceRecompute = true, switchScreenMode = true, isFreeSwitchIn = true, isDeadSwap = false)
+                    }
                 }
 
                 is BattleOcrEvent.SwitchedOut -> {
@@ -1239,7 +1665,7 @@ class LiveBattleSessionManager(context: Context) {
                     if (ev.isPlayer) {
                         playerSwitchFromId = prevSlot.pokemonId; playerLastActionText = "交代"
                     } else {
-                        opponentSwitchFromId = prevSlot.pokemonId; opponentLastActionText = "交代"
+                        opponentSwitchFromId = prevSlot.pokemonId; opponentLastActionText = "交代"; opponentSwitchedOutThisTurn = true; lastOpponentDepartedWithoutSwitchKey = null
                     }
                     lastComputedSignature = ""
                     val side = if (ev.isPlayer) "自分" else "相手"
@@ -1253,6 +1679,8 @@ class LiveBattleSessionManager(context: Context) {
                     slot.turnsOnField = 0
                     slot.protectConsecutiveCount = 0
                     slot.usedProtectThisTurn = false
+                    if (!ev.isPlayer) opponentActiveKey?.let { opponentSlots[it] }?.let { it.hpBeforeSwitchOut = it.hpPercent }
+                    slot.pendingHazardCheckOnEntry = !ev.isPlayer && opponentHasStealthRock
                     slot.usedMovesSinceSwitchIn.clear()
                     slot.choiceLockedMoveName = null
                     slot.isAegislashBladeForm = false
@@ -1260,6 +1688,15 @@ class LiveBattleSessionManager(context: Context) {
                     if (ev.isPlayer) {
                         playerActiveKey = slot.slotKey
                     } else {
+                        val prevOppKey = opponentActiveKey
+                        if (prevOppKey != null && prevOppKey != slot.slotKey) {
+                            val prevOppSlot = opponentSlots[prevOppKey]
+                            lastOpponentDepartedWithoutSwitchKey = if (!opponentSwitchedOutThisTurn && prevOppSlot != null && prevOppSlot.hpPercent > 0) {
+                                prevOppKey
+                            } else {
+                                null
+                            }
+                        }
                         opponentActiveKey = slot.slotKey
                         checkOpponentDisambiguationIfNeeded(slot.slotKey, slot)
                     }
@@ -1298,6 +1735,14 @@ class LiveBattleSessionManager(context: Context) {
                         if (ev.effectName.contains("のみ")) turnHadSwitchOrHeal = true
                     } else {
                         slot.revealedAbility = ev.effectName
+                        if (ev.effectName.contains("ひでり") && !slot.isMegaEvolved && slot.displayName.contains("リザードン")) {
+                            val charY = pokemonCatalog.firstOrNull {
+                                it.pokemonName.contains("リザードン") && it.pokemonName.contains("Y")
+                            }
+                            if (charY != null && findAlreadyMegaEvolvedSlot(ev.isPlayer, slot.slotKey) == null) {
+                                applyMegaEntityToSlot(slot, ev.isPlayer, charY, slot.revealedItem)
+                            }
+                        }
                         applySpeciesFormRulesOnAbility(slot, ev.isPlayer, ev.effectName)
                         applyAbilityTriggerSideEffects(ev.isPlayer, ev.effectName)
                     }
@@ -1306,6 +1751,29 @@ class LiveBattleSessionManager(context: Context) {
                     val side = if (ev.isPlayer) "自分" else "相手"
                     appendTurnLog("【発動】$side: ${slot.displayName}の${ev.effectName}")
                     addedAnyLog = true
+                }
+
+                is BattleOcrEvent.Fainted -> {
+                    val slot = if (ev.pokemonName.isNotBlank()) {
+                        getOrCreateSlot(ev.isPlayer, ev.pokemonName)
+                    } else {
+                        if (ev.isPlayer) playerActiveKey?.let { playerSlots[it] } else opponentActiveKey?.let { opponentSlots[it] }
+                    }
+                    if (slot != null) {
+                        markSlotFainted(slot, ev.isPlayer)
+                        if (!ev.isPlayer && slot.slotKey == lastOpponentDepartedWithoutSwitchKey) {
+                            lastOpponentDepartedWithoutSwitchKey = null
+                        }
+                        val side = if (ev.isPlayer) "自分" else "相手"
+                        if (ev.isPlayer) {
+                            playerLastActionText = "ひんし"
+                        } else {
+                            opponentLastActionText = "ひんし"
+                        }
+                        appendTurnLog("$side: ${slot.displayName}はたおれた")
+                        lastComputedSignature = ""
+                        addedAnyLog = true
+                    }
                 }
 
                 is BattleOcrEvent.GenericBattleLog -> {
@@ -1435,6 +1903,40 @@ class LiveBattleSessionManager(context: Context) {
         val rankMult = DamageCalculator.getRankMultiplier(oSlot.speedRank).coerceAtLeast(0.01)
         val inferredRawMin = ceil(playerEffSpeed / (rankMult * oppExtraMult)).toInt()
 
+        // こだわりスカーフの下限割れ否定（同優先度・非トリックルーム下で後攻した場合）
+        if (
+            !opponentMovedFirst &&
+            oSlot.revealedItem == null &&
+            !oSlot.itemConsumed &&
+            !oSlot.isMegaEvolved &&
+            (firstPlayer.move?.priority ?: 0) == (firstOpp.move?.priority ?: 0) && trickRoomTurnsRemaining <= 0
+        ) {
+            val oBaseMaster = oSlot.pokemonId?.let { pokemonById[it] }
+            if (oBaseMaster != null) {
+                val oppHadScarfMult = (oSlot.revealedItem ?: oSlot.suspectedItem).orEmpty().contains("スカーフ")
+                val baseOppExtraMult = if (oppHadScarfMult) oppExtraMult / 1.5 else oppExtraMult
+                val minSpeRaw = StatCalculator.calculateActualStats(
+                    base = StatSet(
+                        oBaseMaster.baseHp,
+                        oBaseMaster.baseAtk,
+                        oBaseMaster.baseDef,
+                        oBaseMaster.baseSpa,
+                        oBaseMaster.baseSpd,
+                        oBaseMaster.baseSpe,
+                    ),
+                    iv = StatSet.MAX_IV,
+                    ev = StatSet(0, 0, 0, 0, 0, 0),
+                    nature = NatureModifier(up = null, down = StatType.SPEED),
+                    level = belief.level,
+                ).speed
+                val scarfMinEffSpeed = (((minSpeRaw * rankMult).toInt()) * baseOppExtraMult * 1.5).toInt()
+                if (scarfMinEffSpeed > playerEffSpeed + 2) {
+                    ruleOutOpponentItem(oSlot, "こだわりスカーフ")
+                    lastComputedSignature = ""
+                }
+            }
+        }
+
         if (opponentMovedFirst &&
             inferredRawMin > belief.maxSpeedStat &&
             oSlot.revealedItem == null &&
@@ -1442,8 +1944,10 @@ class LiveBattleSessionManager(context: Context) {
             !oSlot.isMegaEvolved &&
             oSlot.usedMovesSinceSwitchIn.size <= 1
         ) {
-            oSlot.suspectedItem = "こだわりスカーフ"
-            oSlot.choiceLockedMoveName = oSlot.lastMoveName
+            if ("こだわりスカーフ" !in oSlot.ruledOutItems) {
+                oSlot.suspectedItem = "こだわりスカーフ"
+                oSlot.choiceLockedMoveName = oSlot.lastMoveName
+            }
             val scarfAdjustedSpeed = (playerEffSpeed / 1.5).roundToInt().coerceAtLeast(1)
             val estimator = StatEstimator(createTypeLookup())
             oSlot.statBelief = estimator.updateFromTurnOrder(belief, scarfAdjustedSpeed, oSlot.speedRank, true)
@@ -1487,7 +1991,152 @@ class LiveBattleSessionManager(context: Context) {
         val startOPct = turnStartOpponentHpPercent
         val endOPct = oSlot.hpPercent
 
+        val oBuiltNoItemRef = oBuilt.copy(participant = oBuilt.participant.copy(itemName = null))
         if (oSlot.revealedItem == null && !oSlot.itemConsumed && !oSlot.isMegaEvolved) {
+            // 1. あつぞこブーツ（設置技がある状態で登場時にHP低下していたら除外）
+            if (oSlot.pendingHazardCheckOnEntry) {
+                if (playerAttackMove == null && !turnHadSwitchOrHeal && oSlot.hpPercent < oSlot.hpBeforeSwitchOut && oSlot.revealedAbility != "マジックガード") {
+                    if (ruleOutOpponentItem(oSlot, "あつぞこブーツ")) updatedAny = true
+                }
+                oSlot.pendingHazardCheckOnEntry = false
+            }
+
+            // 2. ふうせん / ブーストエナジー（1ターン経過しても未発動なら除外；後で発動ログが出たら自動復旧）
+            if (turnMoveRecords.isNotEmpty() || (startOPct != null && endOPct < startOPct)) {
+                if (ruleOutOpponentItem(oSlot, "ふうせん")) updatedAny = true
+            }
+            if (turnMoveRecords.isNotEmpty()) {
+                if (ruleOutOpponentItem(oSlot, "ブーストエナジー")) updatedAny = true
+            }
+
+            // 3. ラムのみ（状態異常がターン終了時も残っており、きんちょうかん下でなければ除外）
+            if (
+                !oSlot.statusCondition.isNullOrBlank() &&
+                oSlot.statusCondition != "ひんし" &&
+                pBuilt.participant.abilityName != "きんちょうかん"
+            ) {
+                if (ruleOutOpponentItem(oSlot, "ラムのみ")) updatedAny = true
+            }
+
+            // 4. たべのこし / くろいヘドロ（HP減少・非攻撃被弾・非グラスフィールド接地で未回復なら除外）
+            if (
+                playerAttackMove == null &&
+                startOPct != null &&
+                startOPct < 100 &&
+                endOPct <= startOPct &&
+                !turnHadSwitchOrHeal &&
+                !(fieldState.terrain == BattleTerrain.GRASSY && oBuilt.isGrounded)
+            ) {
+                if (ruleOutOpponentItem(oSlot, "たべのこし")) updatedAny = true
+                if (ruleOutOpponentItem(oSlot, "くろいヘドロ")) updatedAny = true
+            }
+
+            // 5. オボンのみ（50%以下で未回復・非きんちょうかんなら除外）
+            if (
+                endOPct in 1..50 &&
+                !turnHadSwitchOrHeal &&
+                pBuilt.participant.abilityName != "きんちょうかん"
+            ) {
+                if (ruleOutOpponentItem(oSlot, "オボンのみ")) updatedAny = true
+            }
+
+            // 6. ゴツゴツメット（接触技で実ダメージを与えたのに反撃なしなら除外）
+            if (
+                playerAttackMove != null &&
+                playerAttackMove.isContact &&
+                !turnPlayerHitRockyHelmet &&
+                !oSlot.hasSubstitute &&
+                !turnHadSwitchOrHeal &&
+                !isDrainMoveName(playerAttackMove.moveName) &&
+                startOPct != null &&
+                endOPct < startOPct &&
+                startPHp != null &&
+                endPHp != null
+            ) {
+                val pAbility = pBuilt.participant.abilityName.orEmpty()
+                val pItem = pBuilt.participant.itemName.orEmpty()
+                val canTakeHelmet = pAbility != "マジックガード" &&
+                    !pItem.contains("ぼうごパッド") &&
+                    !(pItem.contains("パンチグローブ") && playerAttackMove.detailTags.orEmpty().contains("パンチ"))
+                if (canTakeHelmet) {
+                    val expectedHelmetDmg = (pBuilt.maxHp / 6).coerceAtLeast(1)
+                    val pConstNoHelmet = estimator.estimateKnownConstantNetDamage(
+                        pBuilt, fieldState, pSlot.toxicCounter, pSlot.isSeeded, true, false,
+                    )
+                    val playerLossNet = (startPHp - endPHp) - pConstNoHelmet
+                    if (oppAttackMove == null) {
+                        if (playerLossNet < expectedHelmetDmg - 1) {
+                            if (ruleOutOpponentItem(oSlot, "ゴツゴツメット")) updatedAny = true
+                        }
+                    } else if (
+                        !turnHadCriticalHit &&
+                        !pSlot.hasSubstitute &&
+                        !isMultiOrVariablePowerMove(oppAttackMove)
+                    ) {
+                        val modsOppNoItem = estimator.computeModifiers(
+                            oBuiltNoItemRef, pBuilt, oppAttackMove, fieldState, pTeamState, false, false, true,
+                        )
+                        val minOppDmg = estimator.computeMinOpponentDamage(
+                            belief = belief,
+                            opponentMove = oppAttackMove,
+                            playerDefender = pBuilt.participant,
+                            opponentAttackRank = if (oppAttackMove.category.contains("物理")) oSlot.attackRank else oSlot.spAttackRank,
+                            isCritical = false,
+                            modifiersWithoutAttackerItem = modsOppNoItem,
+                            itemMultiplier = 1.0,
+                        )
+                        if (playerLossNet < minOppDmg + expectedHelmetDmg - 2) {
+                            if (ruleOutOpponentItem(oSlot, "ゴツゴツメット")) updatedAny = true
+                        }
+                    }
+                }
+            }
+
+            // 7. いのちのたま（ドレイン/回復/GF接地/みがわり/ちからずく・マジックガードを除外し、命中＋反撃込みで精密判定）
+            if (
+                oppAttackMove != null &&
+                !isDrainMoveName(oppAttackMove.moveName) &&
+                !turnHadSwitchOrHeal &&
+                !(fieldState.terrain == BattleTerrain.GRASSY && oBuilt.isGrounded) &&
+                !oSlot.hasSubstitute &&
+                !canOpponentIgnoreLifeOrbRecoil(oSlot, oBuilt.participant.pokemon) &&
+                startPHp != null &&
+                endPHp != null &&
+                endPHp < startPHp &&
+                startOPct != null &&
+                endOPct > 0
+            ) {
+                val oConstNoOrb = estimator.estimateKnownConstantNetDamage(
+                    oBuiltNoItemRef, fieldState, oSlot.toxicCounter, oSlot.isSeeded, false, turnOpponentHitRockyHelmet,
+                )
+                val oConstPctNoOrb = (oConstNoOrb * 100.0) / oBuilt.maxHp.coerceAtLeast(1)
+                val obsDropPct = (startOPct - endOPct).toDouble()
+                if (playerAttackMove == null) {
+                    if (obsDropPct - oConstPctNoOrb < 6.0) {
+                        if (ruleOutOpponentItem(oSlot, "いのちのたま")) updatedAny = true
+                    }
+                } else if (!turnHadCriticalHit && !isMultiOrVariablePowerMove(playerAttackMove)) {
+                    val modsPNoOppDef = estimator.computeModifiers(
+                        pBuilt, oBuiltNoItemRef, playerAttackMove, fieldState, oTeamState, false, true, false,
+                    )
+                    val isPPhys = playerAttackMove.category.contains("物理")
+                    val maxBulkMinPct = estimator.computeMaxBulkMinDamagePercent(
+                        belief = belief,
+                        playerAttacker = pBuilt.participant,
+                        playerMove = playerAttackMove,
+                        opponentDefenseRank = if (isPPhys) oSlot.defenseRank else oSlot.spDefenseRank,
+                        isCritical = false,
+                        modifiersWithoutDefenderItem = modsPNoOppDef,
+                        assumePossibleAssaultVest = !isPPhys && !oSlot.hasUsedStatusMove && "とつげきチョッキ" !in oSlot.ruledOutItems,
+                        assumePossibleResistBerry = !oSlot.itemConsumed,
+                    )
+                    if (obsDropPct - (oConstPctNoOrb + maxBulkMinPct) < 5.5) {
+                        if (ruleOutOpponentItem(oSlot, "いのちのたま")) updatedAny = true
+                    }
+                }
+            }
+        }
+                if (oSlot.revealedItem == null && !oSlot.itemConsumed && !oSlot.isMegaEvolved) {
             val oBuiltNoItem = oBuilt.copy(participant = oBuilt.participant.copy(itemName = null))
             if (playerAttackMove == null && startOPct != null && startOPct < 100 && endOPct > startOPct &&
                 !(fieldState.terrain == BattleTerrain.GRASSY && oBuilt.isGrounded)
@@ -1537,13 +2186,52 @@ class LiveBattleSessionManager(context: Context) {
             val pConstNet = estimator.estimateKnownConstantNetDamage(pBuilt, fieldState, pSlot.toxicCounter, pSlot.isSeeded, playerAttackMove != null, turnPlayerHitRockyHelmet)
             val pureDamageTaken = (startPHp - endPHp) - pConstNet
             if (pureDamageTaken > 0) {
+                if (resolveTrackedItemName(pSlot, true) == "ふうせん") {
+                    pSlot.itemConsumed = true
+                    lastComputedSignature = ""
+                }
                 val isPhysical = oppAttackMove.category.contains("物理")
                 val oppAtkRank = if (isPhysical) oSlot.attackRank else oSlot.spAttackRank
 
+                if (oSlot.revealedItem == null && !oSlot.itemConsumed && !oSlot.isMegaEvolved && oSlot.usedMovesSinceSwitchIn.size == 1 && oSlot.hpPercent >= 99) {
+            val anotherOppUsedSash = opponentSlots.values.any {
+                it !== oSlot && it.revealedItem?.contains("タスキ") == true
+            }
+            if (anotherOppUsedSash) {
+                val prior = metaPriorRegistry.find(oSlot.pokemonId, oBuilt.participant.pokemon.pokemonName)
+                val choiceCandidate = prior?.topItems?.firstOrNull { isChoiceItemName(it) }
+                    ?: if (oppAttackMove != null && oppAttackMove.category.contains("物理")) "こだわりハチマキ" else "こだわりメガネ"
+                val hasSashOrOrbInTop = prior?.topItems?.take(3)?.any {
+                    it.contains("タスキ") || it.contains("いのちのたま") || isChoiceItemName(it)
+                } == true
+                if (hasSashOrOrbInTop && oSlot.suspectedItem == null && choiceCandidate !in oSlot.ruledOutItems) {
+                    oSlot.suspectedItem = choiceCandidate
+                    oSlot.choiceLockedMoveName = oSlot.lastMoveName
+                    oBuilt = buildBattlePokemonFromSlot(oSlot, isPlayer = false) ?: oBuilt
+                    updatedAny = true
+                    OverlayStateHolder.setStatusNote("消去法推定: ${oSlot.displayName} は $choiceCandidate 濃厚（拘束:${oSlot.lastMoveName}）")
+                }
+            }
+        }
                 if (oSlot.revealedItem == null && !oSlot.itemConsumed && !oSlot.isMegaEvolved && oSlot.usedMovesSinceSwitchIn.size <= 1) {
                     val modsWithoutOppItem = estimator.computeModifiers(oBuilt, pBuilt, oppAttackMove, fieldState, pTeamState, false, false, true)
                     val inferredOffItem = estimator.inferOffensiveItemFromDamage(belief, oppAttackMove, pBuilt.participant, pureDamageTaken, oppAtkRank, false, modsWithoutOppItem)
-                    if (inferredOffItem != null && oSlot.suspectedItem != inferredOffItem) {
+                    if (!turnHadCriticalHit && !pSlot.hasSubstitute && !turnHadSwitchOrHeal && !isMultiOrVariablePowerMove(oppAttackMove)) {
+                    val excludedChoice = estimator.inferExcludedChoiceOffensiveItemFromDamage(
+                        belief = belief,
+                        opponentMove = oppAttackMove,
+                        playerDefender = pBuilt.participant,
+                        observedDamage = pureDamageTaken,
+                        opponentAttackRank = oppAtkRank,
+                        isCritical = false,
+                        modifiersWithoutAttackerItem = modsWithoutOppItem,
+                    )
+                    if (excludedChoice != null && ruleOutOpponentItem(oSlot, excludedChoice)) {
+                        oBuilt = buildBattlePokemonFromSlot(oSlot, isPlayer = false) ?: oBuilt
+                        updatedAny = true
+                    }
+                }
+                if (inferredOffItem != null && inferredOffItem !in oSlot.ruledOutItems && oSlot.suspectedItem != inferredOffItem) {
                         oSlot.suspectedItem = inferredOffItem
                         if (isChoiceItemName(inferredOffItem)) oSlot.choiceLockedMoveName = oppAttackMove.moveName
                         oBuilt = buildBattlePokemonFromSlot(oSlot, isPlayer = false) ?: oBuilt
@@ -1566,6 +2254,10 @@ class LiveBattleSessionManager(context: Context) {
             val oConstPct = (oConstNet * 100.0) / oBuilt.maxHp.coerceAtLeast(1)
             val pureDropPct = (startOPct - endOPct) - oConstPct
             if (pureDropPct > 1.0 && pureDropPct < 99.0) {
+                if (resolveTrackedItemName(oSlot, false) == "ふうせん") {
+                    oSlot.itemConsumed = true
+                    lastComputedSignature = ""
+                }
                 val dropFraction = pureDropPct / 100.0
                 val isPhysical = playerAttackMove.category.contains("物理")
                 val oppDefRank = if (isPhysical) oSlot.defenseRank else oSlot.spDefenseRank
@@ -1573,7 +2265,7 @@ class LiveBattleSessionManager(context: Context) {
                 if (!isPhysical && !oSlot.hasUsedStatusMove && oSlot.revealedItem == null && !oSlot.itemConsumed && !oSlot.isMegaEvolved) {
                     val modsWithoutOppDefItem = estimator.computeModifiers(pBuilt, oBuilt, playerAttackMove, fieldState, oTeamState, false, true, false)
                     val inferredDefItem = estimator.inferDefensiveItemFromDamagePercent(belief, pBuilt.participant, playerAttackMove, dropFraction, oppDefRank, false, modsWithoutOppDefItem)
-                    if (inferredDefItem != null && oSlot.suspectedItem != inferredDefItem) {
+                    if (inferredDefItem != null && inferredDefItem !in oSlot.ruledOutItems && oSlot.suspectedItem != inferredDefItem) {
                         oSlot.suspectedItem = inferredDefItem; oSlot.choiceLockedMoveName = null
                         oBuilt = buildBattlePokemonFromSlot(oSlot, isPlayer = false) ?: oBuilt
                         updatedAny = true
@@ -1599,6 +2291,38 @@ class LiveBattleSessionManager(context: Context) {
 
     private fun isLikelyItemName(effectName: String): Boolean = ITEM_KEYWORDS.any { effectName.contains(it) }
     private fun isConsumableItemName(effectName: String): Boolean = CONSUMABLE_ITEM_KEYWORDS.any { effectName.contains(it) }
+    private fun ruleOutOpponentItem(slot: MutableTrackedSlot, itemName: String): Boolean {
+        if (slot.revealedItem == itemName) return false
+        val added = slot.ruledOutItems.add(itemName)
+        if (slot.suspectedItem == itemName) {
+            slot.suspectedItem = null
+            if (isChoiceItemName(itemName)) slot.choiceLockedMoveName = null
+            lastComputedSignature = ""
+            return true
+        }
+        if (added) lastComputedSignature = ""
+        return added
+    }
+
+    private fun isDrainMoveName(moveName: String?): Boolean {
+        val nm = moveName.orEmpty()
+        return DRAIN_MOVE_KEYWORDS.any { nm.contains(it) }
+    }
+
+    private fun isMultiOrVariablePowerMove(move: MoveEntity): Boolean {
+        val tags = move.detailTags.orEmpty()
+        if (tags.contains("連続") || tags.contains("回数") || tags.contains("固定") || tags.contains("威力変動")) return true
+        return move.moveName in VARIABLE_OR_MULTI_HIT_MOVES
+    }
+
+    private fun canOpponentIgnoreLifeOrbRecoil(slot: MutableTrackedSlot, pokemon: PokemonEntity): Boolean {
+        val rev = slot.revealedAbility
+        if (!rev.isNullOrBlank()) {
+            return rev == "ちからずく" || rev == "マジックガード"
+        }
+        return pokemon.ability1Id?.let { abilityById[it]?.abilityName } in setOf("ちからずく", "マジックガード") || pokemon.ability2Id?.let { abilityById[it]?.abilityName } in setOf("ちからずく", "マジックガード")
+    }
+
     private fun isChoiceItemName(itemName: String?): Boolean = !itemName.isNullOrBlank() && itemName.contains("こだわり")
 
     private fun applyMoveSideEffectsFromLog(isPlayer: Boolean, actorSlot: MutableTrackedSlot, moveName: String) {
@@ -1637,7 +2361,7 @@ class LiveBattleSessionManager(context: Context) {
             "サイコフィールド" -> setTerrain(BattleTerrain.PSYCHIC, 5)
             "ミストフィールド" -> setTerrain(BattleTerrain.MISTY, 5)
             "ちょうはつ" -> targetSlot?.tauntTurns = 3
-            "アンコール" -> if (targetSlot != null) { targetSlot.encoreTurns = 3; targetSlot.encoreMoveName = targetSlot.lastMoveName }
+            "アンコール" -> if (targetSlot != null && targetSlot.encoreTurns <= 0 && !targetSlot.lastMoveName.isNullOrBlank()) { targetSlot.encoreTurns = 3; targetSlot.encoreMoveName = targetSlot.lastMoveName }
             "みがわり" -> { actorSlot.hasSubstitute = true; turnHadSwitchOrHeal = true }
             "やどりぎのタネ" -> targetSlot?.isSeeded = true
             "はたきおとす" -> if (targetSlot != null && !targetSlot.isMegaEvolved) {
@@ -1684,25 +2408,57 @@ class LiveBattleSessionManager(context: Context) {
     }
 
     private fun applyGenericLogToEngineState(text: String): Boolean {
-        val noSpace = text.replace(Regex("\\s+"), "")
+        val noSpace = text
+            .replace(Regex("[\\s\\u3000]+"), "")
+            .replace("！", "!")
         var changed = false
 
+        // 1. 天候（別種のみ上書き＆残りターンリセット、同種は延長しない）
         when {
-            noSpace.contains("砂あらし") && (noSpace.contains("おさまった") || noSpace.contains("止んだ") || noSpace.contains("やんだ")) -> { setWeather(BattleWeather.NONE, 0); changed = true }
-            noSpace.contains("砂あらし") -> { setWeather(BattleWeather.SANDSTORM, 5); changed = true }
-            noSpace.contains("雨") && (noSpace.contains("やんだ") || noSpace.contains("止んだ")) -> { setWeather(BattleWeather.NONE, 0); changed = true }
-            noSpace.contains("雨") && (noSpace.contains("降") || noSpace.contains("ふり")) -> { setWeather(BattleWeather.RAIN, 5); changed = true }
-            noSpace.contains("日差し") && (noSpace.contains("戻った") || noSpace.contains("もどった")) -> { setWeather(BattleWeather.NONE, 0); changed = true }
-            noSpace.contains("日差し") -> { setWeather(BattleWeather.SUN, 5); changed = true }
-            noSpace.contains("雪") && (noSpace.contains("やんだ") || noSpace.contains("止んだ")) -> { setWeather(BattleWeather.NONE, 0); changed = true }
-            noSpace.contains("雪") && (noSpace.contains("降") || noSpace.contains("ふり")) -> { setWeather(BattleWeather.SNOW, 5); changed = true }
+            noSpace.contains("砂あらし") && (noSpace.contains("おさまった") || noSpace.contains("止んだ") || noSpace.contains("やんだ")) -> {
+                setWeather(BattleWeather.NONE, 0); changed = true
+            }
+            noSpace.contains("砂あらし") && (noSpace.contains("襲う") || noSpace.contains("おそう")) -> {
+                if (currentWeather == BattleWeather.NONE) { setWeather(BattleWeather.SANDSTORM, 5); changed = true }
+            }
+            noSpace.contains("砂あらし") && (noSpace.contains("吹き") || noSpace.contains("ふき") || noSpace.contains("始")) -> {
+                setWeather(BattleWeather.SANDSTORM, 5); changed = true
+            }
+            noSpace.contains("雨") && (noSpace.contains("上がった") || noSpace.contains("あがった") || noSpace.contains("やんだ") || noSpace.contains("止んだ")) -> {
+                setWeather(BattleWeather.NONE, 0); changed = true
+            }
+            noSpace.contains("雨") && (noSpace.contains("降") || noSpace.contains("ふり")) -> {
+                setWeather(BattleWeather.RAIN, 5); changed = true
+            }
+            noSpace.contains("日差し") && (noSpace.contains("元に戻") || noSpace.contains("戻った") || noSpace.contains("もどった")) -> {
+                setWeather(BattleWeather.NONE, 0); changed = true
+            }
+            noSpace.contains("日差し") && (noSpace.contains("強") || noSpace.contains("つよ")) -> {
+                setWeather(BattleWeather.SUN, 5); changed = true
+            }
+            noSpace.contains("雪") && (noSpace.contains("止んだ") || noSpace.contains("やんだ")) -> {
+                setWeather(BattleWeather.NONE, 0); changed = true
+            }
+            noSpace.contains("雪") && (noSpace.contains("降") || noSpace.contains("ふり")) -> {
+                setWeather(BattleWeather.SNOW, 5); changed = true
+            }
         }
 
+        // 2. フィールド（「足下」「足元」実機文言＋別種のみ上書き＆リセット）
+        val terrainEnded = noSpace.contains("消え") || noSpace.contains("きえ")
         when {
-            noSpace.contains("エレキフィールド") -> { setTerrain(if (noSpace.contains("消え") || noSpace.contains("きえ")) BattleTerrain.NONE else BattleTerrain.ELECTRIC, 5); changed = true }
-            noSpace.contains("グラスフィールド") -> { setTerrain(if (noSpace.contains("消え") || noSpace.contains("きえ")) BattleTerrain.NONE else BattleTerrain.GRASSY, 5); changed = true }
-            noSpace.contains("サイコフィールド") -> { setTerrain(if (noSpace.contains("消え") || noSpace.contains("きえ")) BattleTerrain.NONE else BattleTerrain.PSYCHIC, 5); changed = true }
-            noSpace.contains("ミストフィールド") -> { setTerrain(if (noSpace.contains("消え") || noSpace.contains("きえ")) BattleTerrain.NONE else BattleTerrain.MISTY, 5); changed = true }
+            noSpace.contains("エレキフィールド") || (noSpace.contains("電気が") && (noSpace.contains("かけめぐ") || terrainEnded)) -> {
+                setTerrain(if (terrainEnded) BattleTerrain.NONE else BattleTerrain.ELECTRIC, 5); changed = true
+            }
+            noSpace.contains("グラスフィールド") || (noSpace.contains("草が") && (noSpace.contains("おいしげ") || noSpace.contains("生い茂") || terrainEnded)) -> {
+                setTerrain(if (terrainEnded) BattleTerrain.NONE else BattleTerrain.GRASSY, 5); changed = true
+            }
+            noSpace.contains("サイコフィールド") || noSpace.contains("不思議な感じ") || (noSpace.contains("不思議感") && terrainEnded) -> {
+                setTerrain(if (terrainEnded) BattleTerrain.NONE else BattleTerrain.PSYCHIC, 5); changed = true
+            }
+            noSpace.contains("ミストフィールド") || (noSpace.contains("霧が") && (noSpace.contains("立ち込") || terrainEnded)) -> {
+                setTerrain(if (terrainEnded) BattleTerrain.NONE else BattleTerrain.MISTY, 5); changed = true
+            }
             noSpace.contains("ゆがんだ時空が元に戻った") || noSpace.contains("時空がもとに戻った") -> { trickRoomTurnsRemaining = 0; changed = true }
             noSpace.contains("時空をゆがめた") -> { trickRoomTurnsRemaining = 5; changed = true }
         }
@@ -1717,29 +2473,87 @@ class LiveBattleSessionManager(context: Context) {
             noSpace.contains("ステルスロック") || noSpace.contains("とがった岩") -> { val a = !isEnded; if (mentionsOpponentSide) opponentHasStealthRock = a else playerHasStealthRock = a; changed = true }
         }
 
+        // 3. 対象ポケモン（「相手の」あり＝相手、なし＝自分）
         val targetSlot = resolveLogTargetSlot(noSpace)
         if (targetSlot != null) {
+            val isStatusCured = noSpace.contains("目を覚ました") ||
+                noSpace.contains("目が覚めた") ||
+                noSpace.contains("めがさめた") ||
+                noSpace.contains("こおりが溶けた") ||
+                noSpace.contains("こおりがとけた") ||
+                noSpace.contains("溶けた") ||
+                noSpace.contains("状態異常が治った") ||
+                noSpace.contains("やけどが治った") ||
+                noSpace.contains("やけどがなおった") ||
+                noSpace.contains("まひが治った") ||
+                noSpace.contains("まひがなおった") ||
+                noSpace.contains("毒が治った") ||
+                noSpace.contains("どくがなおった")
+            val isToxicLog = (noSpace.contains("猛毒") || noSpace.contains("もうどく")) && !noSpace.contains("治った")
+            val isPoisonLog = (
+                noSpace.contains("毒をあび") || noSpace.contains("毒を浴び") || noSpace.contains("毒のダメージ") ||
+                    noSpace.contains("どくをあび") || noSpace.contains("どくを浴び") || noSpace.contains("どくのダメージ")
+                ) && !noSpace.contains("どくびし") && !noSpace.contains("治った")
+
             when {
-                noSpace.contains("やけど") && !noSpace.contains("治った") -> { targetSlot.statusCondition = "やけど"; changed = true }
-                noSpace.contains("まひ") && !noSpace.contains("治った") -> { targetSlot.statusCondition = "まひ"; changed = true }
-                noSpace.contains("もうどく") && !noSpace.contains("治った") -> { targetSlot.statusCondition = "もうどく"; if (targetSlot.toxicCounter <= 0) targetSlot.toxicCounter = 1; changed = true }
-                noSpace.contains("どく") && !noSpace.contains("治った") && !noSpace.contains("どくびし") -> { targetSlot.statusCondition = "どく"; changed = true }
-                (noSpace.contains("ねむり") || noSpace.contains("眠って")) && !noSpace.contains("目が覚めた") -> { if (targetSlot.statusCondition != "ねむり") targetSlot.sleepTurns = 0; targetSlot.statusCondition = "ねむり"; changed = true }
-                (noSpace.contains("こおり") || noSpace.contains("凍って")) && !noSpace.contains("とけた") -> { targetSlot.statusCondition = "こおり"; changed = true }
-                noSpace.contains("目が覚めた") || noSpace.contains("こおりがとけた") || noSpace.contains("状態異常が治った") -> { targetSlot.statusCondition = null; targetSlot.sleepTurns = 0; targetSlot.toxicCounter = 0; changed = true }
+                isStatusCured -> {
+                    targetSlot.statusCondition = null
+                    targetSlot.sleepTurns = 0
+                    targetSlot.toxicCounter = 0
+                    changed = true
+                }
+                (noSpace.contains("やけど") && !noSpace.contains("治った") && !noSpace.contains("なおった")) -> {
+                    targetSlot.statusCondition = "やけど"; changed = true
+                }
+                (noSpace.contains("まひ") || noSpace.contains("しびれて")) && !noSpace.contains("治った") && !noSpace.contains("なおった") -> {
+                    targetSlot.statusCondition = "まひ"; changed = true
+                }
+                isToxicLog -> {
+                    targetSlot.statusCondition = "もうどく"
+                    if (targetSlot.toxicCounter <= 0) targetSlot.toxicCounter = 1
+                    changed = true
+                }
+                isPoisonLog -> {
+                    // ターン終了文は「毒のダメージ」で共通のため、もうどくを通常どくへ降格させない
+                    if (targetSlot.statusCondition != "もうどく") {
+                        targetSlot.statusCondition = "どく"
+                    }
+                    changed = true
+                }
+                noSpace.contains("ねむり") || noSpace.contains("眠って") || noSpace.contains("ぐうぐう") -> {
+                    if (targetSlot.statusCondition != "ねむり") targetSlot.sleepTurns = 0
+                    targetSlot.statusCondition = "ねむり"
+                    changed = true
+                }
+                noSpace.contains("こおり") || noSpace.contains("凍り") || noSpace.contains("凍って") -> {
+                    targetSlot.statusCondition = "こおり"; changed = true
+                }
             }
 
+            val isEncoreFailed = noSpace.contains("決まらなかった") || noSpace.contains("きまらなかった") ||
+                noSpace.contains("失敗") || noSpace.contains("しっぱい") ||
+                noSpace.contains("効果がなかった") || noSpace.contains("こうかがなかった")
             when {
                 (noSpace.contains("ちょうはつ") || noSpace.contains("挑発")) && (noSpace.contains("とけた") || noSpace.contains("解けた")) -> { targetSlot.tauntTurns = 0; changed = true }
                 (noSpace.contains("ちょうはつ") || noSpace.contains("挑発")) && noSpace.contains("出せなく") -> { targetSlot.tauntTurns = 3; changed = true }
                 noSpace.contains("アンコール") && (noSpace.contains("とけた") || noSpace.contains("終わった")) -> { targetSlot.encoreTurns = 0; targetSlot.encoreMoveName = null; changed = true }
-                noSpace.contains("アンコール") -> { targetSlot.encoreTurns = 3; targetSlot.encoreMoveName = targetSlot.lastMoveName; changed = true }
+                noSpace.contains("アンコール") && (noSpace.contains("受けた") || noSpace.contains("うけた")) && !isEncoreFailed -> {
+                    if (targetSlot.encoreTurns <= 0 && !targetSlot.lastMoveName.isNullOrBlank()) {
+                        targetSlot.encoreTurns = 3; targetSlot.encoreMoveName = targetSlot.lastMoveName; changed = true
+                    }
+                }
                 (noSpace.contains("みがわり") || noSpace.contains("身代わり")) && (noSpace.contains("消え") || noSpace.contains("壊れ")) -> { targetSlot.hasSubstitute = false; changed = true }
                 noSpace.contains("みがわり") || noSpace.contains("身代わり") -> { targetSlot.hasSubstitute = true; changed = true }
                 noSpace.contains("たねを植え") || noSpace.contains("やどりぎ") -> { targetSlot.isSeeded = true; changed = true }
             }
 
             when {
+                noSpace.contains("イリュージョン") && (noSpace.contains("解け") || noSpace.contains("とけ") || noSpace.contains("破れ") || noSpace.contains("やぶれ")) -> {
+                    if (noSpace.contains("相手") || findOpponentZoroarkEntityInPreview() != null) {
+                        handleOpponentIllusionBroken(opponentActiveKey, reason = "解除ログ")
+                        changed = true
+                    }
+                }
                 noSpace.contains("いのちのたま") || noSpace.contains("命が少し削られた") || noSpace.contains("いのちが少しけずられた") -> { targetSlot.revealedItem = "いのちのたま"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = false; targetSlot.choiceLockedMoveName = null; changed = true }
                 noSpace.contains("たべのこし") -> { targetSlot.revealedItem = "たべのこし"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = false; targetSlot.choiceLockedMoveName = null; changed = true }
                 noSpace.contains("くろいヘドロ") -> { targetSlot.revealedItem = "くろいヘドロ"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = false; targetSlot.choiceLockedMoveName = null; changed = true }
@@ -1754,26 +2568,38 @@ class LiveBattleSessionManager(context: Context) {
                 noSpace.contains("ラムのみ") -> { targetSlot.revealedItem = "ラムのみ"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = true; targetSlot.choiceLockedMoveName = null; changed = true }
                 noSpace.contains("タスキ") && (noSpace.contains("持ちこたえた") || noSpace.contains("もちこたえた")) -> { targetSlot.revealedItem = "きあいのタスキ"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = true; targetSlot.choiceLockedMoveName = null; changed = true }
                 noSpace.contains("ふうせん") && (noSpace.contains("割れた") || noSpace.contains("われた")) -> { targetSlot.revealedItem = "ふうせん"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = true; targetSlot.choiceLockedMoveName = null; changed = true }
+                noSpace.contains("ふうせん") && (noSpace.contains("浮いて") || noSpace.contains("ういて")) -> { targetSlot.revealedItem = "ふうせん"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = false; changed = true }
+                noSpace.contains("とがった岩") || noSpace.contains("とがったいわ") || noSpace.contains("まきびしのダメージ") -> { if (targetSlot === (opponentActiveKey?.let { opponentSlots[it] })) { if (ruleOutOpponentItem(targetSlot, "あつぞこブーツ")) changed = true } }
                 noSpace.contains("ブーストエナジー") -> { targetSlot.revealedItem = "ブーストエナジー"; targetSlot.suspectedItem = null; targetSlot.itemConsumed = true; targetSlot.choiceLockedMoveName = null; changed = true }
                 noSpace.contains("はたきおと") || noSpace.contains("落とした") -> if (!targetSlot.isMegaEvolved) { targetSlot.itemConsumed = true; targetSlot.suspectedItem = null; targetSlot.choiceLockedMoveName = null; changed = true }
                 noSpace.contains("のみ") && (noSpace.contains("食べた") || noSpace.contains("たべた") || noSpace.contains("回復")) -> { targetSlot.itemConsumed = true; targetSlot.choiceLockedMoveName = null; turnHadSwitchOrHeal = true; changed = true }
             }
 
-            val isUp = noSpace.contains("上がった") || noSpace.contains("あがった")
-            val isDown = noSpace.contains("下がった") || noSpace.contains("さがった")
+            // 能力ランク変化（長い表現を先に判定し、1段階変化への誤分類を防ぐ）
+            val isUp = (noSpace.contains("上がった") || noSpace.contains("あがった")) &&
+                !noSpace.contains("もう上がらない") && !noSpace.contains("もうあがらない")
+            val isDown = (noSpace.contains("下がった") || noSpace.contains("さがった")) &&
+                !noSpace.contains("もう下がらない") && !noSpace.contains("もうさがらない")
             if (isUp || isDown) {
-                val magnitude = when {
-                    noSpace.contains("ぐぐーんと") || noSpace.contains("がくーんと") -> 3
-                    noSpace.contains("ぐーんと") || noSpace.contains("がくっと") -> 2
-                    else -> 1
+                val delta = if (isUp) {
+                    when {
+                        noSpace.contains("ぐぐーんと") || noSpace.contains("ぐぐんと") -> 3
+                        noSpace.contains("ぐーんと") || noSpace.contains("ぐんと") -> 2
+                        else -> 1
+                    }
+                } else {
+                    when {
+                        noSpace.contains("がくーんと") || noSpace.contains("がくんと") -> -3
+                        noSpace.contains("がくっと") || noSpace.contains("がくつと") || noSpace.contains("ガクッと") -> -2
+                        else -> -1
+                    }
                 }
-                val delta = if (isUp) magnitude else -magnitude
                 when {
                     noSpace.contains("特攻") || noSpace.contains("とくこう") -> { targetSlot.spAttackRank = (targetSlot.spAttackRank + delta).coerceIn(-6, 6); changed = true }
                     noSpace.contains("特防") || noSpace.contains("とくぼう") -> { targetSlot.spDefenseRank = (targetSlot.spDefenseRank + delta).coerceIn(-6, 6); changed = true }
                     noSpace.contains("攻撃") || noSpace.contains("こうげき") -> { targetSlot.attackRank = (targetSlot.attackRank + delta).coerceIn(-6, 6); changed = true }
                     noSpace.contains("防御") || noSpace.contains("ぼうぎょ") -> { targetSlot.defenseRank = (targetSlot.defenseRank + delta).coerceIn(-6, 6); changed = true }
-                    noSpace.contains("素早さ") || noSpace.contains("すばやさ") -> { targetSlot.speedRank = (targetSlot.speedRank + delta).coerceIn(-6, 6); changed = true }
+                    noSpace.contains("素早さ") || noSpace.contains("すばやさ") || noSpace.contains("素早") -> { targetSlot.speedRank = (targetSlot.speedRank + delta).coerceIn(-6, 6); changed = true }
                 }
             } else if (noSpace.contains("能力変化がもとに戻った") || noSpace.contains("能力が元に戻った")) {
                 playerActiveKey?.let { playerSlots[it]?.resetRanks() }
@@ -1789,20 +2615,29 @@ class LiveBattleSessionManager(context: Context) {
     private fun resolveLogTargetSlot(noSpaceLog: String): MutableTrackedSlot? {
         val pSlot = playerActiveKey?.let { playerSlots[it] }
         val oSlot = opponentActiveKey?.let { opponentSlots[it] }
-        if (noSpaceLog.contains("相手の") || noSpaceLog.contains("あいての")) return oSlot
-        if (oSlot != null && oSlot.displayName.length >= 2 && noSpaceLog.contains(oSlot.displayName)) return oSlot
-        if (pSlot != null && pSlot.displayName.length >= 2 && noSpaceLog.contains(pSlot.displayName)) return pSlot
-        return pSlot
+        return if (noSpaceLog.contains("相手の") || noSpaceLog.contains("あいての")) oSlot else pSlot
     }
 
     private fun setWeather(weather: BattleWeather, turns: Int) {
-        currentWeather = weather
-        weatherTurnsRemaining = if (weather == BattleWeather.NONE) 0 else turns
+        if (weather == BattleWeather.NONE) {
+            currentWeather = BattleWeather.NONE
+            weatherTurnsRemaining = 0
+        } else if (currentWeather != weather || weatherTurnsRemaining <= 0) {
+            // 別の天候で上書き・残りターン数をリセット（同種は延長しない）
+            currentWeather = weather
+            weatherTurnsRemaining = turns
+        }
     }
 
     private fun setTerrain(terrain: BattleTerrain, turns: Int) {
-        currentTerrain = terrain
-        terrainTurnsRemaining = if (terrain == BattleTerrain.NONE) 0 else turns
+        if (terrain == BattleTerrain.NONE) {
+            currentTerrain = BattleTerrain.NONE
+            terrainTurnsRemaining = 0
+        } else if (currentTerrain != terrain || terrainTurnsRemaining <= 0) {
+            // 別のフィールドで上書き・残りターン数をリセット（同種は延長しない）
+            currentTerrain = terrain
+            terrainTurnsRemaining = turns
+        }
     }
 
     private fun currentFieldState(): BattleFieldState = BattleFieldState(
@@ -1862,6 +2697,9 @@ class LiveBattleSessionManager(context: Context) {
         if (opponentTailwindTurns > 0) add("相おいかぜ${opponentTailwindTurns}T")
         playerActiveKey?.let { playerSlots[it] }?.let { pSlot ->
             if (pSlot.tauntTurns > 0) add("自挑発${pSlot.tauntTurns}T")
+            if (findOpponentZoroarkEntityInPreview() != null && opponentSlots.values.none { isZoroarkPokemonId(it.pokemonId) }) {
+                add("⚠イリュージョン警戒")
+            }
             if (pSlot.encoreTurns > 0) add("自アンコ${pSlot.encoreTurns}T")
             if (!pSlot.choiceLockedMoveName.isNullOrBlank()) add("自拘束:${pSlot.choiceLockedMoveName}")
             if (pSlot.hasSubstitute) add("自みがわり")
@@ -1981,8 +2819,38 @@ class LiveBattleSessionManager(context: Context) {
             playerName = playerName, opponentName = opponentName,
             playerRate = playerRate, opponentRate = opponentRate,
             isWin = isPlayerWin, totalTurns = finalTurn,
-            playerPreviewIdsCsv = BattleMatchEntity.encodeIdsCsv(playerSelIds),
-            opponentPreviewIdsCsv = BattleMatchEntity.encodeIdsCsv(selectionOpponentIds.ifEmpty { oppSelIds.filterNotNull() }),
+            playerPreviewIdsCsv = BattleMatchEntity.encodeIdsCsv(
+                run {
+                    val partySixIds = getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
+                        .map { it.pokemonId }
+                    val mergedRaw = (partySixIds + playerSelIds).distinct()
+                    val uniqueSix = mutableListOf<Int>()
+                    val seenSpecies = mutableSetOf<String>()
+                    for (id in mergedRaw) {
+                        val sk = canonicalSpeciesKey(id)
+                        if (sk in seenSpecies) continue
+                        seenSpecies.add(sk)
+                        uniqueSix.add(id)
+                        if (uniqueSix.size == 6) break
+                    }
+                    uniqueSix
+                }
+            ),
+            opponentPreviewIdsCsv = BattleMatchEntity.encodeIdsCsv(
+                run {
+                    val mergedRaw = (selectionOpponentIds + oppSelIds.filterNotNull()).distinct()
+                    val uniqueSix = mutableListOf<Int>()
+                    val seenSpecies = mutableSetOf<String>()
+                    for (id in mergedRaw) {
+                        val sk = canonicalSpeciesKey(id)
+                        if (sk in seenSpecies) continue
+                        seenSpecies.add(sk)
+                        uniqueSix.add(id)
+                        if (uniqueSix.size == 6) break
+                    }
+                    uniqueSix
+                }
+            ),
             playerSelected1Id = playerSelIds.getOrNull(0), playerSelected2Id = playerSelIds.getOrNull(1), playerSelected3Id = playerSelIds.getOrNull(2),
             opponentSelected1Id = oppSelIds.getOrNull(0), opponentSelected2Id = oppSelIds.getOrNull(1), opponentSelected3Id = oppSelIds.getOrNull(2),
         )
@@ -2014,28 +2882,138 @@ class LiveBattleSessionManager(context: Context) {
         }
     }
 
+    private fun cleanOcrPokemonName(raw: String): String {
+        val noiseChars = "ー-―—ｰ_・･.,。、|/\\!！?？「」()（）[]♂♀★☆●○▲△"
+        val isNoise: (Char) -> Boolean = { ch -> ch.isWhitespace() || ch in noiseChars }
+        var s = raw.trim(isNoise)
+        // 先頭・末尾の孤立数字や記号を除去（例: 「1ラティオス」「ーハガネール」）
+        s = s.replace(Regex("^[0-9０-９]+"), "").replace(Regex("[0-9０-９]+$"), "")
+        return s.trim(isNoise)
+    }
+
+    private fun resolvePokemonFuzzy(cleanedName: String, pool: List<PokemonEntity>): PokemonEntity? {
+        if (cleanedName.isBlank() || pool.isEmpty()) return null
+        val normTarget = normalizeMoveKana(cleanedName)
+        if (normTarget.isEmpty()) return null
+
+        // 1. 表示名・原名・清音化名の完全一致
+        val exact = pool.filter { p ->
+            val disp = formatPokemonDisplayName(p.pokemonName)
+            val baseDisp = disp.substringBefore("(").substringBefore("（").trim()
+            p.pokemonName == cleanedName || disp == cleanedName || baseDisp == cleanedName ||
+                normalizeMoveKana(baseDisp) == normTarget
+        }
+        if (exact.size == 1) return exact.first()
+        if (exact.size >= 2) resolveUnifiedFormMatch(exact)?.let { return it }
+
+        // 2. 包含一致（例: 「ーハガネール」->「ハガネール」、「グソクムシ」->「グソクムシャ」）
+        if (normTarget.length >= 3) {
+            val contained = pool.filter { p ->
+                val baseDisp = formatPokemonDisplayName(p.pokemonName).substringBefore("(").substringBefore("（").trim()
+                val normBase = normalizeMoveKana(baseDisp)
+                normBase.length >= 3 && (normTarget.contains(normBase) || normBase.contains(normTarget))
+            }
+            if (contained.size == 1) return contained.first()
+            if (contained.size >= 2) resolveUnifiedFormMatch(contained)?.let { return it }
+        }
+
+        // 3. 編集距離によるファジー一致（一意最良のみ採用）
+        val maxDist = when {
+            normTarget.length >= 5 -> 2
+            normTarget.length >= 3 -> 1
+            else -> 0
+        }
+        if (maxDist == 0) return null
+
+        val scored = pool.map { p ->
+            val baseDisp = formatPokemonDisplayName(p.pokemonName).substringBefore("(").substringBefore("（").trim()
+            p to simpleEditDistance(normTarget, normalizeMoveKana(baseDisp))
+        }.filter { it.second <= maxDist }.sortedBy { it.second }
+
+        if (scored.isEmpty()) return null
+        val bestDist = scored.first().second
+        val bestGroup = scored.filter { it.second == bestDist }.map { it.first }
+        if (bestGroup.size == 1) return bestGroup.first()
+        return resolveUnifiedFormMatch(bestGroup)
+    }
+
+    private fun narrowCandidatesByOpponentPreview(candidates: List<PokemonEntity>): List<PokemonEntity> {
+        if (selectionOpponentIds.isEmpty() || candidates.isEmpty()) return candidates
+        val previewBaseIds = selectionOpponentIds.map { id ->
+            pokemonById[id]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: id
+        }.toSet()
+        val previewSpecies = selectionOpponentIds.map { canonicalSpeciesKey(it) }.toSet()
+
+        val byId = candidates.filter { p ->
+            val bId = MegaStoneHelper.findBaseFormEntity(p, pokemonCatalog).pokemonId
+            p.pokemonId in previewBaseIds || bId in previewBaseIds
+        }
+        if (byId.isNotEmpty()) return byId
+
+        val bySpecies = candidates.filter { p -> canonicalSpeciesKey(p.pokemonId) in previewSpecies }
+        return if (bySpecies.isNotEmpty()) bySpecies else candidates
+    }
+
+    private fun resolveOpponentByPreviewOrFuzzy(rawName: String): PokemonEntity? {
+        val cleaned = cleanOcrPokemonName(rawName)
+        if (cleaned.length < 2) return null
+
+        val previewEntities = selectionOpponentIds.mapNotNull { pokemonById[it] }
+        if (previewEntities.isNotEmpty()) {
+            val revealedIds = opponentSlots.values.mapNotNull { it.pokemonId }.toSet()
+            val unrevealedPreview = previewEntities.filter { it.pokemonId !in revealedIds }
+            resolvePokemonFuzzy(cleaned, unrevealedPreview)?.let { return it }
+            resolvePokemonFuzzy(cleaned, previewEntities)?.let { return it }
+        }
+
+        val nonMegaCatalog = pokemonCatalog.filterNot { MegaStoneHelper.isMegaFormPokemon(it) }
+        return resolvePokemonFuzzy(cleaned, nonMegaCatalog)
+    }
+
     private fun getOrCreateSlot(isPlayer: Boolean, rawName: String): MutableTrackedSlot {
         val map = if (isPlayer) playerSlots else opponentSlots
         val order = if (isPlayer) playerRevealedOrder else opponentRevealedOrder
+        val cleanedName = cleanOcrPokemonName(rawName).ifBlank { rawName }
         map[rawName]?.let { return it }
+        map[cleanedName]?.let { return it }
 
-        val matched = matchCatalogByName(rawName, isPlayer = isPlayer)
-        val unified = resolveUnifiedFormMatch(matched)
-        val userMatched = if (isPlayer) findUserPokemonByName(rawName, unified?.pokemonId) else null
+        val rawMatched = matchCatalogByName(cleanedName, isPlayer = isPlayer)
+        val matched = if (!isPlayer && rawMatched.size >= 2) {
+            narrowCandidatesByOpponentPreview(rawMatched)
+        } else {
+            rawMatched
+        }
+        var unified = resolveUnifiedFormMatch(matched)
+
+        if (unified == null && isPlayer) {
+            val partyBaseEntities = getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
+                .mapNotNull { ue -> pokemonById[ue.pokemonId]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog) } }
+                .distinctBy { it.pokemonId }
+            unified = resolvePokemonFuzzy(cleanedName, partyBaseEntities)
+        } else if (unified == null && !isPlayer && matched.isEmpty()) {
+            unified = resolveOpponentByPreviewOrFuzzy(cleanedName)
+        }
+
+        val userMatched = if (isPlayer) findUserPokemonByName(cleanedName, unified?.pokemonId) else null
         val rawResolvedId = userMatched?.pokemonId ?: unified?.pokemonId
         val baseEntity = rawResolvedId?.let { pokemonById[it] }
             ?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog) }
         val resolvedId = baseEntity?.pokemonId ?: rawResolvedId
-        val resolvedName = baseEntity?.pokemonName ?: rawName
+        val resolvedName = baseEntity?.pokemonName ?: cleanedName
 
         if (resolvedId != null) {
-            map.values.firstOrNull { it.pokemonId == resolvedId }?.let { return it }
+            val targetSpeciesKey = canonicalSpeciesKey(resolvedId)
+            map.values.firstOrNull { existing ->
+                existing.pokemonId == resolvedId ||
+                    (existing.pokemonId != null && canonicalSpeciesKey(existing.pokemonId!!) == targetSpeciesKey)
+            }?.let { return it }
         }
 
+        val slotKey = if (resolvedId != null) resolvedName else cleanedName
         val initialBelief = if (!isPlayer && baseEntity != null) PokemonStatBelief.initial(baseEntity) else null
-        val slot = MutableTrackedSlot(slotKey = rawName, pokemonId = resolvedId, displayName = resolvedName, statBelief = initialBelief)
-        map[rawName] = slot
-        if (rawName !in order) order.add(rawName)
+        val slot = MutableTrackedSlot(slotKey = slotKey, pokemonId = resolvedId, displayName = resolvedName, statBelief = initialBelief)
+        map[slotKey] = slot
+        if (slotKey !in order) order.add(slotKey)
         return slot
     }
 
@@ -2051,15 +3029,29 @@ class LiveBattleSessionManager(context: Context) {
 
     private fun checkOpponentDisambiguationIfNeeded(rawName: String, slot: MutableTrackedSlot) {
         if (slot.pokemonId != null || rawName in promptedRawNames) return
-        val matched = matchCatalogByName(rawName, isPlayer = false)
+        val cleanedName = cleanOcrPokemonName(rawName).ifBlank { rawName }
+        val rawMatched = matchCatalogByName(cleanedName, isPlayer = false)
+        val matched = if (rawMatched.size >= 2) narrowCandidatesByOpponentPreview(rawMatched) else rawMatched
         val selectionIdSet = selectionOpponentIds.toSet()
+
+        // 相手6体リストまたはファジー一致で1体に確定できる場合はポップアップを出さず自動確定
+        val autoResolved = resolveUnifiedFormMatch(matched)
+            ?: if (matched.isEmpty()) resolveOpponentByPreviewOrFuzzy(cleanedName) else null
+        if (autoResolved != null) {
+            val baseEntity = MegaStoneHelper.findBaseFormEntity(autoResolved, pokemonCatalog)
+            slot.pokemonId = baseEntity.pokemonId
+            slot.displayName = baseEntity.pokemonName
+            slot.statBelief = PokemonStatBelief.initial(baseEntity)
+            lastComputedSignature = ""
+            return
+        }
 
         if (matched.size >= 2) {
             promptedRawNames.add(rawName)
-            pendingDisambiguationRawName = rawName
+            pendingDisambiguationRawName = slot.slotKey
             val prioritized = matched.sortedByDescending { it.pokemonId in selectionIdSet }
             OverlayStateHolder.openDisambiguation(
-                title = "「$rawName」のフォルムを選択",
+                title = "「$cleanedName」のフォルムを選択",
                 candidates = prioritized.take(6).map { p ->
                     OverlayDisambiguationCandidate(
                         pokemonId = p.pokemonId,
@@ -2068,9 +3060,9 @@ class LiveBattleSessionManager(context: Context) {
                     )
                 },
             )
-        } else if (matched.isEmpty() && rawName.length >= 2) {
+        } else if (matched.isEmpty() && cleanedName.length >= 2) {
             promptedRawNames.add(rawName)
-            pendingDisambiguationRawName = rawName
+            pendingDisambiguationRawName = slot.slotKey
             val resolvedOpponentIds = opponentSlots.values.mapNotNull { it.pokemonId }.toSet()
             val previewEntities = selectionOpponentIds.mapNotNull { pokemonById[it] }
             val unresolvedPreview = previewEntities.filter { it.pokemonId !in resolvedOpponentIds }
@@ -2080,15 +3072,30 @@ class LiveBattleSessionManager(context: Context) {
                 else -> pokemonCatalog.filterNot { MegaStoneHelper.isMegaFormPokemon(it) }.take(6)
             }
             val isFromPreview = previewEntities.isNotEmpty()
-            val candidates = nnSource.take(6).map { p ->
+            val baseCatalog = pokemonCatalog.filterNot { MegaStoneHelper.isMegaFormPokemon(it) }
+            val skelClean = toKatakanaSkeleton(normalizeForCatalogMatch(cleanedName)).replace("ー", "")
+            val dbFuzzy = if (skelClean.length >= 3) {
+                baseCatalog
+                    .map { it to levenshteinDistance(skelClean, toKatakanaSkeleton(normalizeForCatalogMatch(it.pokemonName)).replace("ー", "")) }
+                    .filter { it.second <= 2 }
+                    .sortedBy { it.second }
+                    .map { it.first }
+                    .take(3)
+            } else {
+                emptyList()
+            }
+            val mergedCandidates = (dbFuzzy + nnSource).distinctBy { it.pokemonId }.take(8)
+            val previewIdSet = previewEntities.map { it.pokemonId }.toSet()
+            val candidates = mergedCandidates.map { p ->
+                val inPreview = p.pokemonId in previewIdSet
                 OverlayDisambiguationCandidate(
                     pokemonId = p.pokemonId,
-                    displayName = p.pokemonName,
-                    detail = if (isFromPreview) "相手6体から選択（NN: $rawName）" else "ニックネーム個体「$rawName」の割り当て",
+                    displayName = formatPokemonDisplayName(p.pokemonName),
+                    detail = if (inPreview) "相手6体から選択（NN: $cleanedName）" else "OCR近似候補（NN: $cleanedName）",
                 )
             }
             if (candidates.isNotEmpty()) {
-                OverlayStateHolder.openDisambiguation("「$rawName」の正体を選択（NN補正）", candidates)
+                OverlayStateHolder.openDisambiguation("「$cleanedName」の正体を選択（NN補正）", candidates)
             }
         }
     }
@@ -2105,6 +3112,15 @@ class LiveBattleSessionManager(context: Context) {
         val skelQuery = toKatakanaSkeleton(normQuery)
         val skeletonExact = baseCatalog.filter { toKatakanaSkeleton(normalizeForCatalogMatch(it.pokemonName)) == skelQuery }
         if (skeletonExact.isNotEmpty()) return skeletonExact
+
+        // 長音欠落（例: 「カイリユ」->「カイリュー」）を DB 正規名へ優先一致させる
+        val noLongQuery = skelQuery.replace("ー", "")
+        if (noLongQuery.length >= 3) {
+            val noLongExact = baseCatalog.filter {
+                toKatakanaSkeleton(normalizeForCatalogMatch(it.pokemonName)).replace("ー", "") == noLongQuery
+            }
+            if (noLongExact.isNotEmpty()) return noLongExact
+        }
 
         val priorityPool: List<PokemonEntity> = if (isPlayer) {
             getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
@@ -2125,7 +3141,10 @@ class LiveBattleSessionManager(context: Context) {
 
         val contains = baseCatalog.filter {
             val normCand = normalizeForCatalogMatch(it.pokemonName)
-            normCand.contains(normQuery) || normQuery.contains(normCand)
+            val noLongCand = toKatakanaSkeleton(normCand).replace("ー", "")
+            normCand.contains(normQuery) ||
+                normQuery.contains(normCand) ||
+                (noLongQuery.length >= 3 && (noLongCand.contains(noLongQuery) || noLongQuery.contains(noLongCand)))
         }
         if (contains.isNotEmpty()) return contains
 
@@ -2152,8 +3171,9 @@ class LiveBattleSessionManager(context: Context) {
     }
 
     private fun normalizeForCatalogMatch(raw: String): String {
-        val sb = StringBuilder(raw.length)
-        for (ch in raw) {
+        val stripped = raw.replace("(通常)", "").replace("（通常）", "")
+        val sb = StringBuilder(stripped.length)
+        for (ch in stripped) {
             when (ch) {
                 ' ', ' ', '・', '．', '.' -> continue
                 '一', '―', '‐', '－', '-' -> sb.append('ー')
@@ -2222,7 +3242,12 @@ class LiveBattleSessionManager(context: Context) {
         return (0.50 + ((pHpSum - oHpSum) / 300.0) * 0.45).coerceIn(0.05, 0.95)
     }
 
-    private fun refreshOverlayRecommendations(forceRecompute: Boolean = false) {
+    private fun refreshOverlayRecommendations(
+        forceRecompute: Boolean = false,
+        switchScreenMode: Boolean = false,
+        isFreeSwitchIn: Boolean = false,
+        isDeadSwap: Boolean = false,
+    ) {
         syncBattleIntelToOverlay()
         val state = buildCurrentBattleState()
         if (state == null) {
@@ -2231,7 +3256,7 @@ class LiveBattleSessionManager(context: Context) {
             updateFallbackRecommendations()
             return
         }
-        val signature = buildStateSignature(state)
+        val signature = buildStateSignature(state) + "|SW:$switchScreenMode:$isFreeSwitchIn:$isDeadSwap"
         if (!forceRecompute && signature == lastComputedSignature) return
         lastComputedSignature = signature
 
@@ -2250,12 +3275,7 @@ class LiveBattleSessionManager(context: Context) {
 
         deepSearchJob = aiScope.launch {
             var completedAny = false
-            engine.evaluatePlayerActionsAcrossHypotheses(
-                hypotheses = hypotheses,
-                depth = DEEP_SEARCH_MAX_DEPTH,
-                timeLimitMs = DEEP_SEARCH_TIMEOUT_MS,
-                shouldCancel = { !isActive || expectedSig != lastComputedSignature },
-                onDepthCompleted = { completedDepth, evals ->
+            val onDepth: (Int, List<ActionEvaluation>) -> Unit = { completedDepth, evals ->
                     if (isActive && expectedSig == lastComputedSignature && evals.isNotEmpty()) {
                         completedAny = true
                         val stillSearching = completedDepth < DEEP_SEARCH_MAX_DEPTH
@@ -2267,8 +3287,26 @@ class LiveBattleSessionManager(context: Context) {
                             isDeepSearching = stillSearching,
                         )
                     }
-                },
-            )
+                }
+            val effectiveSwitchOnly = switchScreenMode || state.player.active.isFainted
+            if (effectiveSwitchOnly) {
+                engine.evaluateSwitchCandidatesAcrossHypotheses(
+                    hypotheses = hypotheses,
+                    isFreeSwitchIn = isFreeSwitchIn || state.player.active.isFainted,
+                    depth = DEEP_SEARCH_MAX_DEPTH,
+                    timeLimitMs = DEEP_SEARCH_TIMEOUT_MS,
+                    shouldCancel = { !isActive || expectedSig != lastComputedSignature },
+                    onDepthCompleted = onDepth,
+                )
+            } else {
+                engine.evaluatePlayerActionsAcrossHypotheses(
+                    hypotheses = hypotheses,
+                    depth = DEEP_SEARCH_MAX_DEPTH,
+                    timeLimitMs = DEEP_SEARCH_TIMEOUT_MS,
+                    shouldCancel = { !isActive || expectedSig != lastComputedSignature },
+                    onDepthCompleted = onDepth,
+                )
+            }
             if (isActive && expectedSig == lastComputedSignature) {
                 OverlayStateHolder.setDeepSearching(false)
                 if (!completedAny) {
@@ -2284,21 +3322,43 @@ class LiveBattleSessionManager(context: Context) {
             return listOf(WeightedBattleState(state = baseState, probability = 1.0))
         }
 
+        val slotByTeamIdx = oppTeam.map { mon ->
+            val targetKey = canonicalSpeciesKey(mon.participant.pokemon.pokemonId)
+            opponentSlots.values.firstOrNull { s ->
+                val sid = s.pokemonId ?: return@firstOrNull false
+                canonicalSpeciesKey(sid) == targetKey
+            }
+        }
+
+        val otherOppMegaEvolved = opponentSlots.values.any { it.isMegaEvolved }
+        val leadSlotKey = opponentRevealedOrder.firstOrNull()
+
         val observations = oppTeam.mapIndexed { idx, mon ->
             val pk = mon.participant.pokemon
+            val basePk = MegaStoneHelper.findBaseFormEntity(pk, pokemonCatalog)
+            val slot = slotByTeamIdx[idx]
             val prior = metaPriorRegistry.find(pk.pokemonId, pk.pokemonName)
+                ?: metaPriorRegistry.find(basePk.pokemonId, basePk.pokemonName)
+            val spStat = null
             val rawItem = mon.participant.itemName?.trim()?.takeIf { it.isNotEmpty() }
-            val confirmedItem = if (mon.isRevealedInMatch && rawItem != null && mon.hasMegaEvolved) {
-                rawItem
-            } else {
-                null
-            }
+            val confirmedItem = slot?.revealedItem?.trim()?.takeIf { it.isNotEmpty() }
+                ?: if (mon.isRevealedInMatch && rawItem != null && mon.hasMegaEvolved) rawItem else null
+            val isLeadSlot = (slot != null && leadSlotKey != null && slot.slotKey == leadSlotKey) ||
+                (leadSlotKey == null && idx == baseState.opponent.activeIndex)
             OpponentMemberObservation(
                 slotIndex = idx,
                 pokemon = pk,
                 metaPrior = prior,
                 confirmedItemName = confirmedItem,
                 currentEstimatedItemName = rawItem,
+                selfPlayStat = spStat,
+                revealedMoveNames = slot?.revealedMoves?.toSet().orEmpty(),
+                isLead = isLeadSlot,
+                excludedItems = slot?.let { s ->
+                    s.revealedItem?.let { s.ruledOutItems.remove(it) }
+                    s.ruledOutItems.toSet()
+                }.orEmpty(),
+                excludeMegaStones = otherOppMegaEvolved && slot?.isMegaEvolved != true,
             )
         }
 
@@ -2313,16 +3373,79 @@ class LiveBattleSessionManager(context: Context) {
 
         return teamHypotheses.map { hyp ->
             val adjustedMembers = oppTeam.mapIndexed { idx, mon ->
-                val memberHyp = hyp.membersBySlot[idx]
-                if (memberHyp == null || memberHyp.itemName == mon.participant.itemName) {
-                    mon
+                val memberHyp = hyp.membersBySlot[idx] ?: return@mapIndexed mon
+                val slot = slotByTeamIdx[idx]
+                val effectiveHypItem = if (slot?.itemConsumed == true) null else memberHyp.itemName
+
+                // 1. 配分(spreadHint)を statBelief の制約と矛盾しない範囲で participant へ反映
+                var nextParticipant = if (effectiveHypItem == mon.participant.itemName) {
+                    mon.participant
                 } else {
-                    mon.copy(
-                        participant = mon.participant.copy(
-                            itemName = memberHyp.itemName,
-                        ),
+                    mon.participant.copy(itemName = effectiveHypItem)
+                }
+                val spreadHint = memberHyp.spreadHint
+                if (spreadHint != null) {
+                    val belief = slot?.statBelief ?: PokemonStatBelief.initial(mon.participant.pokemon)
+                    val (estEv, estNature) = belief.toEstimatedEvAndNature(spreadHint)
+                    nextParticipant = nextParticipant.copy(
+                        ev = estEv,
+                        nature = estNature,
                     )
                 }
+
+                // 最大HPが変わった場合も現在HP割合（およびひんし状態）を維持
+                val newMaxHp = nextParticipant.actualStats.hp.coerceAtLeast(1)
+                val nextCurrentHp = when {
+                    mon.currentHp <= 0 -> 0
+                    slot != null -> ((newMaxHp * slot.hpPercent) / 100.0).roundToInt().coerceIn(1, newMaxHp)
+                    else -> {
+                        val prevMaxHp = mon.maxHp.coerceAtLeast(1)
+                        ((mon.currentHp.toDouble() / prevMaxHp) * newMaxHp).roundToInt().coerceIn(1, newMaxHp)
+                    }
+                }
+
+                // 2. 仮説の技構成(moveNames)を観測済み技とマージして反映
+                val hypMoveEntities = memberHyp.moveNames.mapNotNull { moveByName[it] }
+                val mergedRawMoves = if (hypMoveEntities.isNotEmpty()) {
+                    val revealedEntities = slot?.revealedMoves?.mapNotNull { moveByName[it] }.orEmpty()
+                    (revealedEntities + hypMoveEntities + mon.moves).distinctBy { it.moveId }.take(4)
+                } else {
+                    mon.moves
+                }
+
+                // 3. 持ち物・状態変化（チョッキ/ちょうはつ/アンコール/こだわり拘束）との整合を反映
+                var nextMoves = if (slot != null) {
+                    filterMovesByVolatileState(slot, mergedRawMoves, effectiveHypItem)
+                } else if (effectiveHypItem.orEmpty().contains("チョッキ")) {
+                    mergedRawMoves.filter { (it.power ?: 0) > 0 && !it.category.contains("変化") }.ifEmpty { mergedRawMoves }
+                } else {
+                    mergedRawMoves
+                }
+
+                var nextLockedMoveId = mon.lockedMoveId
+                if (
+                    slot != null &&
+                    !slot.itemConsumed &&
+                    isChoiceItemName(effectiveHypItem) &&
+                    slot.usedMovesSinceSwitchIn.size == 1 &&
+                    !slot.lastMoveName.isNullOrBlank()
+                ) {
+                    val locked = findMoveByFuzzyName(slot.lastMoveName!!, nextMoves)
+                        ?: findMoveByFuzzyName(slot.lastMoveName!!, mergedRawMoves)
+                    if (locked != null) {
+                        nextMoves = listOf(locked)
+                        nextLockedMoveId = locked.moveId
+                    }
+                } else if (!isChoiceItemName(effectiveHypItem)) {
+                    nextLockedMoveId = null
+                }
+
+                mon.copy(
+                    participant = nextParticipant,
+                    currentHp = nextCurrentHp,
+                    moves = nextMoves,
+                    lockedMoveId = nextLockedMoveId,
+                )
             }
             val adjustedState = baseState.copy(
                 opponent = baseState.opponent.copy(team = adjustedMembers),
@@ -2344,11 +3467,30 @@ class LiveBattleSessionManager(context: Context) {
 
         val pTeam = mutableListOf<BattlePokemonState>()
         var pActiveIdx = 0
-        for (key in pKeys) {
+        val allowedKeys = allowedPlayerBaseIds()
+        val filteredPKeys = if (allowedKeys.isNotEmpty()) {
+            pKeys.filter { k ->
+                val pid = playerSlots[k]?.pokemonId
+                val baseId = pid?.let { id ->
+                    pokemonById[id]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: id
+                }
+                baseId != null && baseId in allowedKeys
+            }.ifEmpty { listOf(pActiveKey) }
+        } else pKeys
+
+        for (key in filteredPKeys) {
             val slot = playerSlots[key] ?: continue
             val built = buildBattlePokemonFromSlot(slot, isPlayer = true) ?: continue
+            val bKey = canonicalSpeciesKey(built.participant.pokemon.pokemonId)
+            if (pTeam.any { canonicalSpeciesKey(it.participant.pokemon.pokemonId) == bKey }) continue
             if (key == pActiveKey) pActiveIdx = pTeam.size
             pTeam.add(built)
+            if (pTeam.size >= 3) break
+        }
+        if (pTeam.isEmpty()) {
+            playerSlots[pActiveKey]?.let { buildBattlePokemonFromSlot(it, isPlayer = true) }?.let {
+                pTeam.add(it); pActiveIdx = 0
+            }
         }
 
         if (pTeam.size < 3) {
@@ -2368,11 +3510,19 @@ class LiveBattleSessionManager(context: Context) {
 
         val oTeam = mutableListOf<BattlePokemonState>()
         var oActiveIdx = 0
+        var oActiveFound = false
         for (key in oKeys) {
             val slot = opponentSlots[key] ?: continue
             val built = buildBattlePokemonFromSlot(slot, isPlayer = false) ?: continue
-            if (key == oActiveKey) oActiveIdx = oTeam.size
+            if (key == oActiveKey) {
+                oActiveIdx = oTeam.size
+                oActiveFound = true
+            }
             oTeam.add(built)
+        }
+        if (oActiveKey != null && !oActiveFound) {
+            OverlayStateHolder.setStatusNote("相手の正体が未確定のため評価待機中（補正から選択してください）")
+            return null
         }
 
         if (oTeam.size < 3 && selectionOpponentIds.isNotEmpty()) {
@@ -2383,6 +3533,8 @@ class LiveBattleSessionManager(context: Context) {
         }
 
         if (pTeam.isEmpty() || oTeam.isEmpty()) return null
+
+        applyImposterOnActivePair(pTeam, pActiveIdx, oTeam, oActiveIdx)
 
         return BattleState(
             player = TeamState(
@@ -2408,6 +3560,55 @@ class LiveBattleSessionManager(context: Context) {
             ),
             turn = turnNumber.coerceAtLeast(1),
             field = currentFieldState(),
+        )
+    }
+
+    private fun applyImposterOnActivePair(
+        pTeam: MutableList<BattlePokemonState>,
+        pActiveIdx: Int,
+        oTeam: MutableList<BattlePokemonState>,
+        oActiveIdx: Int,
+    ) {
+        val pMon = pTeam.getOrNull(pActiveIdx) ?: return
+        val oMon = oTeam.getOrNull(oActiveIdx) ?: return
+        val newP = transformByImposterIfNeeded(pMon, oMon)
+        val newO = transformByImposterIfNeeded(oMon, pMon)
+        if (newP !== pMon) pTeam[pActiveIdx] = newP
+        if (newO !== oMon) oTeam[oActiveIdx] = newO
+    }
+
+    private fun transformByImposterIfNeeded(
+        self: BattlePokemonState,
+        target: BattlePokemonState,
+    ): BattlePokemonState {
+        val isImposter = self.participant.abilityName == "かわりもの" ||
+            (self.participant.pokemon.pokemonId == 100132 && self.participant.abilityName != "じゅうなん")
+        if (!isImposter || self.isFainted || target.isFainted || target.substituteHp > 0) return self
+        if (target.participant.pokemon.pokemonId == 100132) return self
+        val tp = target.participant.pokemon
+        val copiedPokemon = self.participant.pokemon.copy(
+            type1Id = tp.type1Id,
+            type2Id = tp.type2Id,
+            baseAtk = tp.baseAtk,
+            baseDef = tp.baseDef,
+            baseSpa = tp.baseSpa,
+            baseSpd = tp.baseSpd,
+            baseSpe = tp.baseSpe,
+        )
+        val copiedEv = target.participant.ev.copy(hp = self.participant.ev.hp)
+        return self.copy(
+            participant = self.participant.copy(
+                pokemon = copiedPokemon,
+                ev = copiedEv,
+                nature = target.participant.nature,
+                abilityName = target.participant.abilityName ?: self.participant.abilityName,
+                attackRank = target.participant.attackRank,
+                defenseRank = target.participant.defenseRank,
+                spAttackRank = target.participant.spAttackRank,
+                spDefenseRank = target.participant.spDefenseRank,
+                speedRank = target.participant.speedRank,
+            ),
+            moves = if (target.moves.isNotEmpty()) target.moves else self.moves,
         )
     }
 
@@ -2540,10 +3741,20 @@ class LiveBattleSessionManager(context: Context) {
         val priorMoves = if (!isPlayer) metaPriorRegistry.find(basePokemon.pokemonId, basePokemon.pokemonName)?.topMoves?.mapNotNull { moveByName[it] }.orEmpty() else emptyList()
 
         val rawMoves = when {
-            registeredMoves.isNotEmpty() -> registeredMoves
+            registeredMoves.isNotEmpty() -> if (revealedMoveEntities.isEmpty()) registeredMoves else (revealedMoveEntities + registeredMoves).distinctBy { it.moveId }.take(4)
             revealedMoveEntities.size >= 4 -> revealedMoveEntities.take(4)
             else -> (revealedMoveEntities + priorMoves + pickDefaultMovesForPokemon(pokemon)).distinctBy { it.moveId }.take(4)
         }
+        val activeItemForLock = if (slot.itemConsumed) null else participant.itemName
+        val resolvedEncoreMove = if (slot.encoreTurns > 0 && !slot.encoreMoveName.isNullOrBlank()) {
+            findMoveByFuzzyName(slot.encoreMoveName!!, rawMoves)
+        } else null
+        val resolvedChoiceMove = if (!slot.choiceLockedMoveName.isNullOrBlank() && isChoiceItemName(activeItemForLock)) {
+            findMoveByFuzzyName(slot.choiceLockedMoveName!!, rawMoves)
+        } else null
+        val resolvedEncoreMoveId = resolvedEncoreMove?.moveId
+        val resolvedLockedMoveId = resolvedChoiceMove?.moveId
+
         val effectiveMoves = filterMovesByVolatileState(slot, rawMoves, participant.itemName)
         val battleDisplayName = if (slot.isMegaEvolved) {
             slot.megaDisplayName ?: dbMegaEntity?.pokemonName?.let(::formatPokemonDisplayName)
@@ -2559,19 +3770,96 @@ class LiveBattleSessionManager(context: Context) {
             isRevealedInMatch = true,
             presenceProbability = 1.0,
             hasMegaEvolved = slot.isMegaEvolved,
+            lockedMoveId = resolvedLockedMoveId,
+            encoreTurns = slot.encoreTurns,
+            encoreMoveId = resolvedEncoreMoveId,
+            tauntTurns = slot.tauntTurns,
+            substituteHp = if (slot.hasSubstitute) (participant.actualStats.hp / 4).coerceAtLeast(1) else 0,
         )
+    }
+
+    private fun normalizeMoveKana(raw: String): String {
+        val sb = StringBuilder(raw.length)
+        for (ch in raw.trim()) {
+            if (ch.isWhitespace() || ch == '・' || ch == '!' || ch == '！' || ch == 'ー' || ch == '-') continue
+            val mapped = when (ch) {
+                'ガ' -> 'カ'; 'ギ' -> 'キ'; 'グ' -> 'ク'; 'ゲ' -> 'ケ'; 'ゴ' -> 'コ'
+                'ザ' -> 'サ'; 'ジ' -> 'シ'; 'ズ' -> 'ス'; 'ゼ' -> 'セ'; 'ゾ' -> 'ソ'
+                'ダ' -> 'タ'; 'ヂ' -> 'チ'; 'ヅ' -> 'ツ'; 'デ' -> 'テ'; 'ド' -> 'ト'
+                'バ', 'パ' -> 'ハ'; 'ビ', 'ピ' -> 'ヒ'; 'ブ', 'プ' -> 'フ'; 'ベ', 'ペ' -> 'ヘ'; 'ボ', 'ポ' -> 'ホ'
+                'ヴ' -> 'ウ'
+                'が' -> 'か'; 'ぎ' -> 'き'; 'ぐ' -> 'く'; 'げ' -> 'け'; 'ご' -> 'こ'
+                'ざ' -> 'さ'; 'じ' -> 'し'; 'ず' -> 'す'; 'ぜ' -> 'せ'; 'ぞ' -> 'そ'
+                'だ' -> 'た'; 'ぢ' -> 'ち'; 'づ' -> 'つ'; 'で' -> 'て'; 'ど' -> 'と'
+                'ば', 'ぱ' -> 'は'; 'び', 'ぴ' -> 'ひ'; 'ぶ', 'ぷ' -> 'ふ'; 'べ', 'ぺ' -> 'へ'; 'ぼ', 'ぽ' -> 'ほ'
+                else -> ch
+            }
+            sb.append(mapped)
+        }
+        return sb.toString()
+    }
+
+    private fun simpleEditDistance(a: String, b: String): Int {
+        if (a == b) return 0
+        if (a.isEmpty()) return b.length
+        if (b.isEmpty()) return a.length
+        val prev = IntArray(b.length + 1) { it }
+        val curr = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            curr[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                curr[j] = minOf(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost)
+            }
+            System.arraycopy(curr, 0, prev, 0, prev.size)
+        }
+        return prev[b.length]
+    }
+
+    private fun findMoveByFuzzyName(rawName: String, candidates: List<MoveEntity>): MoveEntity? {
+        val trimmed = rawName.trim()
+        if (trimmed.isEmpty() || candidates.isEmpty()) return null
+        candidates.firstOrNull { it.moveName == trimmed }?.let { return it }
+        val normTarget = normalizeMoveKana(trimmed)
+        if (normTarget.isEmpty()) return null
+        candidates.firstOrNull { normalizeMoveKana(it.moveName) == normTarget }?.let { return it }
+        val maxDist = if (normTarget.length >= 6) 2 else if (normTarget.length >= 4) 1 else 0
+        if (maxDist == 0) return null
+        return candidates
+            .map { it to simpleEditDistance(normTarget, normalizeMoveKana(it.moveName)) }
+            .filter { it.second <= maxDist }
+            .minByOrNull { it.second }
+            ?.first
+    }
+
+    private fun resolveCanonicalMoveName(rawName: String, slot: MutableTrackedSlot, isPlayer: Boolean): String {
+        if (isPlayer) {
+            val slotBaseId = slot.pokemonId?.let { id ->
+                pokemonById[id]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: id
+            }
+            val partyEntities = getSelectedPartyUserEntities(OverlayStateHolder.state.value.selectedPartyId)
+            val ue = partyEntities.firstOrNull { candidate ->
+                val cBaseId = pokemonById[candidate.pokemonId]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog).pokemonId } ?: candidate.pokemonId
+                (slotBaseId != null && cBaseId == slotBaseId) ||
+                    formatPokemonDisplayName(pokemonById[candidate.pokemonId]?.pokemonName.orEmpty()) == slot.displayName
+            }
+            val regMoves = ue?.moveIds()?.mapNotNull { it?.let(moveById::get) }.orEmpty()
+            findMoveByFuzzyName(rawName, regMoves)?.let { return it.moveName }
+        }
+        findMoveByFuzzyName(rawName, moveCatalog)?.let { return it.moveName }
+        return rawName
     }
 
     private fun filterMovesByVolatileState(slot: MutableTrackedSlot, moves: List<MoveEntity>, resolvedItemName: String?): List<MoveEntity> {
         var filtered = moves
         val activeItem = if (slot.itemConsumed) null else resolvedItemName
         if (slot.encoreTurns > 0 && !slot.encoreMoveName.isNullOrBlank()) {
-            val locked = filtered.filter { it.moveName == slot.encoreMoveName }
-            if (locked.isNotEmpty()) return locked
+            val locked = findMoveByFuzzyName(slot.encoreMoveName!!, filtered)
+            if (locked != null) return listOf(locked)
         }
         if (!slot.choiceLockedMoveName.isNullOrBlank() && isChoiceItemName(activeItem)) {
-            val locked = filtered.filter { it.moveName == slot.choiceLockedMoveName }
-            if (locked.isNotEmpty()) return locked
+            val locked = findMoveByFuzzyName(slot.choiceLockedMoveName!!, filtered)
+            if (locked != null) return listOf(locked)
         }
         if (slot.tauntTurns > 0 || activeItem.orEmpty().contains("チョッキ")) {
             val attacksOnly = filtered.filter { (it.power ?: 0) > 0 && !it.category.contains("変化") }
@@ -2596,21 +3884,32 @@ class LiveBattleSessionManager(context: Context) {
     private fun formatOverlayRankings(state: BattleState, resolver: TurnResolver, evaluations: List<ActionEvaluation>): List<OverlayActionRank> {
         val pActive = state.player.active
         val oActive = state.opponent.active
-        val pSpeed = pActive.computeEffectiveSpeed(state.field, state.player)
         val oSpeed = oActive.computeEffectiveSpeed(state.field, state.opponent)
         val trickRoom = state.field.trickRoomTurns > 0
-        val speedTag = when {
-            pSpeed == oSpeed -> "同速"
-            (if (trickRoom) pSpeed < oSpeed else pSpeed > oSpeed) -> "先制"
-            else -> "後攻"
-        }
+        val megaLookup = createMegaLookup()
 
         return evaluations.take(3).mapIndexed { index, eval ->
             val scoreText = String.format("%.1f%%", (eval.expectedWinRate * 100.0).coerceIn(0.0, 100.0))
             val reason = when (val act = eval.action) {
                 is BattleAction.UseMove -> {
+                    val effectivePlayer = if (act.shouldMegaEvolve && !state.player.hasUsedMegaEvolution && !pActive.hasMegaEvolved) {
+                        megaLookup.evolve(pActive)?.copy(hasMegaEvolved = true) ?: pActive
+                    } else {
+                        pActive
+                    }
+                    val topOppAction = eval.branches.maxByOrNull { it.opponentAction.probability }?.opponentAction?.action
+                    val pPrio = resolver.effectivePriority(effectivePlayer, act.move)
+                    val oPrio = (topOppAction as? BattleAction.UseMove)?.let { resolver.effectivePriority(oActive, it.move) } ?: 0
+                    val pSpeed = effectivePlayer.computeEffectiveSpeed(state.field, state.player)
+                    val speedTag = when {
+                        pPrio > oPrio -> "先制"
+                        pPrio < oPrio -> "後攻"
+                        pSpeed == oSpeed -> "同速"
+                        (if (trickRoom) pSpeed < oSpeed else pSpeed > oSpeed) -> "先制"
+                        else -> "後攻"
+                    }
                     val dmg = resolver.calculateDamage(
-                        attacker = pActive,
+                        attacker = effectivePlayer,
                         defender = oActive,
                         move = act.move,
                         field = state.field,
@@ -2622,7 +3921,7 @@ class LiveBattleSessionManager(context: Context) {
                         val pivotTag = if (act.move.moveName in PIVOT_MOVES) "・交代" else ""
                         "$speedTag$pivotTag / 目安 $minPct〜$maxPct%"
                     } else {
-                        val topOpp = eval.branches.maxByOrNull { it.opponentAction.probability }?.opponentAction?.action?.label ?: "変化技"
+                        val topOpp = topOppAction?.label ?: "変化技"
                         "$speedTag / 想定: $topOpp"
                     }
                 }
@@ -2745,9 +4044,23 @@ class LiveBattleSessionManager(context: Context) {
         }
     }
 
-    private fun resolveConfirmedSelectionIds(selectedSlotIndices: List<Int>, partyEntities: List<UserPokemonEntity>): List<Int> {
-        return selectedSlotIndices.mapNotNull { slotIdx ->
-            detectedPlayerSelectionSlotIds.getOrNull(slotIdx) ?: partyEntities.getOrNull(slotIdx)?.pokemonId
+    private fun resolveConfirmedSelectionIds(
+        selectedSlotIndices: List<Int>,
+        selectedSlotNames: List<String?> = emptyList(),
+        partyEntities: List<UserPokemonEntity>,
+    ): List<Int> {
+        val partyBaseEntities = partyEntities.mapNotNull { ue ->
+            pokemonById[ue.pokemonId]?.let { MegaStoneHelper.findBaseFormEntity(it, pokemonCatalog) }
+        }.distinctBy { it.pokemonId }
+
+        return selectedSlotIndices.mapIndexedNotNull { orderPos, slotIdx ->
+            val rawName = selectedSlotNames.getOrNull(orderPos)?.trim().orEmpty()
+            val byName = if (rawName.isNotBlank() && partyBaseEntities.isNotEmpty()) {
+                resolvePokemonFuzzy(cleanOcrPokemonName(rawName), partyBaseEntities)?.pokemonId
+            } else null
+            byName
+                ?: detectedPlayerSelectionSlotIds.getOrNull(slotIdx)
+                ?: partyEntities.getOrNull(slotIdx)?.pokemonId
         }
     }
 
@@ -2765,7 +4078,19 @@ class LiveBattleSessionManager(context: Context) {
             "チョッキ", "きせき", "ブーツ", "たつじん", "ふうせん",
             "ブーストエナジー", "ハーブ", "レンズ", "おふだ", "ジュエル",
         )
-        val CONSUMABLE_ITEM_KEYWORDS = listOf("のみ", "タスキ", "ふうせん", "ブーストエナジー", "ハーブ", "ジュエル")
+        private val DRAIN_MOVE_KEYWORDS = listOf(
+            "ドレイン", "きゅうけつ", "ウッドホーン", "パラボラチャージ",
+            "シャカシャカほう", "すいとる", "ゆめくい", "デスウイング", "むねんのつるぎ"
+        )
+        private val VARIABLE_OR_MULTI_HIT_MOVES = setOf(
+            "はたきおとす", "アクロバット", "たたりめ", "しおふき", "ふんか", "きしかいせい", "じたばた",
+            "くさむすび", "けたぐり", "ヘビーボンバー", "ヒートスタンプ", "ジャイロボール", "エレキボール",
+            "ウェザーボール", "アシストパワー", "つけあがる", "ふんどのこぶし", "おはかまいり",
+            "トリプルアクセル", "すいりゅうれんだ", "タネマシンガン", "つららばり", "ロックブラスト",
+            "ミサイルばり", "スケイルショット", "ダブルウイング", "ドラゴンアロー", "ネズミざん",
+            "ナイトヘッド", "ちきゅうなげ", "いかりのまえば", "カタストロフィ", "カウンター", "ミラーコート", "メタルバースト"
+        )
+        val CONSUMABLE_ITEM_KEYWORDS = listOf("のみ", "タスキ", "ブーストエナジー", "ハーブ", "ジュエル")
         val PIVOT_MOVES = setOf("とんぼがえり", "ボルトチェンジ", "クイックターン", "すてゼリフ", "バトンタッチ", "さむいギャグ")
         val PROTECT_MOVES = setOf("まもる", "みきり", "ニードルガード", "キングシールド", "トーチカ", "ブロッキング", "スレッドトラップ")
         val RECOIL_MOVES = setOf(

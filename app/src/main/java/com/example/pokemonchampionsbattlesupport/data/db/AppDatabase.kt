@@ -68,7 +68,7 @@ abstract class AppDatabase : RoomDatabase() {
         private const val PREF_NAME = "master_db_meta"
         private const val KEY_ASSET_VERSION = "asset_version"
         // pokemon_master.db を更新したらこの番号を +1 する
-        private const val MASTER_DB_ASSET_VERSION = 5
+        private const val MASTER_DB_ASSET_VERSION = 6
 
         @Volatile
         private var instance: AppDatabase? = null
