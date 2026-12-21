@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-20T07:46:16.255269+00:00",
+  "updated_at": "2026-12-21T04:26:44.743723+00:00",
   "format": "6v6_preview_pick3",
-  "total_games": 4406,
-  "effective_games": 3943.6,
+  "total_games": 4562,
+  "effective_games": 4067.6,
   "search_depth": 4,
-  "avg_turns": 10.69,
+  "avg_turns": 10.68,
   "pokemon_stats": [
     {
       "pokemon_id": 100445,
       "name": "ガブリアス(通常)",
-      "games": 1252,
-      "wins": 663,
-      "win_rate": 0.5298,
-      "party_appearances": 2360,
-      "pick_rate": 0.5304,
-      "lead_rate": 0.5681,
+      "games": 1292,
+      "wins": 685,
+      "win_rate": 0.5302,
+      "party_appearances": 2434,
+      "pick_rate": 0.5307,
+      "lead_rate": 0.574,
       "role_stats": {
         "lead_setup": {
-          "games": 744,
-          "win_rate": 0.5225,
-          "lead_rate": 0.71
+          "games": 771,
+          "win_rate": 0.5222,
+          "lead_rate": 0.7134
         },
         "attacker": {
-          "games": 392,
-          "win_rate": 0.5452,
-          "lead_rate": 0.4283
+          "games": 403,
+          "win_rate": 0.5473,
+          "lead_rate": 0.4372
         },
         "sweeper": {
-          "games": 81,
-          "win_rate": 0.5197,
-          "lead_rate": 0.1547
+          "games": 82,
+          "win_rate": 0.5256,
+          "lead_rate": 0.1528
         },
         "cushion": {
           "games": 35,
-          "win_rate": 0.5364,
-          "lead_rate": 0.074
+          "win_rate": 0.5214,
+          "lead_rate": 0.0719
         }
       },
       "top_sets": [
@@ -47,9 +47,9 @@
             "ステルスロック",
             "ドラゴンテール"
           ],
-          "games": 103,
-          "win_rate": 0.5114,
-          "lead_rate": 0.6024
+          "games": 107,
+          "win_rate": 0.5016,
+          "lead_rate": 0.6078
         },
         {
           "role": "lead_setup",
@@ -60,9 +60,9 @@
             "りゅうせいぐん",
             "ステルスロック"
           ],
-          "games": 100,
-          "win_rate": 0.7072,
-          "lead_rate": 0.1857
+          "games": 103,
+          "win_rate": 0.7088,
+          "lead_rate": 0.1979
         },
         {
           "role": "lead_setup",
@@ -73,9 +73,9 @@
             "じしん",
             "ステルスロック"
           ],
-          "games": 68,
-          "win_rate": 0.5396,
-          "lead_rate": 0.9883
+          "games": 73,
+          "win_rate": 0.5437,
+          "lead_rate": 0.9891
         },
         {
           "role": "lead_setup",
@@ -86,36 +86,36 @@
             "ステルスロック",
             "ドラゴンテール"
           ],
-          "games": 58,
-          "win_rate": 0.4186,
-          "lead_rate": 1.0
+          "games": 59,
+          "win_rate": 0.4045,
+          "lead_rate": 0.9832
         }
       ]
     },
     {
       "pokemon_id": 100730,
       "name": "アシレーヌ",
-      "games": 1036,
-      "wins": 630,
-      "win_rate": 0.6077,
-      "party_appearances": 1759,
-      "pick_rate": 0.589,
-      "lead_rate": 0.2228,
+      "games": 1081,
+      "wins": 653,
+      "win_rate": 0.6038,
+      "party_appearances": 1821,
+      "pick_rate": 0.5935,
+      "lead_rate": 0.2212,
       "role_stats": {
         "cushion": {
-          "games": 634,
-          "win_rate": 0.6273,
-          "lead_rate": 0.2133
+          "games": 661,
+          "win_rate": 0.6286,
+          "lead_rate": 0.2135
         },
         "attacker": {
-          "games": 256,
-          "win_rate": 0.5739,
-          "lead_rate": 0.2945
+          "games": 264,
+          "win_rate": 0.5652,
+          "lead_rate": 0.2899
         },
         "sweeper": {
-          "games": 125,
-          "win_rate": 0.6192,
-          "lead_rate": 0.058
+          "games": 134,
+          "win_rate": 0.5955,
+          "lead_rate": 0.0611
         },
         "lead_setup": {
           "games": 22,
@@ -133,9 +133,9 @@
             "アンコール",
             "ムーンフォース"
           ],
-          "games": 145,
-          "win_rate": 0.664,
-          "lead_rate": 0.0125
+          "games": 153,
+          "win_rate": 0.6771,
+          "lead_rate": 0.0117
         },
         {
           "role": "cushion",
@@ -146,9 +146,9 @@
             "アクアジェット",
             "ムーンフォース"
           ],
-          "games": 55,
-          "win_rate": 0.681,
-          "lead_rate": 0.0926
+          "games": 59,
+          "win_rate": 0.6687,
+          "lead_rate": 0.0864
         },
         {
           "role": "cushion",
@@ -159,9 +159,9 @@
             "クイックターン",
             "ムーンフォース"
           ],
-          "games": 54,
-          "win_rate": 0.6571,
-          "lead_rate": 0.5676
+          "games": 58,
+          "win_rate": 0.6808,
+          "lead_rate": 0.5802
         },
         {
           "role": "cushion",
@@ -172,26 +172,26 @@
             "アンコール",
             "ムーンフォース"
           ],
-          "games": 41,
-          "win_rate": 0.696,
-          "lead_rate": 0.0201
+          "games": 43,
+          "win_rate": 0.71,
+          "lead_rate": 0.0192
         }
       ]
     },
     {
       "pokemon_id": 100381,
       "name": "ラティオス(通常)",
-      "games": 1018,
-      "wins": 563,
-      "win_rate": 0.5533,
-      "party_appearances": 1215,
-      "pick_rate": 0.8386,
-      "lead_rate": 0.49,
+      "games": 1058,
+      "wins": 589,
+      "win_rate": 0.5565,
+      "party_appearances": 1257,
+      "pick_rate": 0.842,
+      "lead_rate": 0.4932,
       "role_stats": {
         "attacker": {
-          "games": 990,
-          "win_rate": 0.5545,
-          "lead_rate": 0.491
+          "games": 1029,
+          "win_rate": 0.5583,
+          "lead_rate": 0.4948
         },
         "sweeper": {
           "games": 14,
@@ -199,9 +199,9 @@
           "lead_rate": 0.2507
         },
         "lead_setup": {
-          "games": 11,
-          "win_rate": 0.3242,
-          "lead_rate": 0.7506
+          "games": 12,
+          "win_rate": 0.297,
+          "lead_rate": 0.6878
         },
         "cushion": {
           "games": 3,
@@ -219,9 +219,9 @@
             "マジカルフレイム",
             "ラスターパージ"
           ],
-          "games": 379,
-          "win_rate": 0.6116,
-          "lead_rate": 0.5181
+          "games": 396,
+          "win_rate": 0.6161,
+          "lead_rate": 0.5172
         },
         {
           "role": "attacker",
@@ -232,9 +232,9 @@
             "マジカルフレイム",
             "ラスターパージ"
           ],
-          "games": 17,
-          "win_rate": 0.467,
-          "lead_rate": 0.2077
+          "games": 18,
+          "win_rate": 0.4964,
+          "lead_rate": 0.1963
         },
         {
           "role": "attacker",
@@ -246,8 +246,8 @@
             "ラスターパージ"
           ],
           "games": 17,
-          "win_rate": 0.7334,
-          "lead_rate": 0.6116
+          "win_rate": 0.7488,
+          "lead_rate": 0.6339
         },
         {
           "role": "attacker",
@@ -267,32 +267,32 @@
     {
       "pokemon_id": 100485,
       "name": "ヒードラン(通常)",
-      "games": 1018,
-      "wins": 524,
-      "win_rate": 0.5145,
-      "party_appearances": 1281,
-      "pick_rate": 0.795,
-      "lead_rate": 0.3808,
+      "games": 1052,
+      "wins": 542,
+      "win_rate": 0.5148,
+      "party_appearances": 1320,
+      "pick_rate": 0.7973,
+      "lead_rate": 0.3789,
       "role_stats": {
         "lead_setup": {
-          "games": 636,
-          "win_rate": 0.5339,
-          "lead_rate": 0.4846
+          "games": 659,
+          "win_rate": 0.537,
+          "lead_rate": 0.4807
         },
         "attacker": {
-          "games": 348,
-          "win_rate": 0.4918,
-          "lead_rate": 0.2114
+          "games": 358,
+          "win_rate": 0.4879,
+          "lead_rate": 0.2121
         },
         "cushion": {
-          "games": 27,
+          "games": 26,
           "win_rate": 0.3671,
           "lead_rate": 0.1312
         },
         "sweeper": {
-          "games": 8,
-          "win_rate": 0.4483,
-          "lead_rate": 0.3384
+          "games": 9,
+          "win_rate": 0.3977,
+          "lead_rate": 0.3002
         }
       },
       "top_sets": [
@@ -305,9 +305,9 @@
             "ステルスロック",
             "マグマストーム"
           ],
-          "games": 343,
-          "win_rate": 0.5977,
-          "lead_rate": 0.3813
+          "games": 360,
+          "win_rate": 0.6033,
+          "lead_rate": 0.3768
         },
         {
           "role": "attacker",
@@ -318,9 +318,22 @@
             "マグマストーム",
             "ラスターカノン"
           ],
-          "games": 15,
-          "win_rate": 0.5326,
-          "lead_rate": 0.2287
+          "games": 17,
+          "win_rate": 0.5286,
+          "lead_rate": 0.2018
+        },
+        {
+          "role": "lead_setup",
+          "item": "ふうせん",
+          "moves": [
+            "だいちのちから",
+            "ステルスロック",
+            "パワージェム",
+            "ラスターカノン"
+          ],
+          "games": 10,
+          "win_rate": 0.4608,
+          "lead_rate": 0.638
         },
         {
           "role": "lead_setup",
@@ -334,49 +347,36 @@
           "games": 10,
           "win_rate": 0.4465,
           "lead_rate": 0.7373
-        },
-        {
-          "role": "lead_setup",
-          "item": "ふうせん",
-          "moves": [
-            "だいちのちから",
-            "ふんえん",
-            "ステルスロック",
-            "ラスターカノン"
-          ],
-          "games": 10,
-          "win_rate": 0.3495,
-          "lead_rate": 0.9073
         }
       ]
     },
     {
       "pokemon_id": 101018,
       "name": "ブリジュラス",
-      "games": 981,
-      "wins": 540,
-      "win_rate": 0.5502,
-      "party_appearances": 1180,
-      "pick_rate": 0.8314,
-      "lead_rate": 0.5003,
+      "games": 1011,
+      "wins": 549,
+      "win_rate": 0.5434,
+      "party_appearances": 1220,
+      "pick_rate": 0.8285,
+      "lead_rate": 0.4994,
       "role_stats": {
         "attacker": {
-          "games": 470,
-          "win_rate": 0.6192,
-          "lead_rate": 0.3394
+          "games": 484,
+          "win_rate": 0.612,
+          "lead_rate": 0.3337
         },
         "lead_setup": {
-          "games": 446,
-          "win_rate": 0.5013,
-          "lead_rate": 0.7265
+          "games": 462,
+          "win_rate": 0.4959,
+          "lead_rate": 0.727
         },
         "cushion": {
-          "games": 59,
-          "win_rate": 0.3892,
-          "lead_rate": 0.1188
+          "games": 60,
+          "win_rate": 0.3764,
+          "lead_rate": 0.1314
         },
         "sweeper": {
-          "games": 6,
+          "games": 5,
           "win_rate": 0.3331,
           "lead_rate": 0.0
         }
@@ -391,9 +391,9 @@
             "りゅうせいぐん",
             "ステルスロック"
           ],
-          "games": 63,
-          "win_rate": 0.4675,
-          "lead_rate": 0.7956
+          "games": 66,
+          "win_rate": 0.4544,
+          "lead_rate": 0.7778
         },
         {
           "role": "lead_setup",
@@ -404,9 +404,9 @@
             "りゅうせいぐん",
             "ステルスロック"
           ],
-          "games": 55,
-          "win_rate": 0.3877,
-          "lead_rate": 0.7377
+          "games": 57,
+          "win_rate": 0.3741,
+          "lead_rate": 0.7469
         },
         {
           "role": "attacker",
@@ -418,8 +418,8 @@
             "ラスターカノン"
           ],
           "games": 54,
-          "win_rate": 0.6818,
-          "lead_rate": 0.5769
+          "win_rate": 0.6692,
+          "lead_rate": 0.5663
         },
         {
           "role": "attacker",
@@ -431,38 +431,38 @@
             "ラスターカノン"
           ],
           "games": 41,
-          "win_rate": 0.6468,
-          "lead_rate": 0.2999
+          "win_rate": 0.6312,
+          "lead_rate": 0.2926
         }
       ]
     },
     {
       "pokemon_id": 100149,
       "name": "カイリュー(通常)",
-      "games": 875,
-      "wins": 474,
-      "win_rate": 0.5423,
-      "party_appearances": 1212,
-      "pick_rate": 0.7219,
-      "lead_rate": 0.3227,
+      "games": 909,
+      "wins": 495,
+      "win_rate": 0.5453,
+      "party_appearances": 1254,
+      "pick_rate": 0.7247,
+      "lead_rate": 0.3235,
       "role_stats": {
         "attacker": {
-          "games": 590,
-          "win_rate": 0.5535,
-          "lead_rate": 0.3673
+          "games": 608,
+          "win_rate": 0.5523,
+          "lead_rate": 0.3682
         },
         "cushion": {
-          "games": 240,
-          "win_rate": 0.5238,
-          "lead_rate": 0.1952
+          "games": 254,
+          "win_rate": 0.538,
+          "lead_rate": 0.2026
         },
         "sweeper": {
-          "games": 23,
-          "win_rate": 0.5432,
-          "lead_rate": 0.1906
+          "games": 25,
+          "win_rate": 0.5396,
+          "lead_rate": 0.1752
         },
         "lead_setup": {
-          "games": 23,
+          "games": 22,
           "win_rate": 0.4428,
           "lead_rate": 0.6452
         }
@@ -477,9 +477,9 @@
             "しんそく",
             "りゅうせいぐん"
           ],
-          "games": 43,
-          "win_rate": 0.5736,
-          "lead_rate": 0.166
+          "games": 46,
+          "win_rate": 0.5673,
+          "lead_rate": 0.2375
         },
         {
           "role": "cushion",
@@ -490,9 +490,9 @@
             "はねやすめ",
             "りゅうのはどう"
           ],
-          "games": 41,
-          "win_rate": 0.6044,
-          "lead_rate": 0.0914
+          "games": 43,
+          "win_rate": 0.6229,
+          "lead_rate": 0.1104
         },
         {
           "role": "cushion",
@@ -503,9 +503,9 @@
             "はねやすめ",
             "りゅうせいぐん"
           ],
-          "games": 36,
-          "win_rate": 0.4804,
-          "lead_rate": 0.0518
+          "games": 37,
+          "win_rate": 0.5082,
+          "lead_rate": 0.0491
         },
         {
           "role": "attacker",
@@ -516,31 +516,31 @@
             "りゅうせいぐん",
             "エアスラッシュ"
           ],
-          "games": 30,
-          "win_rate": 0.6839,
-          "lead_rate": 0.0869
+          "games": 34,
+          "win_rate": 0.6622,
+          "lead_rate": 0.0767
         }
       ]
     },
     {
       "pokemon_id": 100902,
       "name": "イダイトウ(オス)",
-      "games": 720,
-      "wins": 361,
-      "win_rate": 0.5008,
-      "party_appearances": 928,
-      "pick_rate": 0.7761,
-      "lead_rate": 0.5574,
+      "games": 749,
+      "wins": 375,
+      "win_rate": 0.5001,
+      "party_appearances": 965,
+      "pick_rate": 0.7762,
+      "lead_rate": 0.5554,
       "role_stats": {
         "attacker": {
-          "games": 530,
-          "win_rate": 0.529,
-          "lead_rate": 0.7021
+          "games": 550,
+          "win_rate": 0.5304,
+          "lead_rate": 0.7011
         },
         "sweeper": {
-          "games": 186,
-          "win_rate": 0.4224,
-          "lead_rate": 0.1391
+          "games": 194,
+          "win_rate": 0.4161,
+          "lead_rate": 0.1371
         },
         "cushion": {
           "games": 4,
@@ -558,9 +558,9 @@
             "ウェーブタックル",
             "クイックターン"
           ],
-          "games": 212,
-          "win_rate": 0.517,
-          "lead_rate": 0.9244
+          "games": 220,
+          "win_rate": 0.5162,
+          "lead_rate": 0.9188
         },
         {
           "role": "sweeper",
@@ -571,8 +571,8 @@
             "アクアジェット",
             "ウェーブタックル"
           ],
-          "games": 56,
-          "win_rate": 0.3133,
+          "games": 63,
+          "win_rate": 0.3053,
           "lead_rate": 0.0
         },
         {
@@ -585,8 +585,8 @@
             "ウェーブタックル"
           ],
           "games": 43,
-          "win_rate": 0.4307,
-          "lead_rate": 0.2938
+          "win_rate": 0.4438,
+          "lead_rate": 0.3101
         },
         {
           "role": "attacker",
@@ -597,36 +597,36 @@
             "ウェーブタックル",
             "クイックターン"
           ],
-          "games": 33,
-          "win_rate": 0.6481,
-          "lead_rate": 0.4563
+          "games": 34,
+          "win_rate": 0.6288,
+          "lead_rate": 0.4725
         }
       ]
     },
     {
       "pokemon_id": 100768,
       "name": "グソクムシャ(通常)",
-      "games": 630,
-      "wins": 379,
-      "win_rate": 0.6017,
-      "party_appearances": 1941,
-      "pick_rate": 0.3245,
-      "lead_rate": 0.1731,
+      "games": 644,
+      "wins": 387,
+      "win_rate": 0.601,
+      "party_appearances": 2002,
+      "pick_rate": 0.3215,
+      "lead_rate": 0.1711,
       "role_stats": {
         "attacker": {
-          "games": 328,
+          "games": 333,
           "win_rate": 0.6269,
-          "lead_rate": 0.2516
+          "lead_rate": 0.2456
         },
         "sweeper": {
-          "games": 262,
-          "win_rate": 0.5805,
-          "lead_rate": 0.0603
+          "games": 268,
+          "win_rate": 0.5781,
+          "lead_rate": 0.0585
         },
         "cushion": {
-          "games": 39,
-          "win_rate": 0.5454,
-          "lead_rate": 0.2522
+          "games": 42,
+          "win_rate": 0.5541,
+          "lead_rate": 0.2818
         },
         "lead_setup": {
           "games": 1,
@@ -644,8 +644,8 @@
             "ふいうち",
             "アイアンヘッド"
           ],
-          "games": 53,
-          "win_rate": 0.6733,
+          "games": 55,
+          "win_rate": 0.673,
           "lead_rate": 0.0
         },
         {
@@ -657,9 +657,9 @@
             "アイアンヘッド",
             "インファイト"
           ],
-          "games": 23,
-          "win_rate": 0.6411,
-          "lead_rate": 0.2705
+          "games": 24,
+          "win_rate": 0.6141,
+          "lead_rate": 0.2591
         },
         {
           "role": "sweeper",
@@ -670,8 +670,8 @@
             "アクアジェット",
             "ドリルライナー"
           ],
-          "games": 22,
-          "win_rate": 0.5179,
+          "games": 23,
+          "win_rate": 0.5387,
           "lead_rate": 0.0
         },
         {
@@ -683,36 +683,36 @@
             "ふいうち",
             "アイアンヘッド"
           ],
-          "games": 20,
-          "win_rate": 0.762,
-          "lead_rate": 0.1793
+          "games": 23,
+          "win_rate": 0.7062,
+          "lead_rate": 0.1559
         }
       ]
     },
     {
       "pokemon_id": 101000,
       "name": "サーフゴー",
-      "games": 624,
-      "wins": 347,
-      "win_rate": 0.5566,
-      "party_appearances": 724,
-      "pick_rate": 0.8621,
-      "lead_rate": 0.2244,
+      "games": 642,
+      "wins": 357,
+      "win_rate": 0.5569,
+      "party_appearances": 748,
+      "pick_rate": 0.8583,
+      "lead_rate": 0.2273,
       "role_stats": {
         "attacker": {
-          "games": 253,
-          "win_rate": 0.5874,
-          "lead_rate": 0.4303
+          "games": 259,
+          "win_rate": 0.5885,
+          "lead_rate": 0.4402
         },
         "sweeper": {
-          "games": 186,
-          "win_rate": 0.5424,
-          "lead_rate": 0.0349
+          "games": 192,
+          "win_rate": 0.5355,
+          "lead_rate": 0.0335
         },
         "cushion": {
-          "games": 170,
-          "win_rate": 0.5448,
-          "lead_rate": 0.0982
+          "games": 176,
+          "win_rate": 0.5515,
+          "lead_rate": 0.0999
         },
         "lead_setup": {
           "games": 15,
@@ -730,9 +730,9 @@
             "ゴールドラッシュ",
             "シャドーボール"
           ],
-          "games": 94,
-          "win_rate": 0.5548,
-          "lead_rate": 0.0652
+          "games": 95,
+          "win_rate": 0.5537,
+          "lead_rate": 0.0743
         },
         {
           "role": "sweeper",
@@ -743,8 +743,8 @@
             "ゴールドラッシュ",
             "シャドーボール"
           ],
-          "games": 68,
-          "win_rate": 0.6235,
+          "games": 71,
+          "win_rate": 0.5972,
           "lead_rate": 0.0
         },
         {
@@ -770,7 +770,7 @@
             "シャドーボール"
           ],
           "games": 28,
-          "win_rate": 0.353,
+          "win_rate": 0.3756,
           "lead_rate": 0.0
         }
       ]
@@ -778,27 +778,27 @@
     {
       "pokemon_id": 100812,
       "name": "ゴリランダー",
-      "games": 599,
-      "wins": 287,
-      "win_rate": 0.4793,
-      "party_appearances": 1031,
-      "pick_rate": 0.5814,
-      "lead_rate": 0.4647,
+      "games": 613,
+      "wins": 296,
+      "win_rate": 0.4823,
+      "party_appearances": 1065,
+      "pick_rate": 0.5758,
+      "lead_rate": 0.4666,
       "role_stats": {
         "attacker": {
-          "games": 292,
-          "win_rate": 0.4466,
-          "lead_rate": 0.6152
+          "games": 299,
+          "win_rate": 0.4565,
+          "lead_rate": 0.6201
         },
         "cushion": {
-          "games": 241,
-          "win_rate": 0.4808,
-          "lead_rate": 0.375
+          "games": 246,
+          "win_rate": 0.4793,
+          "lead_rate": 0.3766
         },
         "sweeper": {
-          "games": 66,
-          "win_rate": 0.6187,
-          "lead_rate": 0.1248
+          "games": 68,
+          "win_rate": 0.6063,
+          "lead_rate": 0.1193
         }
       },
       "top_sets": [
@@ -811,9 +811,9 @@
             "グラススライダー",
             "ドラムアタック"
           ],
-          "games": 168,
-          "win_rate": 0.5028,
-          "lead_rate": 0.337
+          "games": 171,
+          "win_rate": 0.4969,
+          "lead_rate": 0.3409
         },
         {
           "role": "sweeper",
@@ -824,9 +824,9 @@
             "グラススライダー",
             "ドラムアタック"
           ],
-          "games": 35,
-          "win_rate": 0.6161,
-          "lead_rate": 0.1565
+          "games": 37,
+          "win_rate": 0.6098,
+          "lead_rate": 0.1479
         },
         {
           "role": "attacker",
@@ -837,9 +837,9 @@
             "グラススライダー",
             "ドラムアタック"
           ],
-          "games": 27,
-          "win_rate": 0.4263,
-          "lead_rate": 0.6315
+          "games": 28,
+          "win_rate": 0.447,
+          "lead_rate": 0.6447
         },
         {
           "role": "attacker",
@@ -859,27 +859,27 @@
     {
       "pokemon_id": 100130,
       "name": "ギャラドス(通常)",
-      "games": 560,
-      "wins": 247,
-      "win_rate": 0.4419,
-      "party_appearances": 933,
-      "pick_rate": 0.6001,
-      "lead_rate": 0.3106,
+      "games": 579,
+      "wins": 255,
+      "win_rate": 0.4409,
+      "party_appearances": 964,
+      "pick_rate": 0.6007,
+      "lead_rate": 0.3064,
       "role_stats": {
         "sweeper": {
-          "games": 238,
-          "win_rate": 0.4104,
-          "lead_rate": 0.2329
+          "games": 246,
+          "win_rate": 0.4181,
+          "lead_rate": 0.2316
         },
         "attacker": {
-          "games": 231,
-          "win_rate": 0.4782,
-          "lead_rate": 0.4596
+          "games": 241,
+          "win_rate": 0.4669,
+          "lead_rate": 0.4492
         },
         "cushion": {
-          "games": 91,
-          "win_rate": 0.4325,
-          "lead_rate": 0.136
+          "games": 92,
+          "win_rate": 0.4339,
+          "lead_rate": 0.1331
         }
       },
       "top_sets": [
@@ -892,9 +892,9 @@
             "りゅうのまい",
             "パワーウィップ"
           ],
-          "games": 45,
-          "win_rate": 0.3807,
-          "lead_rate": 0.2026
+          "games": 48,
+          "win_rate": 0.3569,
+          "lead_rate": 0.2108
         },
         {
           "role": "cushion",
@@ -905,9 +905,9 @@
             "ゆきなだれ",
             "パワーウィップ"
           ],
-          "games": 23,
-          "win_rate": 0.3522,
-          "lead_rate": 0.0383
+          "games": 24,
+          "win_rate": 0.3374,
+          "lead_rate": 0.0366
         },
         {
           "role": "sweeper",
@@ -918,9 +918,9 @@
             "たきのぼり",
             "りゅうのまい"
           ],
-          "games": 18,
-          "win_rate": 0.5105,
-          "lead_rate": 0.3864
+          "games": 19,
+          "win_rate": 0.5363,
+          "lead_rate": 0.366
         },
         {
           "role": "attacker",
@@ -940,17 +940,17 @@
     {
       "pokemon_id": 100450,
       "name": "カバルドン",
-      "games": 536,
-      "wins": 258,
-      "win_rate": 0.4821,
-      "party_appearances": 945,
-      "pick_rate": 0.5666,
-      "lead_rate": 0.8688,
+      "games": 551,
+      "wins": 263,
+      "win_rate": 0.4773,
+      "party_appearances": 976,
+      "pick_rate": 0.565,
+      "lead_rate": 0.8627,
       "role_stats": {
         "lead_setup": {
-          "games": 525,
-          "win_rate": 0.4797,
-          "lead_rate": 0.8814
+          "games": 541,
+          "win_rate": 0.4749,
+          "lead_rate": 0.8747
         },
         "cushion": {
           "games": 9,
@@ -973,9 +973,9 @@
             "ふきとばし",
             "ステルスロック"
           ],
-          "games": 187,
-          "win_rate": 0.4621,
-          "lead_rate": 0.9414
+          "games": 192,
+          "win_rate": 0.4477,
+          "lead_rate": 0.9328
         },
         {
           "role": "lead_setup",
@@ -986,9 +986,9 @@
             "なまける",
             "ステルスロック"
           ],
-          "games": 44,
-          "win_rate": 0.4765,
-          "lead_rate": 0.8788
+          "games": 45,
+          "win_rate": 0.4659,
+          "lead_rate": 0.8815
         },
         {
           "role": "lead_setup",
@@ -999,9 +999,9 @@
             "じしん",
             "なまける"
           ],
-          "games": 34,
-          "win_rate": 0.5202,
-          "lead_rate": 0.722
+          "games": 36,
+          "win_rate": 0.4916,
+          "lead_rate": 0.6823
         },
         {
           "role": "lead_setup",
@@ -1012,8 +1012,8 @@
             "なまける",
             "ステルスロック"
           ],
-          "games": 27,
-          "win_rate": 0.5688,
+          "games": 28,
+          "win_rate": 0.5844,
           "lead_rate": 1.0
         }
       ]
@@ -1021,27 +1021,27 @@
     {
       "pokemon_id": 100006,
       "name": "リザードン(通常)",
-      "games": 510,
-      "wins": 257,
-      "win_rate": 0.5038,
-      "party_appearances": 1069,
-      "pick_rate": 0.4768,
-      "lead_rate": 0.1464,
+      "games": 530,
+      "wins": 269,
+      "win_rate": 0.5074,
+      "party_appearances": 1106,
+      "pick_rate": 0.4791,
+      "lead_rate": 0.1436,
       "role_stats": {
         "attacker": {
-          "games": 248,
-          "win_rate": 0.4914,
-          "lead_rate": 0.1963
+          "games": 257,
+          "win_rate": 0.5015,
+          "lead_rate": 0.1957
         },
         "sweeper": {
-          "games": 142,
-          "win_rate": 0.4922,
-          "lead_rate": 0.045
+          "games": 148,
+          "win_rate": 0.4892,
+          "lead_rate": 0.0429
         },
         "cushion": {
-          "games": 119,
-          "win_rate": 0.5434,
-          "lead_rate": 0.1638
+          "games": 124,
+          "win_rate": 0.5413,
+          "lead_rate": 0.1559
         }
       },
       "top_sets": [
@@ -1054,9 +1054,9 @@
             "ソーラービーム",
             "ニトロチャージ"
           ],
-          "games": 49,
-          "win_rate": 0.6301,
-          "lead_rate": 0.2771
+          "games": 51,
+          "win_rate": 0.625,
+          "lead_rate": 0.2859
         },
         {
           "role": "sweeper",
@@ -1068,8 +1068,8 @@
             "フレアドライブ"
           ],
           "games": 36,
-          "win_rate": 0.5278,
-          "lead_rate": 0.0269
+          "win_rate": 0.5133,
+          "lead_rate": 0.0262
         },
         {
           "role": "cushion",
@@ -1080,8 +1080,8 @@
             "りゅうのはどう",
             "ソーラービーム"
           ],
-          "games": 31,
-          "win_rate": 0.8229,
+          "games": 33,
+          "win_rate": 0.8033,
           "lead_rate": 0.0
         },
         {
@@ -1093,36 +1093,122 @@
             "ニトロチャージ",
             "フレアドライブ"
           ],
-          "games": 29,
+          "games": 28,
           "win_rate": 0.6872,
           "lead_rate": 0.0308
         }
       ]
     },
     {
-      "pokemon_id": 100476,
-      "name": "メタグロス",
-      "games": 470,
-      "wins": 267,
-      "win_rate": 0.567,
-      "party_appearances": 873,
-      "pick_rate": 0.5387,
-      "lead_rate": 0.1296,
+      "pokemon_id": 100373,
+      "name": "ボーマンダ(通常)",
+      "games": 486,
+      "wins": 218,
+      "win_rate": 0.4472,
+      "party_appearances": 1254,
+      "pick_rate": 0.3879,
+      "lead_rate": 0.2226,
       "role_stats": {
-        "attacker": {
-          "games": 326,
-          "win_rate": 0.5752,
-          "lead_rate": 0.1509
-        },
         "sweeper": {
-          "games": 139,
-          "win_rate": 0.5402,
-          "lead_rate": 0.0647
+          "games": 284,
+          "win_rate": 0.4196,
+          "lead_rate": 0.1663
+        },
+        "cushion": {
+          "games": 121,
+          "win_rate": 0.5443,
+          "lead_rate": 0.3062
+        },
+        "attacker": {
+          "games": 78,
+          "win_rate": 0.4029,
+          "lead_rate": 0.2708
         },
         "lead_setup": {
-          "games": 4,
-          "win_rate": 0.7992,
-          "lead_rate": 0.5938
+          "games": 3,
+          "win_rate": 0.3067,
+          "lead_rate": 1.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "cushion",
+          "item": "ボーマンダナイト",
+          "moves": [
+            "かえんほうしゃ",
+            "はねやすめ",
+            "りゅうせいぐん",
+            "ハイパーボイス"
+          ],
+          "games": 34,
+          "win_rate": 0.397,
+          "lead_rate": 0.3343
+        },
+        {
+          "role": "sweeper",
+          "item": "ボーマンダナイト",
+          "moves": [
+            "すてみタックル",
+            "だいもんじ",
+            "りゅうせいぐん",
+            "りゅうのまい"
+          ],
+          "games": 27,
+          "win_rate": 0.364,
+          "lead_rate": 0.1647
+        },
+        {
+          "role": "cushion",
+          "item": "ボーマンダナイト",
+          "moves": [
+            "かえんほうしゃ",
+            "すてみタックル",
+            "はねやすめ",
+            "りゅうせいぐん"
+          ],
+          "games": 27,
+          "win_rate": 0.6418,
+          "lead_rate": 0.1905
+        },
+        {
+          "role": "sweeper",
+          "item": "ボーマンダナイト",
+          "moves": [
+            "じしん",
+            "すてみタックル",
+            "だいもんじ",
+            "りゅうのまい"
+          ],
+          "games": 16,
+          "win_rate": 0.4995,
+          "lead_rate": 0.2292
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100476,
+      "name": "メタグロス",
+      "games": 485,
+      "wins": 274,
+      "win_rate": 0.5654,
+      "party_appearances": 900,
+      "pick_rate": 0.5395,
+      "lead_rate": 0.1348,
+      "role_stats": {
+        "attacker": {
+          "games": 337,
+          "win_rate": 0.5797,
+          "lead_rate": 0.1569
+        },
+        "sweeper": {
+          "games": 143,
+          "win_rate": 0.5284,
+          "lead_rate": 0.0624
+        },
+        "lead_setup": {
+          "games": 5,
+          "win_rate": 0.6525,
+          "lead_rate": 0.6684
         }
       },
       "top_sets": [
@@ -1148,8 +1234,8 @@
             "サイコファング",
             "ボディプレス"
           ],
-          "games": 22,
-          "win_rate": 0.7238,
+          "games": 23,
+          "win_rate": 0.6928,
           "lead_rate": 0.0
         },
         {
@@ -1161,130 +1247,44 @@
             "バレットパンチ",
             "ボディプレス"
           ],
-          "games": 14,
-          "win_rate": 0.5039,
+          "games": 15,
+          "win_rate": 0.4707,
           "lead_rate": 0.0
         },
         {
           "role": "attacker",
           "item": "メタグロスナイト",
           "moves": [
-            "くさむすび",
-            "じしん",
+            "かみなりパンチ",
+            "アームハンマー",
             "サイコファング",
             "バレットパンチ"
           ],
           "games": 13,
-          "win_rate": 0.9319,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100373,
-      "name": "ボーマンダ(通常)",
-      "games": 469,
-      "wins": 210,
-      "win_rate": 0.4481,
-      "party_appearances": 1225,
-      "pick_rate": 0.3831,
-      "lead_rate": 0.2219,
-      "role_stats": {
-        "sweeper": {
-          "games": 270,
-          "win_rate": 0.4201,
-          "lead_rate": 0.1582
-        },
-        "cushion": {
-          "games": 122,
-          "win_rate": 0.5443,
-          "lead_rate": 0.3062
-        },
-        "attacker": {
-          "games": 75,
-          "win_rate": 0.3977,
-          "lead_rate": 0.2852
-        },
-        "lead_setup": {
-          "games": 3,
-          "win_rate": 0.3067,
-          "lead_rate": 1.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "cushion",
-          "item": "ボーマンダナイト",
-          "moves": [
-            "かえんほうしゃ",
-            "はねやすめ",
-            "りゅうせいぐん",
-            "ハイパーボイス"
-          ],
-          "games": 34,
-          "win_rate": 0.397,
-          "lead_rate": 0.3343
-        },
-        {
-          "role": "cushion",
-          "item": "ボーマンダナイト",
-          "moves": [
-            "かえんほうしゃ",
-            "すてみタックル",
-            "はねやすめ",
-            "りゅうせいぐん"
-          ],
-          "games": 27,
-          "win_rate": 0.6418,
-          "lead_rate": 0.1905
-        },
-        {
-          "role": "sweeper",
-          "item": "ボーマンダナイト",
-          "moves": [
-            "すてみタックル",
-            "だいもんじ",
-            "りゅうせいぐん",
-            "りゅうのまい"
-          ],
-          "games": 25,
-          "win_rate": 0.3677,
-          "lead_rate": 0.1849
-        },
-        {
-          "role": "sweeper",
-          "item": "ボーマンダナイト",
-          "moves": [
-            "あばれる",
-            "じしん",
-            "みがわり",
-            "りゅうのまい"
-          ],
-          "games": 16,
-          "win_rate": 0.659,
-          "lead_rate": 0.1231
+          "win_rate": 0.6423,
+          "lead_rate": 0.0706
         }
       ]
     },
     {
       "pokemon_id": 100998,
       "name": "セグレイブ(通常)",
-      "games": 437,
-      "wins": 227,
-      "win_rate": 0.5197,
-      "party_appearances": 785,
-      "pick_rate": 0.5562,
-      "lead_rate": 0.3235,
+      "games": 456,
+      "wins": 235,
+      "win_rate": 0.5155,
+      "party_appearances": 820,
+      "pick_rate": 0.5565,
+      "lead_rate": 0.3204,
       "role_stats": {
         "attacker": {
-          "games": 244,
-          "win_rate": 0.5163,
-          "lead_rate": 0.3934
+          "games": 257,
+          "win_rate": 0.5095,
+          "lead_rate": 0.39
         },
         "sweeper": {
-          "games": 193,
-          "win_rate": 0.5241,
-          "lead_rate": 0.2351
+          "games": 199,
+          "win_rate": 0.5231,
+          "lead_rate": 0.2308
         }
       },
       "top_sets": [
@@ -1310,22 +1310,9 @@
             "つららおとし",
             "つるぎのまい"
           ],
-          "games": 24,
-          "win_rate": 0.5621,
-          "lead_rate": 0.4411
-        },
-        {
-          "role": "sweeper",
-          "item": "セグレイブナイト",
-          "moves": [
-            "こおりのつぶて",
-            "じしん",
-            "つららおとし",
-            "つるぎのまい"
-          ],
-          "games": 22,
-          "win_rate": 0.4122,
-          "lead_rate": 0.1344
+          "games": 25,
+          "win_rate": 0.5398,
+          "lead_rate": 0.4632
         },
         {
           "role": "attacker",
@@ -1336,36 +1323,49 @@
             "じしん",
             "つららおとし"
           ],
-          "games": 21,
-          "win_rate": 0.4869,
-          "lead_rate": 0.419
+          "games": 24,
+          "win_rate": 0.4261,
+          "lead_rate": 0.4085
+        },
+        {
+          "role": "sweeper",
+          "item": "セグレイブナイト",
+          "moves": [
+            "こおりのつぶて",
+            "じしん",
+            "つららおとし",
+            "つるぎのまい"
+          ],
+          "games": 24,
+          "win_rate": 0.4618,
+          "lead_rate": 0.1231
         }
       ]
     },
     {
       "pokemon_id": 100778,
       "name": "ミミッキュ",
-      "games": 432,
-      "wins": 227,
-      "win_rate": 0.5249,
-      "party_appearances": 1009,
-      "pick_rate": 0.4282,
-      "lead_rate": 0.162,
+      "games": 453,
+      "wins": 242,
+      "win_rate": 0.5335,
+      "party_appearances": 1047,
+      "pick_rate": 0.4332,
+      "lead_rate": 0.1618,
       "role_stats": {
         "sweeper": {
-          "games": 299,
-          "win_rate": 0.5217,
-          "lead_rate": 0.0478
+          "games": 317,
+          "win_rate": 0.5329,
+          "lead_rate": 0.0479
         },
         "lead_setup": {
-          "games": 94,
-          "win_rate": 0.539,
-          "lead_rate": 0.4857
+          "games": 96,
+          "win_rate": 0.543,
+          "lead_rate": 0.5017
         },
         "attacker": {
-          "games": 36,
-          "win_rate": 0.5558,
-          "lead_rate": 0.2803
+          "games": 38,
+          "win_rate": 0.5529,
+          "lead_rate": 0.2656
         },
         "cushion": {
           "games": 3,
@@ -1383,9 +1383,9 @@
             "つるぎのまい",
             "シャドークロー"
           ],
-          "games": 79,
-          "win_rate": 0.6506,
-          "lead_rate": 0.0774
+          "games": 83,
+          "win_rate": 0.6596,
+          "lead_rate": 0.0728
         },
         {
           "role": "sweeper",
@@ -1396,9 +1396,9 @@
             "つるぎのまい",
             "ウッドハンマー"
           ],
-          "games": 58,
-          "win_rate": 0.594,
-          "lead_rate": 0.0474
+          "games": 66,
+          "win_rate": 0.613,
+          "lead_rate": 0.0416
         },
         {
           "role": "sweeper",
@@ -1409,9 +1409,9 @@
             "つるぎのまい",
             "のろい"
           ],
-          "games": 23,
-          "win_rate": 0.4347,
-          "lead_rate": 0.0375
+          "games": 25,
+          "win_rate": 0.4797,
+          "lead_rate": 0.0345
         },
         {
           "role": "lead_setup",
@@ -1423,30 +1423,30 @@
             "トリックルーム"
           ],
           "games": 20,
-          "win_rate": 0.5107,
-          "lead_rate": 0.672
+          "win_rate": 0.5346,
+          "lead_rate": 0.688
         }
       ]
     },
     {
       "pokemon_id": 100448,
       "name": "ルカリオ(通常)",
-      "games": 425,
-      "wins": 187,
-      "win_rate": 0.4391,
-      "party_appearances": 1170,
-      "pick_rate": 0.3636,
-      "lead_rate": 0.0616,
+      "games": 436,
+      "wins": 193,
+      "win_rate": 0.4433,
+      "party_appearances": 1204,
+      "pick_rate": 0.3623,
+      "lead_rate": 0.0619,
       "role_stats": {
         "attacker": {
-          "games": 246,
-          "win_rate": 0.4509,
-          "lead_rate": 0.0802
+          "games": 254,
+          "win_rate": 0.4568,
+          "lead_rate": 0.081
         },
         "sweeper": {
-          "games": 180,
-          "win_rate": 0.4229,
-          "lead_rate": 0.036
+          "games": 182,
+          "win_rate": 0.4246,
+          "lead_rate": 0.0352
         }
       },
       "top_sets": [
@@ -1459,9 +1459,9 @@
             "てっていこうせん",
             "はどうだん"
           ],
-          "games": 53,
-          "win_rate": 0.5147,
-          "lead_rate": 0.0336
+          "games": 56,
+          "win_rate": 0.505,
+          "lead_rate": 0.0318
         },
         {
           "role": "sweeper",
@@ -1485,8 +1485,8 @@
             "はどうだん",
             "わるだくみ"
           ],
-          "games": 18,
-          "win_rate": 0.5616,
+          "games": 19,
+          "win_rate": 0.5852,
           "lead_rate": 0.0
         },
         {
@@ -1498,8 +1498,8 @@
             "はどうだん",
             "ラスターカノン"
           ],
-          "games": 10,
-          "win_rate": 0.7297,
+          "games": 12,
+          "win_rate": 0.7746,
           "lead_rate": 0.0
         }
       ]
@@ -1507,17 +1507,17 @@
     {
       "pokemon_id": 100658,
       "name": "ゲッコウガ(通常)",
-      "games": 409,
-      "wins": 182,
-      "win_rate": 0.4436,
-      "party_appearances": 817,
-      "pick_rate": 0.5008,
-      "lead_rate": 0.1936,
+      "games": 420,
+      "wins": 186,
+      "win_rate": 0.4431,
+      "party_appearances": 846,
+      "pick_rate": 0.4967,
+      "lead_rate": 0.1871,
       "role_stats": {
         "attacker": {
-          "games": 372,
-          "win_rate": 0.4438,
-          "lead_rate": 0.1621
+          "games": 383,
+          "win_rate": 0.4432,
+          "lead_rate": 0.1562
         },
         "lead_setup": {
           "games": 36,
@@ -1540,9 +1540,9 @@
             "れいとうビーム",
             "ヘドロウェーブ"
           ],
-          "games": 26,
-          "win_rate": 0.347,
-          "lead_rate": 0.1682
+          "games": 27,
+          "win_rate": 0.334,
+          "lead_rate": 0.1619
         },
         {
           "role": "attacker",
@@ -1554,8 +1554,8 @@
             "ヘドロウェーブ"
           ],
           "games": 22,
-          "win_rate": 0.6292,
-          "lead_rate": 0.1255
+          "win_rate": 0.6458,
+          "lead_rate": 0.1199
         },
         {
           "role": "attacker",
@@ -1580,7 +1580,7 @@
             "れいとうビーム"
           ],
           "games": 14,
-          "win_rate": 0.4683,
+          "win_rate": 0.436,
           "lead_rate": 0.0
         }
       ]
@@ -1588,32 +1588,32 @@
     {
       "pokemon_id": 100260,
       "name": "ラグラージ(通常)",
-      "games": 388,
-      "wins": 201,
-      "win_rate": 0.5187,
-      "party_appearances": 627,
-      "pick_rate": 0.6189,
-      "lead_rate": 0.4832,
+      "games": 393,
+      "wins": 204,
+      "win_rate": 0.5183,
+      "party_appearances": 645,
+      "pick_rate": 0.6092,
+      "lead_rate": 0.4811,
       "role_stats": {
         "lead_setup": {
-          "games": 176,
-          "win_rate": 0.4847,
-          "lead_rate": 0.7602
+          "games": 177,
+          "win_rate": 0.4905,
+          "lead_rate": 0.7573
         },
         "attacker": {
-          "games": 126,
-          "win_rate": 0.5541,
-          "lead_rate": 0.2835
+          "games": 129,
+          "win_rate": 0.5525,
+          "lead_rate": 0.2824
         },
         "sweeper": {
-          "games": 53,
+          "games": 52,
           "win_rate": 0.5391,
           "lead_rate": 0.0323
         },
         "cushion": {
-          "games": 34,
-          "win_rate": 0.5318,
-          "lead_rate": 0.4851
+          "games": 36,
+          "win_rate": 0.5021,
+          "lead_rate": 0.486
         }
       },
       "top_sets": [
@@ -1626,9 +1626,9 @@
             "ウェーブタックル",
             "クイックターン"
           ],
-          "games": 61,
-          "win_rate": 0.6072,
-          "lead_rate": 0.2114
+          "games": 64,
+          "win_rate": 0.5944,
+          "lead_rate": 0.2172
         },
         {
           "role": "sweeper",
@@ -1674,22 +1674,22 @@
     {
       "pokemon_id": 100670,
       "name": "フラエッテ(えいえんのはな)",
-      "games": 376,
-      "wins": 197,
-      "win_rate": 0.5252,
-      "party_appearances": 741,
-      "pick_rate": 0.5077,
-      "lead_rate": 0.2073,
+      "games": 380,
+      "wins": 199,
+      "win_rate": 0.5234,
+      "party_appearances": 753,
+      "pick_rate": 0.5048,
+      "lead_rate": 0.2035,
       "role_stats": {
         "sweeper": {
-          "games": 277,
-          "win_rate": 0.5217,
-          "lead_rate": 0.1003
+          "games": 281,
+          "win_rate": 0.5213,
+          "lead_rate": 0.0982
         },
         "attacker": {
-          "games": 58,
-          "win_rate": 0.5424,
-          "lead_rate": 0.784
+          "games": 59,
+          "win_rate": 0.5332,
+          "lead_rate": 0.7707
         },
         "cushion": {
           "games": 39,
@@ -1712,9 +1712,9 @@
             "ドレインキッス",
             "ムーンフォース"
           ],
-          "games": 29,
-          "win_rate": 0.6154,
-          "lead_rate": 0.0627
+          "games": 31,
+          "win_rate": 0.608,
+          "lead_rate": 0.0587
         },
         {
           "role": "sweeper",
@@ -1725,9 +1725,9 @@
             "ドレインキッス",
             "ムーンフォース"
           ],
-          "games": 27,
-          "win_rate": 0.4786,
-          "lead_rate": 0.1641
+          "games": 28,
+          "win_rate": 0.4972,
+          "lead_rate": 0.1583
         },
         {
           "role": "sweeper",
@@ -1760,21 +1760,21 @@
     {
       "pokemon_id": 100823,
       "name": "アーマーガア",
-      "games": 348,
-      "wins": 158,
-      "win_rate": 0.4539,
-      "party_appearances": 638,
-      "pick_rate": 0.5451,
-      "lead_rate": 0.1016,
+      "games": 362,
+      "wins": 166,
+      "win_rate": 0.4602,
+      "party_appearances": 664,
+      "pick_rate": 0.5445,
+      "lead_rate": 0.1023,
       "role_stats": {
         "cushion": {
-          "games": 338,
-          "win_rate": 0.4606,
-          "lead_rate": 0.0989
+          "games": 352,
+          "win_rate": 0.4681,
+          "lead_rate": 0.1001
         },
         "sweeper": {
-          "games": 7,
-          "win_rate": 0.1514,
+          "games": 8,
+          "win_rate": 0.1314,
           "lead_rate": 0.0
         },
         "attacker": {
@@ -1798,7 +1798,7 @@
             "はねやすめ",
             "ボディプレス"
           ],
-          "games": 49,
+          "games": 48,
           "win_rate": 0.4134,
           "lead_rate": 0.0529
         },
@@ -1811,9 +1811,9 @@
             "はねやすめ",
             "ブレイブバード"
           ],
-          "games": 35,
-          "win_rate": 0.5209,
-          "lead_rate": 0.2076
+          "games": 37,
+          "win_rate": 0.5198,
+          "lead_rate": 0.2234
         },
         {
           "role": "cushion",
@@ -1824,9 +1824,9 @@
             "はねやすめ",
             "アイアンヘッド"
           ],
-          "games": 25,
-          "win_rate": 0.3833,
-          "lead_rate": 0.107
+          "games": 27,
+          "win_rate": 0.3921,
+          "lead_rate": 0.136
         },
         {
           "role": "cushion",
@@ -1837,36 +1837,36 @@
             "はねやすめ",
             "ブレイブバード"
           ],
-          "games": 21,
-          "win_rate": 0.6131,
-          "lead_rate": 0.0863
+          "games": 23,
+          "win_rate": 0.6472,
+          "lead_rate": 0.0787
         }
       ]
     },
     {
       "pokemon_id": 100248,
       "name": "バンギラス(通常)",
-      "games": 343,
-      "wins": 154,
-      "win_rate": 0.448,
-      "party_appearances": 650,
-      "pick_rate": 0.5271,
-      "lead_rate": 0.3694,
+      "games": 353,
+      "wins": 160,
+      "win_rate": 0.4542,
+      "party_appearances": 671,
+      "pick_rate": 0.5261,
+      "lead_rate": 0.3756,
       "role_stats": {
         "attacker": {
-          "games": 226,
-          "win_rate": 0.4565,
-          "lead_rate": 0.3125
+          "games": 235,
+          "win_rate": 0.4606,
+          "lead_rate": 0.3276
         },
         "lead_setup": {
-          "games": 66,
-          "win_rate": 0.4495,
-          "lead_rate": 0.6931
+          "games": 67,
+          "win_rate": 0.4576,
+          "lead_rate": 0.6828
         },
         "sweeper": {
-          "games": 32,
-          "win_rate": 0.4482,
-          "lead_rate": 0.1947
+          "games": 33,
+          "win_rate": 0.4648,
+          "lead_rate": 0.1888
         },
         "cushion": {
           "games": 18,
@@ -1910,9 +1910,9 @@
             "れいとうパンチ",
             "ステルスロック"
           ],
-          "games": 8,
-          "win_rate": 0.341,
-          "lead_rate": 0.6874
+          "games": 9,
+          "win_rate": 0.4157,
+          "lead_rate": 0.6094
         },
         {
           "role": "sweeper",
@@ -1923,36 +1923,107 @@
             "れいとうパンチ",
             "ストーンエッジ"
           ],
-          "games": 6,
-          "win_rate": 0.5671,
-          "lead_rate": 0.2743
+          "games": 7,
+          "win_rate": 0.6254,
+          "lead_rate": 0.2373
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100815,
+      "name": "エースバーン",
+      "games": 351,
+      "wins": 179,
+      "win_rate": 0.5096,
+      "party_appearances": 455,
+      "pick_rate": 0.7711,
+      "lead_rate": 0.4612,
+      "role_stats": {
+        "attacker": {
+          "games": 351,
+          "win_rate": 0.5096,
+          "lead_rate": 0.4612
+        }
+      },
+      "top_sets": [
+        {
+          "role": "attacker",
+          "item": "きあいのタスキ",
+          "moves": [
+            "かえんボール",
+            "とびひざげり",
+            "ふいうち",
+            "ダストシュート"
+          ],
+          "games": 50,
+          "win_rate": 0.4132,
+          "lead_rate": 0.4502
+        },
+        {
+          "role": "attacker",
+          "item": "こうかくレンズ",
+          "moves": [
+            "かえんボール",
+            "とびひざげり",
+            "ふいうち",
+            "ダストシュート"
+          ],
+          "games": 36,
+          "win_rate": 0.5982,
+          "lead_rate": 0.1989
+        },
+        {
+          "role": "attacker",
+          "item": "こうかくレンズ",
+          "moves": [
+            "おにび",
+            "かえんボール",
+            "とびひざげり",
+            "ダストシュート"
+          ],
+          "games": 23,
+          "win_rate": 0.3129,
+          "lead_rate": 0.1125
+        },
+        {
+          "role": "attacker",
+          "item": "こだわりハチマキ",
+          "moves": [
+            "かえんボール",
+            "とびひざげり",
+            "ふいうち",
+            "ダストシュート"
+          ],
+          "games": 21,
+          "win_rate": 0.6115,
+          "lead_rate": 0.4286
         }
       ]
     },
     {
       "pokemon_id": 100257,
       "name": "バシャーモ(通常)",
-      "games": 343,
-      "wins": 143,
-      "win_rate": 0.4169,
-      "party_appearances": 679,
-      "pick_rate": 0.5047,
-      "lead_rate": 0.1753,
+      "games": 348,
+      "wins": 144,
+      "win_rate": 0.4131,
+      "party_appearances": 704,
+      "pick_rate": 0.4939,
+      "lead_rate": 0.1742,
       "role_stats": {
         "attacker": {
-          "games": 246,
-          "win_rate": 0.4383,
-          "lead_rate": 0.2145
+          "games": 251,
+          "win_rate": 0.4341,
+          "lead_rate": 0.2125
         },
         "sweeper": {
-          "games": 78,
+          "games": 77,
           "win_rate": 0.4039,
           "lead_rate": 0.07
         },
         "cushion": {
           "games": 19,
-          "win_rate": 0.1878,
-          "lead_rate": 0.0966
+          "win_rate": 0.1781,
+          "lead_rate": 0.0916
         }
       },
       "top_sets": [
@@ -1966,8 +2037,8 @@
             "フレアドライブ"
           ],
           "games": 19,
-          "win_rate": 0.1878,
-          "lead_rate": 0.0966
+          "win_rate": 0.1781,
+          "lead_rate": 0.0916
         },
         {
           "role": "attacker",
@@ -1978,8 +2049,8 @@
             "みきり",
             "ストーンエッジ"
           ],
-          "games": 12,
-          "win_rate": 0.453,
+          "games": 13,
+          "win_rate": 0.4962,
           "lead_rate": 0.0
         },
         {
@@ -1991,8 +2062,8 @@
             "インファイト",
             "フレアドライブ"
           ],
-          "games": 12,
-          "win_rate": 0.4554,
+          "games": 13,
+          "win_rate": 0.4193,
           "lead_rate": 0.0
         },
         {
@@ -2011,100 +2082,29 @@
       ]
     },
     {
-      "pokemon_id": 100815,
-      "name": "エースバーン",
-      "games": 341,
-      "wins": 177,
-      "win_rate": 0.5203,
-      "party_appearances": 439,
-      "pick_rate": 0.7749,
-      "lead_rate": 0.4583,
-      "role_stats": {
-        "attacker": {
-          "games": 341,
-          "win_rate": 0.5203,
-          "lead_rate": 0.4583
-        }
-      },
-      "top_sets": [
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "かえんボール",
-            "とびひざげり",
-            "ふいうち",
-            "ダストシュート"
-          ],
-          "games": 48,
-          "win_rate": 0.4097,
-          "lead_rate": 0.4481
-        },
-        {
-          "role": "attacker",
-          "item": "こうかくレンズ",
-          "moves": [
-            "かえんボール",
-            "とびひざげり",
-            "ふいうち",
-            "ダストシュート"
-          ],
-          "games": 34,
-          "win_rate": 0.604,
-          "lead_rate": 0.1812
-        },
-        {
-          "role": "attacker",
-          "item": "こうかくレンズ",
-          "moves": [
-            "おにび",
-            "かえんボール",
-            "とびひざげり",
-            "ダストシュート"
-          ],
-          "games": 22,
-          "win_rate": 0.327,
-          "lead_rate": 0.1176
-        },
-        {
-          "role": "attacker",
-          "item": "こだわりハチマキ",
-          "moves": [
-            "かえんボール",
-            "とびひざげり",
-            "ふいうち",
-            "ダストシュート"
-          ],
-          "games": 20,
-          "win_rate": 0.6425,
-          "lead_rate": 0.4503
-        }
-      ]
-    },
-    {
       "pokemon_id": 100380,
       "name": "ラティアス(通常)",
-      "games": 311,
-      "wins": 130,
-      "win_rate": 0.4186,
-      "party_appearances": 655,
-      "pick_rate": 0.4744,
-      "lead_rate": 0.152,
+      "games": 321,
+      "wins": 134,
+      "win_rate": 0.4172,
+      "party_appearances": 671,
+      "pick_rate": 0.4789,
+      "lead_rate": 0.1489,
       "role_stats": {
         "sweeper": {
-          "games": 115,
-          "win_rate": 0.4076,
-          "lead_rate": 0.0616
+          "games": 121,
+          "win_rate": 0.4089,
+          "lead_rate": 0.0663
         },
         "attacker": {
-          "games": 99,
-          "win_rate": 0.4322,
-          "lead_rate": 0.2435
+          "games": 100,
+          "win_rate": 0.4236,
+          "lead_rate": 0.2386
         },
         "cushion": {
-          "games": 86,
-          "win_rate": 0.4291,
-          "lead_rate": 0.1018
+          "games": 89,
+          "win_rate": 0.4323,
+          "lead_rate": 0.0973
         },
         "lead_setup": {
           "games": 11,
@@ -2123,7 +2123,20 @@
             "ミストボール"
           ],
           "games": 6,
-          "win_rate": 0.3291,
+          "win_rate": 0.2784,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "sweeper",
+          "item": "ラティアスナイト",
+          "moves": [
+            "じこさいせい",
+            "めいそう",
+            "マジカルフレイム",
+            "ミストボール"
+          ],
+          "games": 4,
+          "win_rate": 0.4765,
           "lead_rate": 0.0
         },
         {
@@ -2143,53 +2156,40 @@
           "role": "sweeper",
           "item": "ラティアスナイト",
           "moves": [
-            "じこさいせい",
             "めいそう",
+            "りゅうせいぐん",
             "マジカルフレイム",
             "ミストボール"
           ],
-          "games": 3,
-          "win_rate": 0.6462,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "sweeper",
-          "item": "ラティアスナイト",
-          "moves": [
-            "じこさいせい",
-            "めいそう",
-            "りゅうせいぐん",
-            "ミストボール"
-          ],
-          "games": 3,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
+          "games": 4,
+          "win_rate": 0.7672,
+          "lead_rate": 0.2782
         }
       ]
     },
     {
       "pokemon_id": 100970,
       "name": "キラフロル(通常)",
-      "games": 299,
-      "wins": 142,
-      "win_rate": 0.4762,
-      "party_appearances": 663,
-      "pick_rate": 0.4514,
-      "lead_rate": 0.4749,
+      "games": 310,
+      "wins": 146,
+      "win_rate": 0.4724,
+      "party_appearances": 687,
+      "pick_rate": 0.4506,
+      "lead_rate": 0.4743,
       "role_stats": {
         "lead_setup": {
-          "games": 175,
-          "win_rate": 0.4346,
-          "lead_rate": 0.644
+          "games": 179,
+          "win_rate": 0.4281,
+          "lead_rate": 0.6483
         },
         "attacker": {
-          "games": 119,
-          "win_rate": 0.5403,
-          "lead_rate": 0.244
+          "games": 125,
+          "win_rate": 0.5421,
+          "lead_rate": 0.2463
         },
         "cushion": {
-          "games": 4,
-          "win_rate": 0.2538,
+          "games": 5,
+          "win_rate": 0.1985,
           "lead_rate": 0.0
         },
         "sweeper": {
@@ -2208,9 +2208,22 @@
             "パワージェム",
             "ヘドロウェーブ"
           ],
-          "games": 17,
-          "win_rate": 0.533,
-          "lead_rate": 0.208
+          "games": 18,
+          "win_rate": 0.5591,
+          "lead_rate": 0.1963
+        },
+        {
+          "role": "lead_setup",
+          "item": "きあいのタスキ",
+          "moves": [
+            "だいちのちから",
+            "どくびし",
+            "ステルスロック",
+            "ヘドロばくだん"
+          ],
+          "games": 16,
+          "win_rate": 0.5739,
+          "lead_rate": 0.7445
         },
         {
           "role": "lead_setup",
@@ -2226,19 +2239,6 @@
           "lead_rate": 0.4957
         },
         {
-          "role": "lead_setup",
-          "item": "きあいのタスキ",
-          "moves": [
-            "だいちのちから",
-            "どくびし",
-            "ステルスロック",
-            "ヘドロばくだん"
-          ],
-          "games": 16,
-          "win_rate": 0.5462,
-          "lead_rate": 0.728
-        },
-        {
           "role": "attacker",
           "item": "こだわりスカーフ",
           "moves": [
@@ -2247,29 +2247,110 @@
             "パワージェム",
             "ヘドロウェーブ"
           ],
+          "games": 14,
+          "win_rate": 0.6816,
+          "lead_rate": 0.7544
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100094,
+      "name": "ゲンガー(通常)",
+      "games": 288,
+      "wins": 121,
+      "win_rate": 0.4219,
+      "party_appearances": 1045,
+      "pick_rate": 0.2752,
+      "lead_rate": 0.1484,
+      "role_stats": {
+        "attacker": {
+          "games": 253,
+          "win_rate": 0.3949,
+          "lead_rate": 0.0844
+        },
+        "lead_setup": {
+          "games": 24,
+          "win_rate": 0.6679,
+          "lead_rate": 0.8889
+        },
+        "sweeper": {
+          "games": 11,
+          "win_rate": 0.5049,
+          "lead_rate": 0.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "attacker",
+          "item": "ゲンガナイト",
+          "moves": [
+            "ほろびのうた",
+            "まもる",
+            "シャドーボール",
+            "ヘドロウェーブ"
+          ],
+          "games": 20,
+          "win_rate": 0.3576,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "lead_setup",
+          "item": "きあいのタスキ",
+          "moves": [
+            "こごえるかぜ",
+            "どくびし",
+            "シャドーボール",
+            "ヘドロウェーブ"
+          ],
+          "games": 13,
+          "win_rate": 0.6738,
+          "lead_rate": 0.925
+        },
+        {
+          "role": "attacker",
+          "item": "ゲンガナイト",
+          "moves": [
+            "ほろびのうた",
+            "みちづれ",
+            "シャドーボール",
+            "ヘドロウェーブ"
+          ],
+          "games": 13,
+          "win_rate": 0.2798,
+          "lead_rate": 0.1436
+        },
+        {
+          "role": "attacker",
+          "item": "きあいのタスキ",
+          "moves": [
+            "きあいだま",
+            "さいみんじゅつ",
+            "たたりめ",
+            "でんじは"
+          ],
           "games": 12,
-          "win_rate": 0.711,
-          "lead_rate": 0.7145
+          "win_rate": 0.463,
+          "lead_rate": 0.0809
         }
       ]
     },
     {
       "pokemon_id": 100908,
       "name": "マスカーニャ",
-      "games": 282,
-      "wins": 96,
-      "win_rate": 0.3422,
-      "party_appearances": 777,
-      "pick_rate": 0.3628,
-      "lead_rate": 0.4206,
+      "games": 287,
+      "wins": 101,
+      "win_rate": 0.3513,
+      "party_appearances": 795,
+      "pick_rate": 0.3607,
+      "lead_rate": 0.4208,
       "role_stats": {
         "attacker": {
-          "games": 236,
-          "win_rate": 0.356,
-          "lead_rate": 0.3417
+          "games": 241,
+          "win_rate": 0.3664,
+          "lead_rate": 0.3442
         },
         "lead_setup": {
-          "games": 44,
+          "games": 43,
           "win_rate": 0.2881,
           "lead_rate": 0.8525
         },
@@ -2294,7 +2375,7 @@
             "トリックフラワー",
             "トリプルアクセル"
           ],
-          "games": 19,
+          "games": 18,
           "win_rate": 0.3289,
           "lead_rate": 0.0484
         },
@@ -2340,109 +2421,109 @@
       ]
     },
     {
-      "pokemon_id": 100094,
-      "name": "ゲンガー(通常)",
-      "games": 279,
-      "wins": 120,
-      "win_rate": 0.4314,
-      "party_appearances": 1001,
-      "pick_rate": 0.2785,
-      "lead_rate": 0.1543,
+      "pokemon_id": 100635,
+      "name": "サザンドラ",
+      "games": 273,
+      "wins": 154,
+      "win_rate": 0.5642,
+      "party_appearances": 298,
+      "pick_rate": 0.9138,
+      "lead_rate": 0.6692,
       "role_stats": {
         "attacker": {
-          "games": 245,
-          "win_rate": 0.407,
-          "lead_rate": 0.0879
+          "games": 244,
+          "win_rate": 0.5467,
+          "lead_rate": 0.7182
         },
-        "lead_setup": {
-          "games": 24,
-          "win_rate": 0.6679,
-          "lead_rate": 0.8889
+        "cushion": {
+          "games": 15,
+          "win_rate": 0.7127,
+          "lead_rate": 0.4175
         },
         "sweeper": {
-          "games": 10,
-          "win_rate": 0.4552,
-          "lead_rate": 0.0
+          "games": 13,
+          "win_rate": 0.7173,
+          "lead_rate": 0.0591
         }
       },
       "top_sets": [
         {
           "role": "attacker",
-          "item": "ゲンガナイト",
+          "item": "こだわりスカーフ",
           "moves": [
-            "ほろびのうた",
-            "まもる",
-            "シャドーボール",
-            "ヘドロウェーブ"
+            "あくのはどう",
+            "かえんほうしゃ",
+            "とんぼがえり",
+            "りゅうせいぐん"
           ],
-          "games": 20,
-          "win_rate": 0.3576,
-          "lead_rate": 0.0
+          "games": 66,
+          "win_rate": 0.5417,
+          "lead_rate": 0.8519
         },
         {
-          "role": "lead_setup",
-          "item": "きあいのタスキ",
+          "role": "attacker",
+          "item": "こだわりスカーフ",
           "moves": [
-            "こごえるかぜ",
-            "どくびし",
-            "シャドーボール",
-            "ヘドロウェーブ"
+            "あくのはどう",
+            "だいもんじ",
+            "とんぼがえり",
+            "りゅうせいぐん"
           ],
-          "games": 13,
-          "win_rate": 0.6738,
-          "lead_rate": 0.925
+          "games": 29,
+          "win_rate": 0.6012,
+          "lead_rate": 0.9428
         },
         {
           "role": "attacker",
           "item": "きあいのタスキ",
           "moves": [
+            "あくのはどう",
+            "かえんほうしゃ",
             "きあいだま",
-            "さいみんじゅつ",
-            "たたりめ",
-            "でんじは"
+            "りゅうせいぐん"
+          ],
+          "games": 22,
+          "win_rate": 0.6283,
+          "lead_rate": 0.3372
+        },
+        {
+          "role": "sweeper",
+          "item": "きあいのタスキ",
+          "moves": [
+            "あくのはどう",
+            "かえんほうしゃ",
+            "りゅうせいぐん",
+            "わるだくみ"
           ],
           "games": 12,
-          "win_rate": 0.463,
-          "lead_rate": 0.0809
-        },
-        {
-          "role": "attacker",
-          "item": "ゲンガナイト",
-          "moves": [
-            "こごえるかぜ",
-            "エナジーボール",
-            "シャドーボール",
-            "ヘドロウェーブ"
-          ],
-          "games": 11,
-          "win_rate": 0.3416,
-          "lead_rate": 0.0
+          "win_rate": 0.6741,
+          "lead_rate": 0.0681
         }
       ]
     },
     {
       "pokemon_id": 100983,
       "name": "ドドゲザン",
-      "games": 265,
-      "wins": 140,
-      "win_rate": 0.5308,
-      "party_appearances": 394,
-      "pick_rate": 0.672,
-      "lead_rate": 0.0858,
+      "games": 271,
+      "wins": 146,
+      "win_rate": 0.539,
+      "party_appearances": 408,
+      "pick_rate": 0.6645,
+      "lead_rate": 0.083,
       "role_stats": {
         "sweeper": {
-          "games": 164,
-          "win_rate": 0.5172,
-          "lead_rate": 0.0537
+          "games": 169,
+          "win_rate": 0.5253,
+          "lead_rate": 0.0515
         },
         "attacker": {
-          "games": 81,
-          "win_rate": 0.5297,
-          "lead_rate": 0.1408
+          "games": 82,
+          "win_rate": 0.5354,
+          "lead_rate": 0.1391
         },
         "cushion": {
           "games": 16,
-          "win_rate": 0.7687,
+          "win_rate": 0.7827,
           "lead_rate": 0.0
         },
         "lead_setup": {
@@ -2461,9 +2542,9 @@
             "アイアンヘッド",
             "ドゲザン"
           ],
-          "games": 59,
-          "win_rate": 0.4866,
-          "lead_rate": 0.1045
+          "games": 60,
+          "win_rate": 0.4952,
+          "lead_rate": 0.1028
         },
         {
           "role": "sweeper",
@@ -2474,9 +2555,22 @@
             "アイアンヘッド",
             "ドゲザン"
           ],
-          "games": 35,
-          "win_rate": 0.6174,
-          "lead_rate": 0.0242
+          "games": 36,
+          "win_rate": 0.6384,
+          "lead_rate": 0.0229
+        },
+        {
+          "role": "sweeper",
+          "item": "ふうせん",
+          "moves": [
+            "つるぎのまい",
+            "ふいうち",
+            "アイアンヘッド",
+            "ドゲザン"
+          ],
+          "games": 16,
+          "win_rate": 0.4968,
+          "lead_rate": 0.0
         },
         {
           "role": "attacker",
@@ -2490,122 +2584,28 @@
           "games": 15,
           "win_rate": 0.2193,
           "lead_rate": 0.0579
-        },
-        {
-          "role": "sweeper",
-          "item": "ふうせん",
-          "moves": [
-            "つるぎのまい",
-            "ふいうち",
-            "アイアンヘッド",
-            "ドゲザン"
-          ],
-          "games": 15,
-          "win_rate": 0.5305,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100635,
-      "name": "サザンドラ",
-      "games": 264,
-      "wins": 147,
-      "win_rate": 0.5574,
-      "party_appearances": 290,
-      "pick_rate": 0.9105,
-      "lead_rate": 0.663,
-      "role_stats": {
-        "attacker": {
-          "games": 237,
-          "win_rate": 0.5379,
-          "lead_rate": 0.7118
-        },
-        "cushion": {
-          "games": 14,
-          "win_rate": 0.6922,
-          "lead_rate": 0.376
-        },
-        "sweeper": {
-          "games": 13,
-          "win_rate": 0.7749,
-          "lead_rate": 0.0638
-        }
-      },
-      "top_sets": [
-        {
-          "role": "attacker",
-          "item": "こだわりスカーフ",
-          "moves": [
-            "あくのはどう",
-            "かえんほうしゃ",
-            "とんぼがえり",
-            "りゅうせいぐん"
-          ],
-          "games": 63,
-          "win_rate": 0.5283,
-          "lead_rate": 0.8425
-        },
-        {
-          "role": "attacker",
-          "item": "こだわりスカーフ",
-          "moves": [
-            "あくのはどう",
-            "だいもんじ",
-            "とんぼがえり",
-            "りゅうせいぐん"
-          ],
-          "games": 30,
-          "win_rate": 0.6012,
-          "lead_rate": 0.9428
-        },
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "あくのはどう",
-            "かえんほうしゃ",
-            "きあいだま",
-            "りゅうせいぐん"
-          ],
-          "games": 20,
-          "win_rate": 0.5908,
-          "lead_rate": 0.2702
-        },
-        {
-          "role": "sweeper",
-          "item": "きあいのタスキ",
-          "moves": [
-            "あくのはどう",
-            "かえんほうしゃ",
-            "りゅうせいぐん",
-            "わるだくみ"
-          ],
-          "games": 11,
-          "win_rate": 0.7372,
-          "lead_rate": 0.0745
         }
       ]
     },
     {
       "pokemon_id": 100398,
       "name": "ムクホーク(通常)",
-      "games": 260,
+      "games": 261,
       "wins": 121,
-      "win_rate": 0.465,
-      "party_appearances": 488,
-      "pick_rate": 0.5333,
-      "lead_rate": 0.5438,
+      "win_rate": 0.4635,
+      "party_appearances": 498,
+      "pick_rate": 0.5244,
+      "lead_rate": 0.5452,
       "role_stats": {
         "cushion": {
           "games": 155,
-          "win_rate": 0.5009,
-          "lead_rate": 0.4954
+          "win_rate": 0.4977,
+          "lead_rate": 0.4922
         },
         "attacker": {
-          "games": 103,
-          "win_rate": 0.3977,
-          "lead_rate": 0.622
+          "games": 104,
+          "win_rate": 0.3996,
+          "lead_rate": 0.6293
         },
         "sweeper": {
           "games": 3,
@@ -2623,7 +2623,7 @@
             "インファイト",
             "ブレイブバード"
           ],
-          "games": 20,
+          "games": 19,
           "win_rate": 0.6344,
           "lead_rate": 0.5427
         },
@@ -2671,27 +2671,27 @@
     {
       "pokemon_id": 100212,
       "name": "ハッサム(通常)",
-      "games": 246,
-      "wins": 123,
-      "win_rate": 0.5007,
-      "party_appearances": 573,
-      "pick_rate": 0.4298,
-      "lead_rate": 0.1899,
+      "games": 253,
+      "wins": 125,
+      "win_rate": 0.4948,
+      "party_appearances": 589,
+      "pick_rate": 0.4305,
+      "lead_rate": 0.191,
       "role_stats": {
         "attacker": {
-          "games": 102,
-          "win_rate": 0.4904,
-          "lead_rate": 0.3011
+          "games": 106,
+          "win_rate": 0.4767,
+          "lead_rate": 0.3057
         },
         "cushion": {
-          "games": 75,
-          "win_rate": 0.5572,
-          "lead_rate": 0.1436
+          "games": 77,
+          "win_rate": 0.5485,
+          "lead_rate": 0.138
         },
         "sweeper": {
-          "games": 67,
-          "win_rate": 0.4476,
-          "lead_rate": 0.0665
+          "games": 68,
+          "win_rate": 0.4557,
+          "lead_rate": 0.0656
         },
         "lead_setup": {
           "games": 3,
@@ -2712,6 +2712,19 @@
           "games": 27,
           "win_rate": 0.5379,
           "lead_rate": 0.1351
+        },
+        {
+          "role": "attacker",
+          "item": "こだわりハチマキ",
+          "moves": [
+            "とんぼがえり",
+            "はたきおとす",
+            "インファイト",
+            "バレットパンチ"
+          ],
+          "games": 7,
+          "win_rate": 0.5062,
+          "lead_rate": 0.2416
         },
         {
           "role": "cushion",
@@ -2738,46 +2751,33 @@
           "games": 7,
           "win_rate": 0.3986,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "こだわりハチマキ",
-          "moves": [
-            "とんぼがえり",
-            "はたきおとす",
-            "インファイト",
-            "バレットパンチ"
-          ],
-          "games": 6,
-          "win_rate": 0.5871,
-          "lead_rate": 0.2802
         }
       ]
     },
     {
       "pokemon_id": 100903,
       "name": "オオニューラ",
-      "games": 227,
-      "wins": 111,
-      "win_rate": 0.4905,
-      "party_appearances": 327,
-      "pick_rate": 0.6938,
-      "lead_rate": 0.2719,
+      "games": 239,
+      "wins": 116,
+      "win_rate": 0.4869,
+      "party_appearances": 342,
+      "pick_rate": 0.6981,
+      "lead_rate": 0.2811,
       "role_stats": {
         "attacker": {
-          "games": 127,
-          "win_rate": 0.5568,
-          "lead_rate": 0.2828
+          "games": 133,
+          "win_rate": 0.5426,
+          "lead_rate": 0.298
         },
         "sweeper": {
-          "games": 79,
-          "win_rate": 0.411,
-          "lead_rate": 0.1099
+          "games": 85,
+          "win_rate": 0.4291,
+          "lead_rate": 0.1139
         },
         "lead_setup": {
-          "games": 19,
-          "win_rate": 0.3777,
-          "lead_rate": 0.8536
+          "games": 20,
+          "win_rate": 0.3587,
+          "lead_rate": 0.8609
         },
         "cushion": {
           "games": 2,
@@ -2795,8 +2795,8 @@
             "つるぎのまい",
             "インファイト"
           ],
-          "games": 20,
-          "win_rate": 0.5008,
+          "games": 21,
+          "win_rate": 0.5244,
           "lead_rate": 0.0
         },
         {
@@ -2808,9 +2808,9 @@
             "インファイト",
             "フェイタルクロー"
           ],
-          "games": 16,
-          "win_rate": 0.3842,
-          "lead_rate": 0.9449
+          "games": 17,
+          "win_rate": 0.3617,
+          "lead_rate": 0.9482
         },
         {
           "role": "sweeper",
@@ -2834,31 +2834,31 @@
             "ダストシュート",
             "ビルドアップ"
           ],
-          "games": 7,
-          "win_rate": 0.2436,
-          "lead_rate": 0.1179
+          "games": 10,
+          "win_rate": 0.3683,
+          "lead_rate": 0.1813
         }
       ]
     },
     {
       "pokemon_id": 100894,
       "name": "レジエレキ",
-      "games": 224,
-      "wins": 100,
-      "win_rate": 0.4452,
-      "party_appearances": 345,
-      "pick_rate": 0.649,
-      "lead_rate": 0.5173,
+      "games": 230,
+      "wins": 103,
+      "win_rate": 0.4471,
+      "party_appearances": 354,
+      "pick_rate": 0.6496,
+      "lead_rate": 0.5123,
       "role_stats": {
         "attacker": {
-          "games": 146,
-          "win_rate": 0.4511,
-          "lead_rate": 0.4432
+          "games": 151,
+          "win_rate": 0.453,
+          "lead_rate": 0.4388
         },
         "lead_setup": {
-          "games": 72,
-          "win_rate": 0.4466,
-          "lead_rate": 0.677
+          "games": 73,
+          "win_rate": 0.4481,
+          "lead_rate": 0.6721
         },
         "cushion": {
           "games": 4,
@@ -2900,6 +2900,19 @@
         },
         {
           "role": "lead_setup",
+          "item": "ひかりのねんど",
+          "moves": [
+            "10まんボルト",
+            "だいばくはつ",
+            "ひかりのかべ",
+            "ボルトチェンジ"
+          ],
+          "games": 2,
+          "win_rate": 1.0,
+          "lead_rate": 1.0
+        },
+        {
+          "role": "lead_setup",
           "item": "きあいのタスキ",
           "moves": [
             "10まんボルト",
@@ -2910,48 +2923,35 @@
           "games": 2,
           "win_rate": 0.0,
           "lead_rate": 1.0
-        },
-        {
-          "role": "attacker",
-          "item": "こだわりメガネ",
-          "moves": [
-            "10まんボルト",
-            "だいばくはつ",
-            "とびはねる",
-            "ボルトチェンジ"
-          ],
-          "games": 2,
-          "win_rate": 0.0,
-          "lead_rate": 1.0
         }
       ]
     },
     {
       "pokemon_id": 100937,
       "name": "ソウブレイズ",
-      "games": 207,
-      "wins": 97,
-      "win_rate": 0.4679,
-      "party_appearances": 302,
-      "pick_rate": 0.6865,
-      "lead_rate": 0.3284,
+      "games": 216,
+      "wins": 101,
+      "win_rate": 0.4694,
+      "party_appearances": 311,
+      "pick_rate": 0.6922,
+      "lead_rate": 0.3224,
       "role_stats": {
         "sweeper": {
-          "games": 150,
-          "win_rate": 0.4653,
-          "lead_rate": 0.2749
+          "games": 154,
+          "win_rate": 0.4601,
+          "lead_rate": 0.2642
         },
         "attacker": {
-          "games": 56,
-          "win_rate": 0.4582,
-          "lead_rate": 0.4821
+          "games": 58,
+          "win_rate": 0.4689,
+          "lead_rate": 0.4916
         },
-        "lead_setup": {
-          "games": 1,
+        "cushion": {
+          "games": 2,
           "win_rate": 1.0,
           "lead_rate": 0.0
         },
-        "cushion": {
+        "lead_setup": {
           "games": 1,
           "win_rate": 1.0,
           "lead_rate": 0.0
@@ -2968,8 +2968,8 @@
             "ポルターガイスト"
           ],
           "games": 45,
-          "win_rate": 0.4504,
-          "lead_rate": 0.4546
+          "win_rate": 0.4404,
+          "lead_rate": 0.4446
         },
         {
           "role": "attacker",
@@ -2980,9 +2980,9 @@
             "インファイト",
             "ポルターガイスト"
           ],
-          "games": 26,
-          "win_rate": 0.4577,
-          "lead_rate": 0.6544
+          "games": 28,
+          "win_rate": 0.4966,
+          "lead_rate": 0.6792
         },
         {
           "role": "sweeper",
@@ -2994,8 +2994,8 @@
             "ポルターガイスト"
           ],
           "games": 23,
-          "win_rate": 0.2747,
-          "lead_rate": 0.0385
+          "win_rate": 0.3056,
+          "lead_rate": 0.0368
         },
         {
           "role": "sweeper",
@@ -3006,7 +3006,7 @@
             "むねんのつるぎ",
             "ポルターガイスト"
           ],
-          "games": 13,
+          "games": 12,
           "win_rate": 0.5008,
           "lead_rate": 0.0715
         }
@@ -3015,25 +3015,25 @@
     {
       "pokemon_id": 100637,
       "name": "ウルガモス",
-      "games": 206,
-      "wins": 107,
-      "win_rate": 0.5187,
-      "party_appearances": 337,
-      "pick_rate": 0.6101,
-      "lead_rate": 0.179,
+      "games": 207,
+      "wins": 108,
+      "win_rate": 0.5208,
+      "party_appearances": 342,
+      "pick_rate": 0.6046,
+      "lead_rate": 0.1764,
       "role_stats": {
         "cushion": {
           "games": 89,
-          "win_rate": 0.5293,
-          "lead_rate": 0.0806
+          "win_rate": 0.5345,
+          "lead_rate": 0.0797
         },
         "sweeper": {
-          "games": 81,
-          "win_rate": 0.5206,
-          "lead_rate": 0.1398
+          "games": 83,
+          "win_rate": 0.5201,
+          "lead_rate": 0.1364
         },
         "attacker": {
-          "games": 35,
+          "games": 34,
           "win_rate": 0.4754,
           "lead_rate": 0.5288
         },
@@ -3053,8 +3053,8 @@
             "ギガドレイン",
             "サイコキネシス"
           ],
-          "games": 21,
-          "win_rate": 0.3898,
+          "games": 23,
+          "win_rate": 0.3995,
           "lead_rate": 0.0
         },
         {
@@ -3101,22 +3101,22 @@
     {
       "pokemon_id": 100681,
       "name": "ギルガルド(シールド)",
-      "games": 199,
-      "wins": 91,
-      "win_rate": 0.456,
-      "party_appearances": 421,
-      "pick_rate": 0.4726,
-      "lead_rate": 0.053,
+      "games": 203,
+      "wins": 94,
+      "win_rate": 0.4622,
+      "party_appearances": 429,
+      "pick_rate": 0.4734,
+      "lead_rate": 0.0563,
       "role_stats": {
         "sweeper": {
-          "games": 97,
-          "win_rate": 0.4668,
-          "lead_rate": 0.0546
+          "games": 99,
+          "win_rate": 0.4728,
+          "lead_rate": 0.053
         },
         "attacker": {
-          "games": 91,
-          "win_rate": 0.4499,
-          "lead_rate": 0.0574
+          "games": 94,
+          "win_rate": 0.4567,
+          "lead_rate": 0.0662
         },
         "cushion": {
           "games": 10,
@@ -3165,8 +3165,8 @@
             "インファイト",
             "ポルターガイスト"
           ],
-          "games": 17,
-          "win_rate": 0.5541,
+          "games": 19,
+          "win_rate": 0.6,
           "lead_rate": 0.0
         },
         {
@@ -3187,22 +3187,22 @@
     {
       "pokemon_id": 100279,
       "name": "ペリッパー",
-      "games": 192,
+      "games": 195,
       "wins": 85,
-      "win_rate": 0.4394,
-      "party_appearances": 291,
-      "pick_rate": 0.6615,
-      "lead_rate": 0.6298,
+      "win_rate": 0.4356,
+      "party_appearances": 295,
+      "pick_rate": 0.6593,
+      "lead_rate": 0.6373,
       "role_stats": {
         "attacker": {
-          "games": 161,
-          "win_rate": 0.4193,
-          "lead_rate": 0.6191
+          "games": 162,
+          "win_rate": 0.4177,
+          "lead_rate": 0.6261
         },
         "cushion": {
-          "games": 18,
-          "win_rate": 0.602,
-          "lead_rate": 0.5433
+          "games": 19,
+          "win_rate": 0.5698,
+          "lead_rate": 0.5677
         },
         "lead_setup": {
           "games": 13,
@@ -3225,9 +3225,9 @@
             "ぼうふう",
             "れいとうビーム"
           ],
-          "games": 65,
-          "win_rate": 0.4566,
-          "lead_rate": 0.7128
+          "games": 66,
+          "win_rate": 0.4579,
+          "lead_rate": 0.7214
         },
         {
           "role": "attacker",
@@ -3238,7 +3238,7 @@
             "れいとうビーム",
             "ハイドロポンプ"
           ],
-          "games": 39,
+          "games": 38,
           "win_rate": 0.4587,
           "lead_rate": 0.5104
         },
@@ -3273,17 +3273,17 @@
     {
       "pokemon_id": 100876,
       "name": "イエッサン(オス)",
-      "games": 185,
-      "wins": 61,
-      "win_rate": 0.3288,
-      "party_appearances": 582,
-      "pick_rate": 0.3183,
-      "lead_rate": 0.5519,
+      "games": 189,
+      "wins": 62,
+      "win_rate": 0.3307,
+      "party_appearances": 593,
+      "pick_rate": 0.3182,
+      "lead_rate": 0.5479,
       "role_stats": {
         "attacker": {
-          "games": 171,
-          "win_rate": 0.3342,
-          "lead_rate": 0.5411
+          "games": 174,
+          "win_rate": 0.3361,
+          "lead_rate": 0.537
         },
         "lead_setup": {
           "games": 12,
@@ -3324,9 +3324,9 @@
             "マジカルフレイム",
             "ワイドフォース"
           ],
-          "games": 20,
-          "win_rate": 0.306,
-          "lead_rate": 0.735
+          "games": 22,
+          "win_rate": 0.3237,
+          "lead_rate": 0.7136
         },
         {
           "role": "attacker",
@@ -3350,7 +3350,7 @@
             "マジカルフレイム",
             "ワイドフォース"
           ],
-          "games": 16,
+          "games": 15,
           "win_rate": 0.3965,
           "lead_rate": 0.8269
         }
@@ -3359,22 +3359,22 @@
     {
       "pokemon_id": 100026,
       "name": "ライチュウ(通常)",
-      "games": 177,
-      "wins": 66,
-      "win_rate": 0.3747,
-      "party_appearances": 472,
-      "pick_rate": 0.375,
-      "lead_rate": 0.2062,
+      "games": 184,
+      "wins": 68,
+      "win_rate": 0.3692,
+      "party_appearances": 490,
+      "pick_rate": 0.3753,
+      "lead_rate": 0.1973,
       "role_stats": {
         "attacker": {
-          "games": 134,
-          "win_rate": 0.3739,
-          "lead_rate": 0.2129
+          "games": 140,
+          "win_rate": 0.3695,
+          "lead_rate": 0.2023
         },
         "sweeper": {
-          "games": 36,
-          "win_rate": 0.3793,
-          "lead_rate": 0.1487
+          "games": 37,
+          "win_rate": 0.3689,
+          "lead_rate": 0.1447
         },
         "cushion": {
           "games": 4,
@@ -3445,22 +3445,22 @@
     {
       "pokemon_id": 100303,
       "name": "クチート(通常)",
-      "games": 167,
-      "wins": 75,
-      "win_rate": 0.4525,
-      "party_appearances": 511,
-      "pick_rate": 0.3264,
-      "lead_rate": 0.1496,
+      "games": 171,
+      "wins": 77,
+      "win_rate": 0.4484,
+      "party_appearances": 528,
+      "pick_rate": 0.3248,
+      "lead_rate": 0.156,
       "role_stats": {
         "attacker": {
-          "games": 122,
-          "win_rate": 0.4524,
-          "lead_rate": 0.1826
+          "games": 126,
+          "win_rate": 0.4425,
+          "lead_rate": 0.1833
         },
         "sweeper": {
-          "games": 44,
-          "win_rate": 0.4423,
-          "lead_rate": 0.0419
+          "games": 45,
+          "win_rate": 0.4548,
+          "lead_rate": 0.0633
         },
         "lead_setup": {
           "games": 1,
@@ -3486,6 +3486,19 @@
           "role": "attacker",
           "item": "クチートナイト",
           "moves": [
+            "じゃれつく",
+            "はたきおとす",
+            "アイアンヘッド",
+            "サイコファング"
+          ],
+          "games": 6,
+          "win_rate": 0.5725,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "クチートナイト",
+          "moves": [
             "かみなりパンチ",
             "じゃれつく",
             "ふいうち",
@@ -3494,19 +3507,6 @@
           "games": 6,
           "win_rate": 0.4965,
           "lead_rate": 0.1665
-        },
-        {
-          "role": "attacker",
-          "item": "クチートナイト",
-          "moves": [
-            "じゃれつく",
-            "はたきおとす",
-            "アイアンヘッド",
-            "サイコファング"
-          ],
-          "games": 5,
-          "win_rate": 0.4921,
-          "lead_rate": 0.0
         },
         {
           "role": "attacker",
@@ -3526,17 +3526,17 @@
     {
       "pokemon_id": 100474,
       "name": "ポリゴンz",
-      "games": 166,
+      "games": 171,
       "wins": 69,
-      "win_rate": 0.4134,
-      "party_appearances": 223,
-      "pick_rate": 0.7455,
-      "lead_rate": 0.7174,
+      "win_rate": 0.4047,
+      "party_appearances": 228,
+      "pick_rate": 0.749,
+      "lead_rate": 0.7215,
       "role_stats": {
         "attacker": {
-          "games": 163,
-          "win_rate": 0.4142,
-          "lead_rate": 0.7128
+          "games": 168,
+          "win_rate": 0.4054,
+          "lead_rate": 0.7171
         },
         "cushion": {
           "games": 2,
@@ -3559,7 +3559,7 @@
             "トライアタック",
             "ボルトチェンジ"
           ],
-          "games": 13,
+          "games": 12,
           "win_rate": 0.7115,
           "lead_rate": 0.8525
         },
@@ -3572,7 +3572,7 @@
             "トリック",
             "ボルトチェンジ"
           ],
-          "games": 7,
+          "games": 6,
           "win_rate": 0.0,
           "lead_rate": 0.7219
         },
@@ -3607,17 +3607,17 @@
     {
       "pokemon_id": 100530,
       "name": "ドリュウズ(通常)",
-      "games": 154,
-      "wins": 67,
-      "win_rate": 0.4367,
-      "party_appearances": 216,
-      "pick_rate": 0.713,
-      "lead_rate": 0.2174,
+      "games": 157,
+      "wins": 70,
+      "win_rate": 0.4446,
+      "party_appearances": 225,
+      "pick_rate": 0.6991,
+      "lead_rate": 0.2183,
       "role_stats": {
         "attacker": {
-          "games": 107,
-          "win_rate": 0.4389,
-          "lead_rate": 0.2332
+          "games": 108,
+          "win_rate": 0.4492,
+          "lead_rate": 0.2289
         },
         "sweeper": {
           "games": 39,
@@ -3625,9 +3625,9 @@
           "lead_rate": 0.0897
         },
         "lead_setup": {
-          "games": 9,
-          "win_rate": 0.0995,
-          "lead_rate": 0.5921
+          "games": 11,
+          "win_rate": 0.1739,
+          "lead_rate": 0.575
         }
       },
       "top_sets": [
@@ -3653,7 +3653,7 @@
             "つるぎのまい",
             "アイアンヘッド"
           ],
-          "games": 20,
+          "games": 19,
           "win_rate": 0.7278,
           "lead_rate": 0.0
         },
@@ -3688,17 +3688,17 @@
     {
       "pokemon_id": 100887,
       "name": "ドラパルト",
-      "games": 153,
-      "wins": 73,
-      "win_rate": 0.4763,
-      "party_appearances": 255,
-      "pick_rate": 0.6005,
-      "lead_rate": 0.3631,
+      "games": 157,
+      "wins": 75,
+      "win_rate": 0.4803,
+      "party_appearances": 261,
+      "pick_rate": 0.599,
+      "lead_rate": 0.3579,
       "role_stats": {
         "attacker": {
-          "games": 137,
-          "win_rate": 0.4848,
-          "lead_rate": 0.377
+          "games": 140,
+          "win_rate": 0.4852,
+          "lead_rate": 0.3734
         },
         "sweeper": {
           "games": 9,
@@ -3706,9 +3706,9 @@
           "lead_rate": 0.304
         },
         "lead_setup": {
-          "games": 4,
-          "win_rate": 0.3917,
-          "lead_rate": 0.204
+          "games": 5,
+          "win_rate": 0.5071,
+          "lead_rate": 0.1653
         },
         "cushion": {
           "games": 2,
@@ -3739,9 +3739,9 @@
             "たたりめ",
             "りゅうせいぐん"
           ],
-          "games": 16,
-          "win_rate": 0.5099,
-          "lead_rate": 0.452
+          "games": 17,
+          "win_rate": 0.539,
+          "lead_rate": 0.4252
         },
         {
           "role": "attacker",
@@ -3765,102 +3765,31 @@
             "シャドーボール",
             "リフレクター"
           ],
-          "games": 3,
-          "win_rate": 0.3082,
+          "games": 4,
+          "win_rate": 0.5003,
           "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100923,
-      "name": "パーモット",
-      "games": 144,
-      "wins": 78,
-      "win_rate": 0.5463,
-      "party_appearances": 219,
-      "pick_rate": 0.6564,
-      "lead_rate": 0.3694,
-      "role_stats": {
-        "attacker": {
-          "games": 144,
-          "win_rate": 0.5463,
-          "lead_rate": 0.3694
-        }
-      },
-      "top_sets": [
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "さいきのいのり",
-            "でんこうそうげき",
-            "インファイト",
-            "マッハパンチ"
-          ],
-          "games": 14,
-          "win_rate": 0.6207,
-          "lead_rate": 0.5034
-        },
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "さいきのいのり",
-            "でんこうそうげき",
-            "れいとうパンチ",
-            "インファイト"
-          ],
-          "games": 12,
-          "win_rate": 0.5417,
-          "lead_rate": 0.5431
-        },
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "さいきのいのり",
-            "でんこうそうげき",
-            "アンコール",
-            "インファイト"
-          ],
-          "games": 11,
-          "win_rate": 0.6639,
-          "lead_rate": 0.1714
-        },
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "さいきのいのり",
-            "でんこうそうげき",
-            "れいとうパンチ",
-            "マッハパンチ"
-          ],
-          "games": 10,
-          "win_rate": 0.6434,
-          "lead_rate": 0.5405
         }
       ]
     },
     {
       "pokemon_id": 110706,
       "name": "ヌメルゴン(ヒスイ)",
-      "games": 142,
-      "wins": 70,
-      "win_rate": 0.4929,
-      "party_appearances": 228,
-      "pick_rate": 0.6231,
-      "lead_rate": 0.1285,
+      "games": 150,
+      "wins": 75,
+      "win_rate": 0.4966,
+      "party_appearances": 240,
+      "pick_rate": 0.6268,
+      "lead_rate": 0.1341,
       "role_stats": {
         "cushion": {
-          "games": 75,
-          "win_rate": 0.4774,
-          "lead_rate": 0.0909
+          "games": 78,
+          "win_rate": 0.453,
+          "lead_rate": 0.0862
         },
         "attacker": {
-          "games": 65,
-          "win_rate": 0.5025,
-          "lead_rate": 0.177
+          "games": 69,
+          "win_rate": 0.5382,
+          "lead_rate": 0.1931
         },
         "sweeper": {
           "games": 3,
@@ -3869,6 +3798,19 @@
         }
       },
       "top_sets": [
+        {
+          "role": "cushion",
+          "item": "とつげきチョッキ",
+          "moves": [
+            "かえんほうしゃ",
+            "てっていこうせん",
+            "れいとうビーム",
+            "ラスターカノン"
+          ],
+          "games": 2,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        },
         {
           "role": "cushion",
           "item": "とつげきチョッキ",
@@ -3896,52 +3838,110 @@
           "lead_rate": 0.0
         },
         {
-          "role": "cushion",
-          "item": "とつげきチョッキ",
+          "role": "attacker",
+          "item": "メンタルハーブ",
           "moves": [
-            "かえんほうしゃ",
+            "りゅうせいぐん",
             "りゅうのはどう",
-            "ギガインパクト",
+            "れいとうビーム",
             "ラスターカノン"
           ],
           "games": 1,
           "win_rate": 1.0,
           "lead_rate": 0.0
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100923,
+      "name": "パーモット",
+      "games": 147,
+      "wins": 81,
+      "win_rate": 0.5519,
+      "party_appearances": 222,
+      "pick_rate": 0.6596,
+      "lead_rate": 0.3661,
+      "role_stats": {
+        "attacker": {
+          "games": 147,
+          "win_rate": 0.5519,
+          "lead_rate": 0.3661
+        }
+      },
+      "top_sets": [
+        {
+          "role": "attacker",
+          "item": "きあいのタスキ",
+          "moves": [
+            "さいきのいのり",
+            "でんこうそうげき",
+            "インファイト",
+            "マッハパンチ"
+          ],
+          "games": 14,
+          "win_rate": 0.6207,
+          "lead_rate": 0.5034
         },
         {
           "role": "attacker",
-          "item": "とつげきチョッキ",
+          "item": "きあいのタスキ",
           "moves": [
-            "10まんボルト",
-            "じしん",
-            "アイアンヘッド",
-            "ラスターカノン"
+            "さいきのいのり",
+            "でんこうそうげき",
+            "アンコール",
+            "インファイト"
           ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
+          "games": 13,
+          "win_rate": 0.6381,
+          "lead_rate": 0.1447
+        },
+        {
+          "role": "attacker",
+          "item": "きあいのタスキ",
+          "moves": [
+            "さいきのいのり",
+            "でんこうそうげき",
+            "れいとうパンチ",
+            "インファイト"
+          ],
+          "games": 13,
+          "win_rate": 0.5782,
+          "lead_rate": 0.5794
+        },
+        {
+          "role": "attacker",
+          "item": "きあいのタスキ",
+          "moves": [
+            "さいきのいのり",
+            "でんこうそうげき",
+            "れいとうパンチ",
+            "マッハパンチ"
+          ],
+          "games": 10,
+          "win_rate": 0.6434,
+          "lead_rate": 0.5405
         }
       ]
     },
     {
       "pokemon_id": 100003,
       "name": "フシギバナ(通常)",
-      "games": 137,
-      "wins": 57,
-      "win_rate": 0.4189,
-      "party_appearances": 432,
-      "pick_rate": 0.3173,
-      "lead_rate": 0.1096,
+      "games": 141,
+      "wins": 61,
+      "win_rate": 0.4324,
+      "party_appearances": 440,
+      "pick_rate": 0.32,
+      "lead_rate": 0.1199,
       "role_stats": {
         "attacker": {
-          "games": 68,
-          "win_rate": 0.35,
-          "lead_rate": 0.1562
+          "games": 69,
+          "win_rate": 0.345,
+          "lead_rate": 0.1684
         },
         "cushion": {
-          "games": 65,
-          "win_rate": 0.4857,
-          "lead_rate": 0.054
+          "games": 69,
+          "win_rate": 0.5156,
+          "lead_rate": 0.0654
         },
         "sweeper": {
           "games": 3,
@@ -3964,9 +3964,9 @@
             "ギガドレイン",
             "ヘドロばくだん"
           ],
-          "games": 15,
-          "win_rate": 0.6456,
-          "lead_rate": 0.1206
+          "games": 16,
+          "win_rate": 0.6672,
+          "lead_rate": 0.1133
         },
         {
           "role": "attacker",
@@ -3990,9 +3990,9 @@
             "やどりぎのタネ",
             "ヘドロばくだん"
           ],
-          "games": 6,
-          "win_rate": 0.4101,
-          "lead_rate": 0.132
+          "games": 7,
+          "win_rate": 0.4908,
+          "lead_rate": 0.2508
         },
         {
           "role": "attacker",
@@ -4010,19 +4010,105 @@
       ]
     },
     {
+      "pokemon_id": 100036,
+      "name": "ピクシー(通常)",
+      "games": 134,
+      "wins": 51,
+      "win_rate": 0.3804,
+      "party_appearances": 566,
+      "pick_rate": 0.237,
+      "lead_rate": 0.0931,
+      "role_stats": {
+        "cushion": {
+          "games": 53,
+          "win_rate": 0.3782,
+          "lead_rate": 0.0498
+        },
+        "sweeper": {
+          "games": 44,
+          "win_rate": 0.3422,
+          "lead_rate": 0.0593
+        },
+        "lead_setup": {
+          "games": 32,
+          "win_rate": 0.4701,
+          "lead_rate": 0.2258
+        },
+        "attacker": {
+          "games": 5,
+          "win_rate": 0.1745,
+          "lead_rate": 0.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "lead_setup",
+          "item": "ピクシナイト",
+          "moves": [
+            "つきのひかり",
+            "でんじは",
+            "ステルスロック",
+            "ムーンフォース"
+          ],
+          "games": 10,
+          "win_rate": 0.5264,
+          "lead_rate": 0.1923
+        },
+        {
+          "role": "cushion",
+          "item": "たべのこし",
+          "moves": [
+            "ねがいごと",
+            "まもる",
+            "コスモパワー",
+            "ムーンフォース"
+          ],
+          "games": 9,
+          "win_rate": 0.3951,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "lead_setup",
+          "item": "ピクシナイト",
+          "moves": [
+            "かえんほうしゃ",
+            "でんじは",
+            "ステルスロック",
+            "ムーンフォース"
+          ],
+          "games": 7,
+          "win_rate": 0.6454,
+          "lead_rate": 0.1336
+        },
+        {
+          "role": "cushion",
+          "item": "オボンのみ",
+          "moves": [
+            "かえんほうしゃ",
+            "つきのひかり",
+            "コスモパワー",
+            "ムーンフォース"
+          ],
+          "games": 5,
+          "win_rate": 0.3219,
+          "lead_rate": 0.1729
+        }
+      ]
+    },
+    {
       "pokemon_id": 110038,
       "name": "キュウコン(アローラ)",
       "games": 133,
       "wins": 62,
-      "win_rate": 0.4696,
-      "party_appearances": 248,
-      "pick_rate": 0.5353,
-      "lead_rate": 0.5616,
+      "win_rate": 0.4626,
+      "party_appearances": 255,
+      "pick_rate": 0.5242,
+      "lead_rate": 0.5681,
       "role_stats": {
         "lead_setup": {
-          "games": 99,
-          "win_rate": 0.4657,
-          "lead_rate": 0.6339
+          "games": 100,
+          "win_rate": 0.4565,
+          "lead_rate": 0.6412
         },
         "attacker": {
           "games": 31,
@@ -4050,9 +4136,9 @@
             "フリーズドライ",
             "ムーンフォース"
           ],
-          "games": 15,
-          "win_rate": 0.6348,
-          "lead_rate": 0.4766
+          "games": 16,
+          "win_rate": 0.5955,
+          "lead_rate": 0.509
         },
         {
           "role": "lead_setup",
@@ -4098,21 +4184,21 @@
     {
       "pokemon_id": 100977,
       "name": "ヘイラッシャ",
-      "games": 128,
-      "wins": 68,
-      "win_rate": 0.5287,
-      "party_appearances": 337,
-      "pick_rate": 0.3811,
-      "lead_rate": 0.0832,
+      "games": 131,
+      "wins": 71,
+      "win_rate": 0.543,
+      "party_appearances": 347,
+      "pick_rate": 0.3784,
+      "lead_rate": 0.0807,
       "role_stats": {
         "cushion": {
-          "games": 92,
-          "win_rate": 0.5212,
-          "lead_rate": 0.0976
+          "games": 95,
+          "win_rate": 0.5363,
+          "lead_rate": 0.0945
         },
         "sweeper": {
-          "games": 21,
-          "win_rate": 0.6586,
+          "games": 22,
+          "win_rate": 0.6743,
           "lead_rate": 0.0
         },
         "attacker": {
@@ -4177,88 +4263,78 @@
       ]
     },
     {
-      "pokemon_id": 100036,
-      "name": "ピクシー(通常)",
-      "games": 128,
-      "wins": 47,
-      "win_rate": 0.37,
-      "party_appearances": 549,
-      "pick_rate": 0.2337,
-      "lead_rate": 0.0904,
+      "pokemon_id": 100473,
+      "name": "マンムー",
+      "games": 117,
+      "wins": 57,
+      "win_rate": 0.4869,
+      "party_appearances": 269,
+      "pick_rate": 0.4355,
+      "lead_rate": 0.5973,
       "role_stats": {
-        "cushion": {
-          "games": 49,
-          "win_rate": 0.3682,
-          "lead_rate": 0.0539
-        },
-        "sweeper": {
-          "games": 44,
-          "win_rate": 0.3501,
-          "lead_rate": 0.0607
+        "attacker": {
+          "games": 78,
+          "win_rate": 0.5576,
+          "lead_rate": 0.479
         },
         "lead_setup": {
-          "games": 30,
-          "win_rate": 0.435,
-          "lead_rate": 0.2076
-        },
-        "attacker": {
-          "games": 5,
-          "win_rate": 0.1745,
-          "lead_rate": 0.0
+          "games": 40,
+          "win_rate": 0.3491,
+          "lead_rate": 0.8278
         }
       },
       "top_sets": [
         {
-          "role": "lead_setup",
-          "item": "ピクシナイト",
+          "role": "attacker",
+          "item": "きあいのタスキ",
           "moves": [
-            "つきのひかり",
-            "でんじは",
-            "ステルスロック",
-            "ムーンフォース"
+            "がむしゃら",
+            "こおりのつぶて",
+            "じしん",
+            "つららおとし"
           ],
-          "games": 10,
-          "win_rate": 0.5264,
-          "lead_rate": 0.1923
+          "games": 23,
+          "win_rate": 0.7668,
+          "lead_rate": 0.7667
         },
         {
-          "role": "cushion",
-          "item": "たべのこし",
+          "role": "attacker",
+          "item": "きあいのタスキ",
           "moves": [
-            "ねがいごと",
-            "まもる",
-            "コスモパワー",
-            "ムーンフォース"
+            "がむしゃら",
+            "こおりのつぶて",
+            "じしん",
+            "つららばり"
           ],
           "games": 9,
-          "win_rate": 0.3951,
-          "lead_rate": 0.0
+          "win_rate": 0.7243,
+          "lead_rate": 0.6029
         },
         {
           "role": "lead_setup",
-          "item": "ピクシナイト",
+          "item": "きあいのタスキ",
           "moves": [
-            "かえんほうしゃ",
-            "でんじは",
-            "ステルスロック",
-            "ムーンフォース"
+            "こおりのつぶて",
+            "じしん",
+            "つららばり",
+            "ステルスロック"
           ],
-          "games": 7,
-          "win_rate": 0.6454,
-          "lead_rate": 0.1336
+          "games": 6,
+          "win_rate": 0.4197,
+          "lead_rate": 0.8604
         },
         {
-          "role": "cushion",
-          "item": "オボンのみ",
+          "role": "attacker",
+          "item": "きあいのタスキ",
           "moves": [
-            "かえんほうしゃ",
-            "つきのひかり",
-            "コスモパワー",
-            "ムーンフォース"
+            "がんせきふうじ",
+            "こおりのつぶて",
+            "じしん",
+            "つららおとし"
           ],
           "games": 4,
-          "win_rate": 0.3936,
-          "lead_rate": 0.2114
+          "win_rate": 0.4202,
+          "lead_rate": 0.4202
         }
       ]
     },
@@ -4267,10 +4343,10 @@
       "name": "ニンフィア",
       "games": 116,
       "wins": 59,
-      "win_rate": 0.5102,
-      "party_appearances": 199,
-      "pick_rate": 0.5839,
-      "lead_rate": 0.2591,
+      "win_rate": 0.5059,
+      "party_appearances": 201,
+      "pick_rate": 0.5773,
+      "lead_rate": 0.2569,
       "role_stats": {
         "lead_setup": {
           "games": 55,
@@ -4283,9 +4359,9 @@
           "lead_rate": 0.113
         },
         "attacker": {
-          "games": 23,
-          "win_rate": 0.5424,
-          "lead_rate": 0.2382
+          "games": 24,
+          "win_rate": 0.52,
+          "lead_rate": 0.2284
         },
         "sweeper": {
           "games": 8,
@@ -4349,77 +4425,163 @@
       ]
     },
     {
-      "pokemon_id": 100473,
-      "name": "マンムー",
-      "games": 113,
-      "wins": 55,
-      "win_rate": 0.4818,
-      "party_appearances": 257,
-      "pick_rate": 0.4398,
-      "lead_rate": 0.5883,
+      "pokemon_id": 100861,
+      "name": "オーロンゲ",
+      "games": 115,
+      "wins": 48,
+      "win_rate": 0.412,
+      "party_appearances": 277,
+      "pick_rate": 0.4174,
+      "lead_rate": 0.3682,
       "role_stats": {
-        "attacker": {
-          "games": 74,
-          "win_rate": 0.547,
-          "lead_rate": 0.4644
-        },
         "lead_setup": {
-          "games": 39,
-          "win_rate": 0.3581,
-          "lead_rate": 0.8234
+          "games": 94,
+          "win_rate": 0.3985,
+          "lead_rate": 0.4128
+        },
+        "attacker": {
+          "games": 21,
+          "win_rate": 0.49,
+          "lead_rate": 0.1803
+        },
+        "sweeper": {
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
         }
       },
       "top_sets": [
         {
-          "role": "attacker",
-          "item": "きあいのタスキ",
+          "role": "lead_setup",
+          "item": "ひかりのねんど",
           "moves": [
-            "がむしゃら",
-            "こおりのつぶて",
-            "じしん",
-            "つららおとし"
+            "ちょうはつ",
+            "ひかりのかべ",
+            "ソウルクラッシュ",
+            "リフレクター"
           ],
-          "games": 22,
-          "win_rate": 0.7563,
-          "lead_rate": 0.7562
-        },
-        {
-          "role": "attacker",
-          "item": "きあいのタスキ",
-          "moves": [
-            "がむしゃら",
-            "こおりのつぶて",
-            "じしん",
-            "つららばり"
-          ],
-          "games": 9,
-          "win_rate": 0.7243,
-          "lead_rate": 0.6029
+          "games": 20,
+          "win_rate": 0.2265,
+          "lead_rate": 0.2599
         },
         {
           "role": "lead_setup",
-          "item": "きあいのタスキ",
+          "item": "ひかりのねんど",
           "moves": [
-            "こおりのつぶて",
-            "じしん",
-            "つららばり",
-            "ステルスロック"
+            "すてゼリフ",
+            "ひかりのかべ",
+            "ソウルクラッシュ",
+            "リフレクター"
           ],
-          "games": 6,
-          "win_rate": 0.4197,
-          "lead_rate": 0.8604
+          "games": 10,
+          "win_rate": 0.3655,
+          "lead_rate": 0.7263
         },
         {
           "role": "lead_setup",
-          "item": "きあいのタスキ",
+          "item": "ひかりのねんど",
           "moves": [
-            "こおりのつぶて",
-            "じしん",
-            "つららおとし",
-            "ステルスロック"
+            "すてゼリフ",
+            "ちょうはつ",
+            "ひかりのかべ",
+            "ソウルクラッシュ"
           ],
           "games": 4,
-          "win_rate": 0.1912,
+          "win_rate": 0.416,
+          "lead_rate": 1.0
+        },
+        {
+          "role": "lead_setup",
+          "item": "ひかりのねんど",
+          "moves": [
+            "すてゼリフ",
+            "イカサマ",
+            "ソウルクラッシュ",
+            "リフレクター"
+          ],
+          "games": 4,
+          "win_rate": 0.4937,
+          "lead_rate": 0.0
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100395,
+      "name": "エンペルト",
+      "games": 115,
+      "wins": 45,
+      "win_rate": 0.3958,
+      "party_appearances": 163,
+      "pick_rate": 0.7034,
+      "lead_rate": 0.43,
+      "role_stats": {
+        "lead_setup": {
+          "games": 73,
+          "win_rate": 0.411,
+          "lead_rate": 0.6233
+        },
+        "attacker": {
+          "games": 24,
+          "win_rate": 0.3404,
+          "lead_rate": 0.0714
+        },
+        "cushion": {
+          "games": 17,
+          "win_rate": 0.4097,
+          "lead_rate": 0.1069
+        }
+      },
+      "top_sets": [
+        {
+          "role": "lead_setup",
+          "item": "ふうせん",
+          "moves": [
+            "しんくうは",
+            "なみのり",
+            "れいとうビーム",
+            "ステルスロック"
+          ],
+          "games": 16,
+          "win_rate": 0.4079,
+          "lead_rate": 0.7739
+        },
+        {
+          "role": "attacker",
+          "item": "シュカのみ",
+          "moves": [
+            "しんくうは",
+            "なみのり",
+            "れいとうビーム",
+            "ラスターカノン"
+          ],
+          "games": 15,
+          "win_rate": 0.2964,
+          "lead_rate": 0.0537
+        },
+        {
+          "role": "lead_setup",
+          "item": "たべのこし",
+          "moves": [
+            "あくび",
+            "なみのり",
+            "れいとうビーム",
+            "ステルスロック"
+          ],
+          "games": 2,
+          "win_rate": 1.0,
+          "lead_rate": 0.551
+        },
+        {
+          "role": "lead_setup",
+          "item": "たべのこし",
+          "moves": [
+            "あくび",
+            "れいとうビーム",
+            "ステルスロック",
+            "ラスターカノン"
+          ],
+          "games": 2,
+          "win_rate": 0.4688,
           "lead_rate": 1.0
         }
       ]
@@ -4429,10 +4591,10 @@
       "name": "スコヴィラン(通常)",
       "games": 113,
       "wins": 47,
-      "win_rate": 0.4167,
-      "party_appearances": 478,
-      "pick_rate": 0.2359,
-      "lead_rate": 0.0644,
+      "win_rate": 0.413,
+      "party_appearances": 488,
+      "pick_rate": 0.2312,
+      "lead_rate": 0.0638,
       "role_stats": {
         "attacker": {
           "games": 60,
@@ -4440,9 +4602,9 @@
           "lead_rate": 0.1054
         },
         "cushion": {
-          "games": 52,
-          "win_rate": 0.3314,
-          "lead_rate": 0.017
+          "games": 53,
+          "win_rate": 0.3252,
+          "lead_rate": 0.0166
         }
       },
       "top_sets": [
@@ -4455,9 +4617,9 @@
             "みがわり",
             "やどりぎのタネ"
           ],
-          "games": 45,
-          "win_rate": 0.3635,
-          "lead_rate": 0.0196
+          "games": 46,
+          "win_rate": 0.3556,
+          "lead_rate": 0.0192
         },
         {
           "role": "attacker",
@@ -4501,189 +4663,27 @@
       ]
     },
     {
-      "pokemon_id": 100395,
-      "name": "エンペルト",
-      "games": 111,
-      "wins": 43,
-      "win_rate": 0.3831,
-      "party_appearances": 159,
-      "pick_rate": 0.7004,
-      "lead_rate": 0.4365,
-      "role_stats": {
-        "lead_setup": {
-          "games": 72,
-          "win_rate": 0.4085,
-          "lead_rate": 0.6267
-        },
-        "attacker": {
-          "games": 23,
-          "win_rate": 0.3123,
-          "lead_rate": 0.0745
-        },
-        "cushion": {
-          "games": 16,
-          "win_rate": 0.3727,
-          "lead_rate": 0.1136
-        }
-      },
-      "top_sets": [
-        {
-          "role": "lead_setup",
-          "item": "ふうせん",
-          "moves": [
-            "しんくうは",
-            "なみのり",
-            "れいとうビーム",
-            "ステルスロック"
-          ],
-          "games": 16,
-          "win_rate": 0.4079,
-          "lead_rate": 0.7739
-        },
-        {
-          "role": "attacker",
-          "item": "シュカのみ",
-          "moves": [
-            "しんくうは",
-            "なみのり",
-            "れいとうビーム",
-            "ラスターカノン"
-          ],
-          "games": 15,
-          "win_rate": 0.2964,
-          "lead_rate": 0.0537
-        },
-        {
-          "role": "lead_setup",
-          "item": "たべのこし",
-          "moves": [
-            "あくび",
-            "れいとうビーム",
-            "ステルスロック",
-            "ラスターカノン"
-          ],
-          "games": 2,
-          "win_rate": 0.4688,
-          "lead_rate": 1.0
-        },
-        {
-          "role": "lead_setup",
-          "item": "たべのこし",
-          "moves": [
-            "あくび",
-            "しんくうは",
-            "れいとうビーム",
-            "ステルスロック"
-          ],
-          "games": 2,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100861,
-      "name": "オーロンゲ",
-      "games": 110,
-      "wins": 46,
-      "win_rate": 0.4163,
-      "party_appearances": 269,
-      "pick_rate": 0.4105,
-      "lead_rate": 0.3792,
-      "role_stats": {
-        "lead_setup": {
-          "games": 90,
-          "win_rate": 0.4096,
-          "lead_rate": 0.4248
-        },
-        "attacker": {
-          "games": 20,
-          "win_rate": 0.4642,
-          "lead_rate": 0.1894
-        },
-        "sweeper": {
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "lead_setup",
-          "item": "ひかりのねんど",
-          "moves": [
-            "ちょうはつ",
-            "ひかりのかべ",
-            "ソウルクラッシュ",
-            "リフレクター"
-          ],
-          "games": 17,
-          "win_rate": 0.2664,
-          "lead_rate": 0.3057
-        },
-        {
-          "role": "lead_setup",
-          "item": "ひかりのねんど",
-          "moves": [
-            "すてゼリフ",
-            "ひかりのかべ",
-            "ソウルクラッシュ",
-            "リフレクター"
-          ],
-          "games": 9,
-          "win_rate": 0.4059,
-          "lead_rate": 0.696
-        },
-        {
-          "role": "lead_setup",
-          "item": "ひかりのねんど",
-          "moves": [
-            "すてゼリフ",
-            "ちょうはつ",
-            "ひかりのかべ",
-            "ソウルクラッシュ"
-          ],
-          "games": 4,
-          "win_rate": 0.416,
-          "lead_rate": 1.0
-        },
-        {
-          "role": "lead_setup",
-          "item": "ひかりのねんど",
-          "moves": [
-            "すてゼリフ",
-            "イカサマ",
-            "ソウルクラッシュ",
-            "リフレクター"
-          ],
-          "games": 4,
-          "win_rate": 0.4937,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
       "pokemon_id": 100227,
       "name": "エアームド(通常)",
-      "games": 105,
-      "wins": 48,
-      "win_rate": 0.4597,
-      "party_appearances": 258,
-      "pick_rate": 0.4077,
-      "lead_rate": 0.1982,
+      "games": 111,
+      "wins": 52,
+      "win_rate": 0.4667,
+      "party_appearances": 266,
+      "pick_rate": 0.4187,
+      "lead_rate": 0.2126,
       "role_stats": {
         "lead_setup": {
-          "games": 56,
-          "win_rate": 0.4345,
-          "lead_rate": 0.3561
+          "games": 61,
+          "win_rate": 0.4571,
+          "lead_rate": 0.3701
         },
         "cushion": {
-          "games": 21,
-          "win_rate": 0.6616,
-          "lead_rate": 0.0434
+          "games": 22,
+          "win_rate": 0.6318,
+          "lead_rate": 0.0414
         },
         "sweeper": {
-          "games": 21,
+          "games": 20,
           "win_rate": 0.3931,
           "lead_rate": 0.0
         },
@@ -4703,9 +4703,9 @@
             "アイアンヘッド",
             "ステルスロック"
           ],
-          "games": 8,
-          "win_rate": 0.5591,
-          "lead_rate": 0.5632
+          "games": 10,
+          "win_rate": 0.5472,
+          "lead_rate": 0.6488
         },
         {
           "role": "sweeper",
@@ -4751,26 +4751,26 @@
     {
       "pokemon_id": 100911,
       "name": "ラウドボーン",
-      "games": 105,
-      "wins": 41,
-      "win_rate": 0.387,
-      "party_appearances": 285,
-      "pick_rate": 0.3679,
-      "lead_rate": 0.1527,
+      "games": 109,
+      "wins": 42,
+      "win_rate": 0.3876,
+      "party_appearances": 297,
+      "pick_rate": 0.3674,
+      "lead_rate": 0.1548,
       "role_stats": {
         "cushion": {
-          "games": 77,
-          "win_rate": 0.3891,
-          "lead_rate": 0.1057
+          "games": 80,
+          "win_rate": 0.3822,
+          "lead_rate": 0.1129
         },
         "lead_setup": {
-          "games": 26,
+          "games": 25,
           "win_rate": 0.3865,
           "lead_rate": 0.3099
         },
         "attacker": {
-          "games": 2,
-          "win_rate": 0.4949,
+          "games": 3,
+          "win_rate": 0.6746,
           "lead_rate": 0.0
         },
         "sweeper": {
@@ -4799,12 +4799,25 @@
           "moves": [
             "おにび",
             "なまける",
-            "みわくのボイス",
+            "シャドーボール",
+            "フレアソング"
+          ],
+          "games": 7,
+          "win_rate": 0.1445,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "cushion",
+          "item": "ひかりのこな",
+          "moves": [
+            "なまける",
+            "もえつきる",
+            "シャドーボール",
             "フレアソング"
           ],
           "games": 6,
-          "win_rate": 0.1343,
-          "lead_rate": 0.0
+          "win_rate": 0.1336,
+          "lead_rate": 0.8522
         },
         {
           "role": "cushion",
@@ -4812,42 +4825,115 @@
           "moves": [
             "おにび",
             "なまける",
-            "シャドーボール",
+            "みわくのボイス",
             "フレアソング"
           ],
           "games": 6,
-          "win_rate": 0.1705,
+          "win_rate": 0.1343,
+          "lead_rate": 0.0
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100472,
+      "name": "グライオン",
+      "games": 109,
+      "wins": 45,
+      "win_rate": 0.4117,
+      "party_appearances": 367,
+      "pick_rate": 0.2962,
+      "lead_rate": 0.3361,
+      "role_stats": {
+        "attacker": {
+          "games": 69,
+          "win_rate": 0.4248,
+          "lead_rate": 0.1505
+        },
+        "lead_setup": {
+          "games": 37,
+          "win_rate": 0.3906,
+          "lead_rate": 0.7069
+        },
+        "sweeper": {
+          "games": 2,
+          "win_rate": 0.532,
+          "lead_rate": 0.0
+        },
+        "cushion": {
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "じしん",
+            "どくどく",
+            "まもる",
+            "みがわり"
+          ],
+          "games": 12,
+          "win_rate": 0.3611,
           "lead_rate": 0.0
         },
         {
-          "role": "cushion",
-          "item": "たべのこし",
+          "role": "lead_setup",
+          "item": "どくどくだま",
           "moves": [
-            "おにび",
-            "なまける",
-            "シャドーボール",
-            "フレアソング"
+            "じしん",
+            "どくどく",
+            "まもる",
+            "ステルスロック"
           ],
-          "games": 5,
-          "win_rate": 0.4941,
-          "lead_rate": 0.0
+          "games": 8,
+          "win_rate": 0.5521,
+          "lead_rate": 0.6715
+        },
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "じごくづき",
+            "じしん",
+            "どくどく",
+            "まもる"
+          ],
+          "games": 6,
+          "win_rate": 0.4391,
+          "lead_rate": 0.1422
+        },
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "じしん",
+            "とんぼがえり",
+            "どくどく",
+            "まもる"
+          ],
+          "games": 6,
+          "win_rate": 0.5672,
+          "lead_rate": 0.4187
         }
       ]
     },
     {
       "pokemon_id": 100639,
       "name": "テラキオン",
-      "games": 105,
-      "wins": 42,
-      "win_rate": 0.406,
-      "party_appearances": 116,
-      "pick_rate": 0.8993,
-      "lead_rate": 0.3992,
+      "games": 108,
+      "wins": 43,
+      "win_rate": 0.4002,
+      "party_appearances": 119,
+      "pick_rate": 0.9027,
+      "lead_rate": 0.403,
       "role_stats": {
         "attacker": {
-          "games": 101,
-          "win_rate": 0.4202,
-          "lead_rate": 0.3878
+          "games": 104,
+          "win_rate": 0.4137,
+          "lead_rate": 0.3921
         },
         "lead_setup": {
           "games": 4,
@@ -4865,7 +4951,7 @@
             "もろはのずつき",
             "インファイト"
           ],
-          "games": 6,
+          "games": 5,
           "win_rate": 0.477,
           "lead_rate": 0.6585
         },
@@ -4911,110 +4997,24 @@
       ]
     },
     {
-      "pokemon_id": 100472,
-      "name": "グライオン",
-      "games": 104,
-      "wins": 44,
-      "win_rate": 0.4219,
-      "party_appearances": 357,
-      "pick_rate": 0.2929,
-      "lead_rate": 0.333,
-      "role_stats": {
-        "attacker": {
-          "games": 68,
-          "win_rate": 0.4374,
-          "lead_rate": 0.155
-        },
-        "lead_setup": {
-          "games": 34,
-          "win_rate": 0.3956,
-          "lead_rate": 0.7105
-        },
-        "sweeper": {
-          "games": 2,
-          "win_rate": 0.532,
-          "lead_rate": 0.0
-        },
-        "cushion": {
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "じしん",
-            "どくどく",
-            "まもる",
-            "みがわり"
-          ],
-          "games": 12,
-          "win_rate": 0.3611,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "lead_setup",
-          "item": "どくどくだま",
-          "moves": [
-            "じしん",
-            "どくどく",
-            "まもる",
-            "ステルスロック"
-          ],
-          "games": 8,
-          "win_rate": 0.5521,
-          "lead_rate": 0.6715
-        },
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "じしん",
-            "とんぼがえり",
-            "どくどく",
-            "まもる"
-          ],
-          "games": 6,
-          "win_rate": 0.5672,
-          "lead_rate": 0.4187
-        },
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "じごくづき",
-            "じしん",
-            "どくどく",
-            "まもる"
-          ],
-          "games": 5,
-          "win_rate": 0.5194,
-          "lead_rate": 0.1682
-        }
-      ]
-    },
-    {
       "pokemon_id": 100655,
       "name": "マフォクシー(通常)",
-      "games": 102,
-      "wins": 58,
-      "win_rate": 0.5714,
-      "party_appearances": 272,
-      "pick_rate": 0.3752,
-      "lead_rate": 0.0508,
+      "games": 107,
+      "wins": 62,
+      "win_rate": 0.5767,
+      "party_appearances": 280,
+      "pick_rate": 0.3832,
+      "lead_rate": 0.048,
       "role_stats": {
         "sweeper": {
-          "games": 51,
-          "win_rate": 0.5727,
-          "lead_rate": 0.0185
+          "games": 55,
+          "win_rate": 0.5752,
+          "lead_rate": 0.0168
         },
         "attacker": {
-          "games": 46,
-          "win_rate": 0.5979,
-          "lead_rate": 0.0925
+          "games": 47,
+          "win_rate": 0.6065,
+          "lead_rate": 0.0906
         },
         "lead_setup": {
           "games": 5,
@@ -5037,9 +5037,9 @@
             "オーバーヒート",
             "サイコショック"
           ],
-          "games": 20,
-          "win_rate": 0.6821,
-          "lead_rate": 0.0476
+          "games": 21,
+          "win_rate": 0.6491,
+          "lead_rate": 0.0453
         },
         {
           "role": "attacker",
@@ -5063,8 +5063,8 @@
             "オーバーヒート",
             "サイコノイズ"
           ],
-          "games": 6,
-          "win_rate": 0.2908,
+          "games": 8,
+          "win_rate": 0.4617,
           "lead_rate": 0.0
         },
         {
@@ -5085,22 +5085,22 @@
     {
       "pokemon_id": 100197,
       "name": "ブラッキー",
-      "games": 96,
-      "wins": 48,
-      "win_rate": 0.504,
-      "party_appearances": 462,
-      "pick_rate": 0.2074,
-      "lead_rate": 0.1285,
+      "games": 104,
+      "wins": 54,
+      "win_rate": 0.518,
+      "party_appearances": 483,
+      "pick_rate": 0.2157,
+      "lead_rate": 0.127,
       "role_stats": {
         "lead_setup": {
-          "games": 59,
-          "win_rate": 0.4697,
-          "lead_rate": 0.1932
+          "games": 64,
+          "win_rate": 0.4642,
+          "lead_rate": 0.1782
         },
         "cushion": {
-          "games": 37,
-          "win_rate": 0.5597,
-          "lead_rate": 0.0234
+          "games": 40,
+          "win_rate": 0.6033,
+          "lead_rate": 0.0459
         }
       },
       "top_sets": [
@@ -5113,9 +5113,9 @@
             "まもる",
             "イカサマ"
           ],
-          "games": 33,
-          "win_rate": 0.3749,
-          "lead_rate": 0.1567
+          "games": 36,
+          "win_rate": 0.399,
+          "lead_rate": 0.1438
         },
         {
           "role": "cushion",
@@ -5126,9 +5126,9 @@
             "みきり",
             "イカサマ"
           ],
-          "games": 11,
-          "win_rate": 0.6209,
-          "lead_rate": 0.0759
+          "games": 13,
+          "win_rate": 0.6782,
+          "lead_rate": 0.1401
         },
         {
           "role": "lead_setup",
@@ -5139,8 +5139,8 @@
             "みきり",
             "イカサマ"
           ],
-          "games": 10,
-          "win_rate": 0.5471,
+          "games": 11,
+          "win_rate": 0.497,
           "lead_rate": 0.0
         },
         {
@@ -5161,27 +5161,27 @@
     {
       "pokemon_id": 100143,
       "name": "カビゴン",
-      "games": 95,
-      "wins": 41,
-      "win_rate": 0.4303,
-      "party_appearances": 229,
-      "pick_rate": 0.4158,
-      "lead_rate": 0.2531,
+      "games": 102,
+      "wins": 44,
+      "win_rate": 0.4302,
+      "party_appearances": 238,
+      "pick_rate": 0.4259,
+      "lead_rate": 0.2553,
       "role_stats": {
         "attacker": {
-          "games": 44,
-          "win_rate": 0.3831,
-          "lead_rate": 0.3822
+          "games": 46,
+          "win_rate": 0.3665,
+          "lead_rate": 0.3873
         },
         "cushion": {
-          "games": 32,
-          "win_rate": 0.48,
-          "lead_rate": 0.0
+          "games": 34,
+          "win_rate": 0.4672,
+          "lead_rate": 0.029
         },
         "lead_setup": {
-          "games": 19,
-          "win_rate": 0.4787,
-          "lead_rate": 0.3873
+          "games": 21,
+          "win_rate": 0.5292,
+          "lead_rate": 0.3498
         },
         "sweeper": {
           "games": 1,
@@ -5212,9 +5212,9 @@
             "アンコール",
             "カウンター"
           ],
-          "games": 14,
-          "win_rate": 0.2493,
-          "lead_rate": 0.5568
+          "games": 15,
+          "win_rate": 0.2324,
+          "lead_rate": 0.5869
         },
         {
           "role": "lead_setup",
@@ -5225,8 +5225,8 @@
             "まもる",
             "れいとうビーム"
           ],
-          "games": 4,
-          "win_rate": 0.3978,
+          "games": 5,
+          "win_rate": 0.5133,
           "lead_rate": 0.0
         },
         {
@@ -5238,8 +5238,8 @@
             "ねむる",
             "ドわすれ"
           ],
-          "games": 4,
-          "win_rate": 0.2358,
+          "games": 5,
+          "win_rate": 0.185,
           "lead_rate": 0.0
         }
       ]
@@ -5247,22 +5247,22 @@
     {
       "pokemon_id": 100009,
       "name": "カメックス(通常)",
-      "games": 88,
-      "wins": 35,
-      "win_rate": 0.3963,
-      "party_appearances": 290,
-      "pick_rate": 0.3027,
-      "lead_rate": 0.0986,
+      "games": 91,
+      "wins": 36,
+      "win_rate": 0.3899,
+      "party_appearances": 296,
+      "pick_rate": 0.308,
+      "lead_rate": 0.0943,
       "role_stats": {
         "attacker": {
-          "games": 54,
-          "win_rate": 0.3971,
-          "lead_rate": 0.1435
+          "games": 55,
+          "win_rate": 0.3898,
+          "lead_rate": 0.1409
         },
         "sweeper": {
-          "games": 33,
-          "win_rate": 0.3801,
-          "lead_rate": 0.027
+          "games": 36,
+          "win_rate": 0.3761,
+          "lead_rate": 0.0247
         },
         "cushion": {
           "games": 1,
@@ -5281,8 +5281,8 @@
             "ミラーコート"
           ],
           "games": 33,
-          "win_rate": 0.4103,
-          "lead_rate": 0.1594
+          "win_rate": 0.3981,
+          "lead_rate": 0.1547
         },
         {
           "role": "attacker",
@@ -5306,9 +5306,9 @@
             "しおふき",
             "はどうだん"
           ],
-          "games": 7,
-          "win_rate": 0.507,
-          "lead_rate": 0.124
+          "games": 8,
+          "win_rate": 0.4446,
+          "lead_rate": 0.1088
         },
         {
           "role": "sweeper",
@@ -5319,7 +5319,7 @@
             "はどうだん",
             "れいとうビーム"
           ],
-          "games": 2,
+          "games": 3,
           "win_rate": 1.0,
           "lead_rate": 0.0
         }
@@ -5328,17 +5328,17 @@
     {
       "pokemon_id": 100895,
       "name": "レジドラゴ",
-      "games": 74,
+      "games": 77,
       "wins": 33,
-      "win_rate": 0.4522,
-      "party_appearances": 81,
-      "pick_rate": 0.9094,
-      "lead_rate": 0.6686,
+      "win_rate": 0.4288,
+      "party_appearances": 84,
+      "pick_rate": 0.9137,
+      "lead_rate": 0.6599,
       "role_stats": {
         "attacker": {
-          "games": 72,
-          "win_rate": 0.4631,
-          "lead_rate": 0.6847
+          "games": 75,
+          "win_rate": 0.4386,
+          "lead_rate": 0.6749
         },
         "lead_setup": {
           "games": 2,
@@ -5369,8 +5369,8 @@
             "りゅうのはどう",
             "ドラゴンエナジー"
           ],
-          "games": 3,
-          "win_rate": 0.3335,
+          "games": 4,
+          "win_rate": 0.2444,
           "lead_rate": 1.0
         },
         {
@@ -5382,8 +5382,8 @@
             "りゅうせいぐん",
             "りゅうのはどう"
           ],
-          "games": 3,
-          "win_rate": 0.368,
+          "games": 4,
+          "win_rate": 0.2683,
           "lead_rate": 1.0
         },
         {
@@ -5402,19 +5402,186 @@
       ]
     },
     {
+      "pokemon_id": 100350,
+      "name": "ミロカロス",
+      "games": 75,
+      "wins": 32,
+      "win_rate": 0.4254,
+      "party_appearances": 260,
+      "pick_rate": 0.2879,
+      "lead_rate": 0.0605,
+      "role_stats": {
+        "cushion": {
+          "games": 62,
+          "win_rate": 0.453,
+          "lead_rate": 0.0725
+        },
+        "attacker": {
+          "games": 11,
+          "win_rate": 0.3103,
+          "lead_rate": 0.0
+        },
+        "sweeper": {
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "cushion",
+          "item": "たべのこし",
+          "moves": [
+            "じこさいせい",
+            "ねっとう",
+            "れいとうビーム",
+            "ミラーコート"
+          ],
+          "games": 13,
+          "win_rate": 0.3171,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "cushion",
+          "item": "かえんだま",
+          "moves": [
+            "じこさいせい",
+            "ねっとう",
+            "れいとうビーム",
+            "ミラーコート"
+          ],
+          "games": 8,
+          "win_rate": 0.4411,
+          "lead_rate": 0.1145
+        },
+        {
+          "role": "attacker",
+          "item": "かえんだま",
+          "moves": [
+            "くろいきり",
+            "ねっとう",
+            "れいとうビーム",
+            "ミラーコート"
+          ],
+          "games": 7,
+          "win_rate": 0.5044,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "cushion",
+          "item": "たべのこし",
+          "moves": [
+            "くろいきり",
+            "じこさいせい",
+            "ねっとう",
+            "ミラーコート"
+          ],
+          "games": 5,
+          "win_rate": 0.2128,
+          "lead_rate": 0.0
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100979,
+      "name": "コノヨザル",
+      "games": 74,
+      "wins": 38,
+      "win_rate": 0.5213,
+      "party_appearances": 201,
+      "pick_rate": 0.3678,
+      "lead_rate": 0.0707,
+      "role_stats": {
+        "cushion": {
+          "games": 40,
+          "win_rate": 0.4714,
+          "lead_rate": 0.0422
+        },
+        "sweeper": {
+          "games": 17,
+          "win_rate": 0.5242,
+          "lead_rate": 0.1037
+        },
+        "attacker": {
+          "games": 10,
+          "win_rate": 0.7169,
+          "lead_rate": 0.0
+        },
+        "lead_setup": {
+          "games": 7,
+          "win_rate": 0.5157,
+          "lead_rate": 0.249
+        }
+      },
+      "top_sets": [
+        {
+          "role": "cushion",
+          "item": "オボンのみ",
+          "moves": [
+            "ちょうはつ",
+            "ふんどのこぶし",
+            "ドレインパンチ",
+            "ビルドアップ"
+          ],
+          "games": 21,
+          "win_rate": 0.5438,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "cushion",
+          "item": "たべのこし",
+          "moves": [
+            "ちょうはつ",
+            "ふんどのこぶし",
+            "ドレインパンチ",
+            "ビルドアップ"
+          ],
+          "games": 3,
+          "win_rate": 0.3498,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "sweeper",
+          "item": "オボンのみ",
+          "moves": [
+            "ふんどのこぶし",
+            "れいとうパンチ",
+            "ドレインパンチ",
+            "ビルドアップ"
+          ],
+          "games": 2,
+          "win_rate": 0.4943,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "lead_setup",
+          "item": "でんきだま",
+          "moves": [
+            "なげつける",
+            "のろい",
+            "ふんどのこぶし",
+            "ステルスロック"
+          ],
+          "games": 2,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        }
+      ]
+    },
+    {
       "pokemon_id": 100184,
       "name": "マリルリ",
-      "games": 72,
-      "wins": 34,
-      "win_rate": 0.4647,
-      "party_appearances": 102,
-      "pick_rate": 0.7057,
-      "lead_rate": 0.2083,
+      "games": 73,
+      "wins": 33,
+      "win_rate": 0.4583,
+      "party_appearances": 103,
+      "pick_rate": 0.7017,
+      "lead_rate": 0.2055,
       "role_stats": {
         "attacker": {
           "games": 55,
-          "win_rate": 0.4458,
-          "lead_rate": 0.2562
+          "win_rate": 0.4378,
+          "lead_rate": 0.2517
         },
         "cushion": {
           "games": 17,
@@ -5478,186 +5645,19 @@
       ]
     },
     {
-      "pokemon_id": 100350,
-      "name": "ミロカロス",
-      "games": 71,
-      "wins": 32,
-      "win_rate": 0.4494,
-      "party_appearances": 248,
-      "pick_rate": 0.288,
-      "lead_rate": 0.0639,
-      "role_stats": {
-        "cushion": {
-          "games": 59,
-          "win_rate": 0.484,
-          "lead_rate": 0.0774
-        },
-        "attacker": {
-          "games": 12,
-          "win_rate": 0.3103,
-          "lead_rate": 0.0
-        },
-        "sweeper": {
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "cushion",
-          "item": "たべのこし",
-          "moves": [
-            "じこさいせい",
-            "ねっとう",
-            "れいとうビーム",
-            "ミラーコート"
-          ],
-          "games": 11,
-          "win_rate": 0.3739,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "かえんだま",
-          "moves": [
-            "じこさいせい",
-            "ねっとう",
-            "れいとうビーム",
-            "ミラーコート"
-          ],
-          "games": 7,
-          "win_rate": 0.5029,
-          "lead_rate": 0.1305
-        },
-        {
-          "role": "attacker",
-          "item": "かえんだま",
-          "moves": [
-            "くろいきり",
-            "ねっとう",
-            "れいとうビーム",
-            "ミラーコート"
-          ],
-          "games": 7,
-          "win_rate": 0.5044,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "かえんだま",
-          "moves": [
-            "くろいきり",
-            "じこさいせい",
-            "ねっとう",
-            "れいとうビーム"
-          ],
-          "games": 4,
-          "win_rate": 0.5148,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100979,
-      "name": "コノヨザル",
-      "games": 69,
-      "wins": 36,
-      "win_rate": 0.5156,
-      "party_appearances": 195,
-      "pick_rate": 0.3553,
-      "lead_rate": 0.0759,
-      "role_stats": {
-        "cushion": {
-          "games": 38,
-          "win_rate": 0.4699,
-          "lead_rate": 0.0444
-        },
-        "sweeper": {
-          "games": 16,
-          "win_rate": 0.4943,
-          "lead_rate": 0.1102
-        },
-        "attacker": {
-          "games": 9,
-          "win_rate": 0.7955,
-          "lead_rate": 0.0
-        },
-        "lead_setup": {
-          "games": 6,
-          "win_rate": 0.438,
-          "lead_rate": 0.289
-        }
-      },
-      "top_sets": [
-        {
-          "role": "cushion",
-          "item": "オボンのみ",
-          "moves": [
-            "ちょうはつ",
-            "ふんどのこぶし",
-            "ドレインパンチ",
-            "ビルドアップ"
-          ],
-          "games": 19,
-          "win_rate": 0.5485,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "たべのこし",
-          "moves": [
-            "ちょうはつ",
-            "ふんどのこぶし",
-            "ドレインパンチ",
-            "ビルドアップ"
-          ],
-          "games": 3,
-          "win_rate": 0.3498,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "sweeper",
-          "item": "オボンのみ",
-          "moves": [
-            "ふんどのこぶし",
-            "れいとうパンチ",
-            "ドレインパンチ",
-            "ビルドアップ"
-          ],
-          "games": 2,
-          "win_rate": 0.4943,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "lead_setup",
-          "item": "でんきだま",
-          "moves": [
-            "なげつける",
-            "のろい",
-            "ふんどのこぶし",
-            "ステルスロック"
-          ],
-          "games": 2,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
       "pokemon_id": 110503,
       "name": "ダイケンキ(ヒスイ)",
-      "games": 69,
+      "games": 70,
       "wins": 38,
-      "win_rate": 0.5438,
-      "party_appearances": 110,
-      "pick_rate": 0.6288,
-      "lead_rate": 0.3041,
+      "win_rate": 0.5503,
+      "party_appearances": 112,
+      "pick_rate": 0.621,
+      "lead_rate": 0.314,
       "role_stats": {
         "attacker": {
           "games": 64,
-          "win_rate": 0.5173,
-          "lead_rate": 0.3162
+          "win_rate": 0.5248,
+          "lead_rate": 0.3268
         },
         "cushion": {
           "games": 6,
@@ -5723,32 +5723,32 @@
     {
       "pokemon_id": 100121,
       "name": "スターミー(通常)",
-      "games": 68,
-      "wins": 31,
-      "win_rate": 0.4568,
-      "party_appearances": 379,
-      "pick_rate": 0.1802,
-      "lead_rate": 0.2336,
+      "games": 70,
+      "wins": 33,
+      "win_rate": 0.4723,
+      "party_appearances": 389,
+      "pick_rate": 0.1793,
+      "lead_rate": 0.227,
       "role_stats": {
         "attacker": {
           "games": 54,
-          "win_rate": 0.4691,
-          "lead_rate": 0.2329
+          "win_rate": 0.4788,
+          "lead_rate": 0.2286
         },
         "cushion": {
           "games": 12,
           "win_rate": 0.4283,
           "lead_rate": 0.1476
         },
+        "sweeper": {
+          "games": 2,
+          "win_rate": 0.5209,
+          "lead_rate": 0.0
+        },
         "lead_setup": {
           "games": 2,
           "win_rate": 0.5178,
           "lead_rate": 1.0
-        },
-        "sweeper": {
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       },
       "top_sets": [
@@ -5780,6 +5780,19 @@
         },
         {
           "role": "attacker",
+          "item": "スターミナイト",
+          "moves": [
+            "あまごい",
+            "アクアジェット",
+            "アクアブレイク",
+            "サイコカッター"
+          ],
+          "games": 3,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
           "item": "ふうせん",
           "moves": [
             "アイススピナー",
@@ -5790,36 +5803,23 @@
           "games": 2,
           "win_rate": 0.4962,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "スターミナイト",
-          "moves": [
-            "あまごい",
-            "アクアジェット",
-            "アクアブレイク",
-            "サイコカッター"
-          ],
-          "games": 2,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100428,
       "name": "ミミロップ(通常)",
-      "games": 67,
-      "wins": 25,
-      "win_rate": 0.3748,
-      "party_appearances": 371,
-      "pick_rate": 0.1803,
-      "lead_rate": 0.0939,
+      "games": 69,
+      "wins": 26,
+      "win_rate": 0.373,
+      "party_appearances": 375,
+      "pick_rate": 0.1849,
+      "lead_rate": 0.1042,
       "role_stats": {
         "attacker": {
-          "games": 57,
-          "win_rate": 0.3753,
-          "lead_rate": 0.1104
+          "games": 59,
+          "win_rate": 0.3732,
+          "lead_rate": 0.1217
         },
         "sweeper": {
           "games": 10,
@@ -5837,8 +5837,8 @@
             "トリプルアクセル",
             "メガトンキック"
           ],
-          "games": 8,
-          "win_rate": 0.1114,
+          "games": 9,
+          "win_rate": 0.0995,
           "lead_rate": 0.0
         },
         {
@@ -5871,34 +5871,34 @@
           "role": "attacker",
           "item": "ミミロップナイト",
           "moves": [
-            "かみなりパンチ",
-            "アイアンテール",
-            "ソーラービーム",
-            "トリプルアクセル"
+            "ねこだまし",
+            "インファイト",
+            "トリプルアクセル",
+            "マッハパンチ"
           ],
           "games": 1,
           "win_rate": 1.0,
-          "lead_rate": 0.0
+          "lead_rate": 1.0
         }
       ]
     },
     {
       "pokemon_id": 100475,
       "name": "エルレイド(通常)",
-      "games": 64,
+      "games": 66,
       "wins": 32,
-      "win_rate": 0.5042,
-      "party_appearances": 187,
-      "pick_rate": 0.3428,
-      "lead_rate": 0.1379,
+      "win_rate": 0.4889,
+      "party_appearances": 195,
+      "pick_rate": 0.3373,
+      "lead_rate": 0.1337,
       "role_stats": {
         "attacker": {
-          "games": 62,
-          "win_rate": 0.5113,
-          "lead_rate": 0.1435
+          "games": 63,
+          "win_rate": 0.4952,
+          "lead_rate": 0.139
         },
         "sweeper": {
-          "games": 3,
+          "games": 2,
           "win_rate": 0.3284,
           "lead_rate": 0.0
         }
@@ -5915,6 +5915,19 @@
           ],
           "games": 4,
           "win_rate": 0.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "とつげきチョッキ",
+          "moves": [
+            "せいなるつるぎ",
+            "サイコカッター",
+            "トリプルアクセル",
+            "リーフブレード"
+          ],
+          "games": 3,
+          "win_rate": 0.639,
           "lead_rate": 0.0
         },
         {
@@ -5942,41 +5955,28 @@
           "games": 3,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "エルレイドナイト",
-          "moves": [
-            "かげうち",
-            "せいなるつるぎ",
-            "つじぎり",
-            "サイコカッター"
-          ],
-          "games": 2,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100584,
       "name": "バイバニラ",
-      "games": 59,
-      "wins": 20,
-      "win_rate": 0.3381,
-      "party_appearances": 135,
-      "pick_rate": 0.4364,
-      "lead_rate": 0.382,
+      "games": 61,
+      "wins": 21,
+      "win_rate": 0.3379,
+      "party_appearances": 143,
+      "pick_rate": 0.43,
+      "lead_rate": 0.3796,
       "role_stats": {
         "lead_setup": {
-          "games": 34,
-          "win_rate": 0.2594,
-          "lead_rate": 0.4492
+          "games": 36,
+          "win_rate": 0.2727,
+          "lead_rate": 0.4244
         },
         "attacker": {
           "games": 23,
-          "win_rate": 0.4449,
-          "lead_rate": 0.2314
+          "win_rate": 0.426,
+          "lead_rate": 0.2641
         },
         "cushion": {
           "games": 2,
@@ -5994,9 +5994,9 @@
             "オーロラベール",
             "フリーズドライ"
           ],
-          "games": 15,
-          "win_rate": 0.1312,
-          "lead_rate": 0.1814
+          "games": 16,
+          "win_rate": 0.1228,
+          "lead_rate": 0.1698
         },
         {
           "role": "lead_setup",
@@ -6043,14 +6043,14 @@
       "pokemon_id": 100379,
       "name": "レジスチル",
       "games": 58,
-      "wins": 26,
+      "wins": 25,
       "win_rate": 0.4399,
       "party_appearances": 131,
-      "pick_rate": 0.4426,
+      "pick_rate": 0.4392,
       "lead_rate": 0.0596,
       "role_stats": {
         "cushion": {
-          "games": 41,
+          "games": 40,
           "win_rate": 0.3759,
           "lead_rate": 0.0202
         },
@@ -6131,8 +6131,8 @@
       "games": 57,
       "wins": 26,
       "win_rate": 0.4519,
-      "party_appearances": 193,
-      "pick_rate": 0.2951,
+      "party_appearances": 198,
+      "pick_rate": 0.2862,
       "lead_rate": 0.0762,
       "role_stats": {
         "cushion": {
@@ -6141,7 +6141,7 @@
           "lead_rate": 0.0511
         },
         "attacker": {
-          "games": 20,
+          "games": 19,
           "win_rate": 0.3587,
           "lead_rate": 0.0894
         },
@@ -6214,17 +6214,17 @@
     {
       "pokemon_id": 100978,
       "name": "シャリタツ(そった)",
-      "games": 54,
-      "wins": 21,
-      "win_rate": 0.393,
-      "party_appearances": 148,
-      "pick_rate": 0.3672,
-      "lead_rate": 0.1592,
+      "games": 56,
+      "wins": 22,
+      "win_rate": 0.3968,
+      "party_appearances": 154,
+      "pick_rate": 0.3635,
+      "lead_rate": 0.1535,
       "role_stats": {
         "attacker": {
-          "games": 53,
-          "win_rate": 0.3995,
-          "lead_rate": 0.1618
+          "games": 55,
+          "win_rate": 0.4032,
+          "lead_rate": 0.1559
         },
         "sweeper": {
           "games": 1,
@@ -6248,6 +6248,32 @@
         },
         {
           "role": "attacker",
+          "item": "ラムのみ",
+          "moves": [
+            "なみのり",
+            "りゅうせいぐん",
+            "ハイドロポンプ",
+            "バトンタッチ"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "いのちのたま",
+          "moves": [
+            "こうそくスピン",
+            "みずのはどう",
+            "ハイドロポンプ",
+            "バトンタッチ"
+          ],
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
           "item": "クリアチャーム",
           "moves": [
             "こうそくスピン",
@@ -6258,54 +6284,28 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "シャリタツナイト",
-          "moves": [
-            "なみのり",
-            "りゅうせいぐん",
-            "カウンター",
-            "バトンタッチ"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "ふうせん",
-          "moves": [
-            "こごえるかぜ",
-            "ちょうはつ",
-            "なみのり",
-            "りゅうせいぐん"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100691,
       "name": "ドラミドロ",
-      "games": 51,
+      "games": 53,
       "wins": 16,
-      "win_rate": 0.3083,
-      "party_appearances": 164,
-      "pick_rate": 0.3136,
-      "lead_rate": 0.4474,
+      "win_rate": 0.2967,
+      "party_appearances": 172,
+      "pick_rate": 0.3088,
+      "lead_rate": 0.4681,
       "role_stats": {
         "attacker": {
-          "games": 31,
-          "win_rate": 0.3157,
-          "lead_rate": 0.3188
+          "games": 32,
+          "win_rate": 0.3059,
+          "lead_rate": 0.34
         },
         "lead_setup": {
-          "games": 19,
-          "win_rate": 0.3123,
-          "lead_rate": 0.6816
+          "games": 20,
+          "win_rate": 0.2968,
+          "lead_rate": 0.6974
         },
         "cushion": {
           "games": 1,
@@ -6336,9 +6336,22 @@
             "りゅうせいぐん",
             "クイックターン"
           ],
-          "games": 3,
+          "games": 2,
           "win_rate": 0.6754,
           "lead_rate": 0.6754
+        },
+        {
+          "role": "attacker",
+          "item": "ドラミドロナイト",
+          "moves": [
+            "りゅうせいぐん",
+            "クイックターン",
+            "ヘドロばくだん",
+            "ヘドロウェーブ"
+          ],
+          "games": 2,
+          "win_rate": 0.0,
+          "lead_rate": 0.512
         },
         {
           "role": "attacker",
@@ -6352,36 +6365,23 @@
           "games": 2,
           "win_rate": 1.0,
           "lead_rate": 0.516
-        },
-        {
-          "role": "lead_setup",
-          "item": "ドラミドロナイト",
-          "moves": [
-            "10まんボルト",
-            "どくどく",
-            "どくびし",
-            "りゅうせいぐん"
-          ],
-          "games": 2,
-          "win_rate": 0.0,
-          "lead_rate": 0.5078
         }
       ]
     },
     {
       "pokemon_id": 100378,
       "name": "レジアイス",
-      "games": 50,
+      "games": 52,
       "wins": 23,
-      "win_rate": 0.4524,
-      "party_appearances": 108,
-      "pick_rate": 0.4611,
-      "lead_rate": 0.1217,
+      "win_rate": 0.4456,
+      "party_appearances": 110,
+      "pick_rate": 0.4758,
+      "lead_rate": 0.1718,
       "role_stats": {
         "attacker": {
-          "games": 45,
-          "win_rate": 0.4791,
-          "lead_rate": 0.1337
+          "games": 48,
+          "win_rate": 0.4701,
+          "lead_rate": 0.1877
         },
         "cushion": {
           "games": 4,
@@ -6447,22 +6447,27 @@
     {
       "pokemon_id": 100900,
       "name": "バサギリ",
-      "games": 49,
-      "wins": 21,
-      "win_rate": 0.4425,
-      "party_appearances": 90,
-      "pick_rate": 0.5398,
-      "lead_rate": 0.5253,
+      "games": 51,
+      "wins": 22,
+      "win_rate": 0.4361,
+      "party_appearances": 94,
+      "pick_rate": 0.5429,
+      "lead_rate": 0.5141,
       "role_stats": {
         "attacker": {
-          "games": 44,
-          "win_rate": 0.4286,
-          "lead_rate": 0.4794
+          "games": 46,
+          "win_rate": 0.4317,
+          "lead_rate": 0.4802
         },
         "lead_setup": {
           "games": 4,
           "win_rate": 0.5854,
           "lead_rate": 1.0
+        },
+        "sweeper": {
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
         }
       },
       "top_sets": [
@@ -6488,9 +6493,9 @@
             "インファイト",
             "シザークロス"
           ],
-          "games": 3,
-          "win_rate": 0.3614,
-          "lead_rate": 0.3383
+          "games": 4,
+          "win_rate": 0.5321,
+          "lead_rate": 0.5152
         },
         {
           "role": "attacker",
@@ -6523,17 +6528,17 @@
     {
       "pokemon_id": 110571,
       "name": "ゾロアーク(ヒスイ)",
-      "games": 48,
-      "wins": 21,
-      "win_rate": 0.44,
-      "party_appearances": 109,
-      "pick_rate": 0.4342,
-      "lead_rate": 0.2276,
+      "games": 49,
+      "wins": 22,
+      "win_rate": 0.4425,
+      "party_appearances": 113,
+      "pick_rate": 0.4365,
+      "lead_rate": 0.2184,
       "role_stats": {
         "attacker": {
-          "games": 43,
-          "win_rate": 0.4224,
-          "lead_rate": 0.2522
+          "games": 45,
+          "win_rate": 0.4259,
+          "lead_rate": 0.2409
         },
         "sweeper": {
           "games": 5,
@@ -6585,13 +6590,13 @@
           "role": "attacker",
           "item": "こだわりスカーフ",
           "moves": [
-            "うらみつらみ",
-            "かえんほうしゃ",
-            "ハイパーボイス",
-            "ヘドロばくだん"
+            "きあいだま",
+            "こごえるかぜ",
+            "はかいこうせん",
+            "ハイパーボイス"
           ],
           "games": 1,
-          "win_rate": 0.0,
+          "win_rate": 1.0,
           "lead_rate": 0.0
         }
       ]
@@ -6599,17 +6604,17 @@
     {
       "pokemon_id": 100128,
       "name": "ケンタロス(通常)",
-      "games": 46,
+      "games": 48,
       "wins": 17,
-      "win_rate": 0.3628,
-      "party_appearances": 62,
-      "pick_rate": 0.7533,
-      "lead_rate": 0.4427,
+      "win_rate": 0.3478,
+      "party_appearances": 63,
+      "pick_rate": 0.7611,
+      "lead_rate": 0.4243,
       "role_stats": {
         "attacker": {
-          "games": 42,
-          "win_rate": 0.3365,
-          "lead_rate": 0.4677
+          "games": 44,
+          "win_rate": 0.3212,
+          "lead_rate": 0.4463
         },
         "cushion": {
           "games": 4,
@@ -6682,14 +6687,14 @@
       "name": "ドヒドイデ",
       "games": 45,
       "wins": 20,
-      "win_rate": 0.4433,
-      "party_appearances": 308,
-      "pick_rate": 0.145,
-      "lead_rate": 0.1038,
+      "win_rate": 0.4336,
+      "party_appearances": 316,
+      "pick_rate": 0.1431,
+      "lead_rate": 0.1015,
       "role_stats": {
         "cushion": {
           "games": 26,
-          "win_rate": 0.4896,
+          "win_rate": 0.4712,
           "lead_rate": 0.0
         },
         "lead_setup": {
@@ -6734,7 +6739,7 @@
             "どくづき",
             "どくびし"
           ],
-          "games": 4,
+          "games": 3,
           "win_rate": 0.228,
           "lead_rate": 0.0
         },
@@ -6754,95 +6759,19 @@
       ]
     },
     {
-      "pokemon_id": 100335,
-      "name": "ザングース",
-      "games": 43,
-      "wins": 20,
-      "win_rate": 0.4693,
-      "party_appearances": 294,
-      "pick_rate": 0.1473,
-      "lead_rate": 0.0383,
-      "role_stats": {
-        "attacker": {
-          "games": 41,
-          "win_rate": 0.4672,
-          "lead_rate": 0.0401
-        },
-        "sweeper": {
-          "games": 2,
-          "win_rate": 0.5149,
-          "lead_rate": 0.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "からげんき",
-            "でんこうせっか",
-            "ねこだまし",
-            "ほのおのパンチ"
-          ],
-          "games": 5,
-          "win_rate": 0.4859,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "からげんき",
-            "でんこうせっか",
-            "ねこだまし",
-            "インファイト"
-          ],
-          "games": 4,
-          "win_rate": 0.2533,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "からげんき",
-            "でんこうせっか",
-            "ほのおのパンチ",
-            "インファイト"
-          ],
-          "games": 3,
-          "win_rate": 0.2502,
-          "lead_rate": 0.2452
-        },
-        {
-          "role": "attacker",
-          "item": "どくどくだま",
-          "moves": [
-            "からげんき",
-            "でんこうせっか",
-            "ねこだまし",
-            "はたきおとす"
-          ],
-          "games": 3,
-          "win_rate": 0.645,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
       "pokemon_id": 100478,
       "name": "ユキメノコ(通常)",
-      "games": 42,
+      "games": 45,
       "wins": 15,
-      "win_rate": 0.3497,
-      "party_appearances": 152,
-      "pick_rate": 0.2798,
-      "lead_rate": 0.247,
+      "win_rate": 0.3266,
+      "party_appearances": 154,
+      "pick_rate": 0.2938,
+      "lead_rate": 0.2748,
       "role_stats": {
         "lead_setup": {
-          "games": 23,
-          "win_rate": 0.3786,
-          "lead_rate": 0.4195
+          "games": 26,
+          "win_rate": 0.3347,
+          "lead_rate": 0.4482
         },
         "attacker": {
           "games": 18,
@@ -6865,8 +6794,8 @@
             "オーロラベール",
             "シャドーボール"
           ],
-          "games": 4,
-          "win_rate": 0.2049,
+          "games": 6,
+          "win_rate": 0.1382,
           "lead_rate": 1.0
         },
         {
@@ -6911,22 +6840,98 @@
       ]
     },
     {
-      "pokemon_id": 100282,
-      "name": "サーナイト(通常)",
-      "games": 41,
-      "wins": 19,
-      "win_rate": 0.4541,
-      "party_appearances": 144,
-      "pick_rate": 0.288,
-      "lead_rate": 0.1491,
+      "pokemon_id": 100335,
+      "name": "ザングース",
+      "games": 44,
+      "wins": 20,
+      "win_rate": 0.4586,
+      "party_appearances": 301,
+      "pick_rate": 0.1462,
+      "lead_rate": 0.0375,
       "role_stats": {
         "attacker": {
-          "games": 37,
-          "win_rate": 0.4383,
-          "lead_rate": 0.0722
+          "games": 42,
+          "win_rate": 0.4562,
+          "lead_rate": 0.0391
+        },
+        "sweeper": {
+          "games": 2,
+          "win_rate": 0.5149,
+          "lead_rate": 0.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "からげんき",
+            "でんこうせっか",
+            "ねこだまし",
+            "ほのおのパンチ"
+          ],
+          "games": 5,
+          "win_rate": 0.4859,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "からげんき",
+            "でんこうせっか",
+            "ねこだまし",
+            "インファイト"
+          ],
+          "games": 5,
+          "win_rate": 0.1979,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "からげんき",
+            "でんこうせっか",
+            "ほのおのパンチ",
+            "インファイト"
+          ],
+          "games": 3,
+          "win_rate": 0.2502,
+          "lead_rate": 0.2452
+        },
+        {
+          "role": "attacker",
+          "item": "どくどくだま",
+          "moves": [
+            "からげんき",
+            "でんこうせっか",
+            "ねこだまし",
+            "はたきおとす"
+          ],
+          "games": 3,
+          "win_rate": 0.645,
+          "lead_rate": 0.0
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100282,
+      "name": "サーナイト(通常)",
+      "games": 42,
+      "wins": 19,
+      "win_rate": 0.4433,
+      "party_appearances": 149,
+      "pick_rate": 0.2831,
+      "lead_rate": 0.1456,
+      "role_stats": {
+        "attacker": {
+          "games": 38,
+          "win_rate": 0.4268,
+          "lead_rate": 0.0703
         },
         "lead_setup": {
-          "games": 4,
+          "games": 3,
           "win_rate": 0.7346,
           "lead_rate": 1.0
         },
@@ -6954,6 +6959,19 @@
           "role": "attacker",
           "item": "こだわりハチマキ",
           "moves": [
+            "10まんボルト",
+            "みらいよち",
+            "サイコキネシス",
+            "マジカルフレイム"
+          ],
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "こだわりハチマキ",
+          "moves": [
             "はどうだん",
             "サイコノイズ",
             "ハイパーボイス",
@@ -6975,36 +6993,23 @@
           "games": 1,
           "win_rate": 1.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "サーナイトナイト",
-          "moves": [
-            "しんくうは",
-            "にほんばれ",
-            "ハイパーボイス",
-            "マジカルフレイム"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100547,
       "name": "エルフーン",
-      "games": 38,
-      "wins": 8,
-      "win_rate": 0.207,
-      "party_appearances": 89,
-      "pick_rate": 0.4313,
-      "lead_rate": 0.668,
+      "games": 39,
+      "wins": 9,
+      "win_rate": 0.2273,
+      "party_appearances": 94,
+      "pick_rate": 0.4144,
+      "lead_rate": 0.651,
       "role_stats": {
         "lead_setup": {
-          "games": 27,
-          "win_rate": 0.1891,
-          "lead_rate": 0.7971
+          "games": 28,
+          "win_rate": 0.2176,
+          "lead_rate": 0.7691
         },
         "attacker": {
           "games": 11,
@@ -7041,25 +7046,25 @@
         },
         {
           "role": "lead_setup",
+          "item": "いのちのたま",
+          "moves": [
+            "おいかぜ",
+            "おきみやげ",
+            "じゃれつく",
+            "ムーンフォース"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "lead_setup",
           "item": "きあいのタスキ",
           "moves": [
             "おいかぜ",
             "がむしゃら",
             "まもる",
             "アンコール"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "lead_setup",
-          "item": "だっしゅつボタン",
-          "moves": [
-            "おいかぜ",
-            "まもる",
-            "やどりぎのタネ",
-            "ムーンフォース"
           ],
           "games": 1,
           "win_rate": 0.0,
@@ -7071,16 +7076,16 @@
       "pokemon_id": 100752,
       "name": "オニシズクモ",
       "games": 38,
-      "wins": 20,
-      "win_rate": 0.5418,
-      "party_appearances": 69,
-      "pick_rate": 0.5436,
-      "lead_rate": 0.3021,
+      "wins": 21,
+      "win_rate": 0.5537,
+      "party_appearances": 70,
+      "pick_rate": 0.5501,
+      "lead_rate": 0.2942,
       "role_stats": {
         "attacker": {
-          "games": 15,
-          "win_rate": 0.5906,
-          "lead_rate": 0.3527
+          "games": 16,
+          "win_rate": 0.6163,
+          "lead_rate": 0.3306
         },
         "lead_setup": {
           "games": 13,
@@ -7108,6 +7113,19 @@
           "lead_rate": 0.5179
         },
         {
+          "role": "attacker",
+          "item": "オボンのみ",
+          "moves": [
+            "きゅうけつ",
+            "ねばねばネット",
+            "アクアブレイク",
+            "ミラーコート"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
           "role": "cushion",
           "item": "オボンのみ",
           "moves": [
@@ -7132,36 +7150,23 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "オボンのみ",
-          "moves": [
-            "なみのり",
-            "むしくい",
-            "れいとうビーム",
-            "アクアブレイク"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100858,
       "name": "ブリムオン",
-      "games": 36,
+      "games": 37,
       "wins": 13,
-      "win_rate": 0.3687,
-      "party_appearances": 104,
-      "pick_rate": 0.345,
-      "lead_rate": 0.257,
+      "win_rate": 0.3587,
+      "party_appearances": 112,
+      "pick_rate": 0.3263,
+      "lead_rate": 0.2772,
       "role_stats": {
         "lead_setup": {
-          "games": 23,
-          "win_rate": 0.3776,
-          "lead_rate": 0.2801
+          "games": 24,
+          "win_rate": 0.3621,
+          "lead_rate": 0.3097
         },
         "attacker": {
           "games": 8,
@@ -7210,6 +7215,19 @@
           "role": "lead_setup",
           "item": "きあいのタスキ",
           "moves": [
+            "でんじは",
+            "はかいこうせん",
+            "ギガインパクト",
+            "トリックルーム"
+          ],
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 1.0
+        },
+        {
+          "role": "lead_setup",
+          "item": "きあいのタスキ",
+          "moves": [
             "トリックルーム",
             "マジカルフレイム",
             "ミストバースト",
@@ -7218,35 +7236,22 @@
           "games": 1,
           "win_rate": 1.0,
           "lead_rate": 1.0
-        },
-        {
-          "role": "lead_setup",
-          "item": "ふうせん",
-          "moves": [
-            "ギガドレイン",
-            "トリックルーム",
-            "ドレインキッス",
-            "マジカルフレイム"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100545,
       "name": "ペンドラー(通常)",
-      "games": 34,
-      "wins": 14,
-      "win_rate": 0.4007,
-      "party_appearances": 129,
-      "pick_rate": 0.2649,
-      "lead_rate": 0.0781,
+      "games": 36,
+      "wins": 15,
+      "win_rate": 0.4063,
+      "party_appearances": 132,
+      "pick_rate": 0.272,
+      "lead_rate": 0.0738,
       "role_stats": {
         "sweeper": {
           "games": 29,
-          "win_rate": 0.4095,
+          "win_rate": 0.3957,
           "lead_rate": 0.0
         },
         "attacker": {
@@ -7255,8 +7260,8 @@
           "lead_rate": 0.5795
         },
         "cushion": {
-          "games": 1,
-          "win_rate": 0.0,
+          "games": 2,
+          "win_rate": 0.5401,
           "lead_rate": 0.0
         }
       },
@@ -7270,8 +7275,21 @@
             "つるぎのまい",
             "どくづき"
           ],
-          "games": 13,
-          "win_rate": 0.4077,
+          "games": 14,
+          "win_rate": 0.3784,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "cushion",
+          "item": "オボンのみ",
+          "moves": [
+            "がんせきふうじ",
+            "じしん",
+            "どくづき",
+            "みがわり"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
           "lead_rate": 0.0
         },
         {
@@ -7299,36 +7317,23 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "ペンドラナイト",
-          "moves": [
-            "いわなだれ",
-            "まもる",
-            "みがわり",
-            "ダストシュート"
-          ],
-          "games": 1,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100939,
       "name": "ハラバリー",
-      "games": 32,
+      "games": 33,
       "wins": 14,
-      "win_rate": 0.436,
-      "party_appearances": 138,
-      "pick_rate": 0.2322,
-      "lead_rate": 0.1733,
+      "win_rate": 0.4228,
+      "party_appearances": 143,
+      "pick_rate": 0.2294,
+      "lead_rate": 0.1983,
       "role_stats": {
         "cushion": {
-          "games": 31,
-          "win_rate": 0.449,
-          "lead_rate": 0.1785
+          "games": 32,
+          "win_rate": 0.435,
+          "lead_rate": 0.204
         },
         "attacker": {
           "games": 1,
@@ -7346,7 +7351,7 @@
             "みずびたし",
             "ボルトチェンジ"
           ],
-          "games": 5,
+          "games": 4,
           "win_rate": 0.4068,
           "lead_rate": 0.0
         },
@@ -7380,13 +7385,89 @@
           "role": "cushion",
           "item": "オボンのみ",
           "moves": [
-            "どくどく",
             "ふいうち",
             "みずびたし",
-            "パラボラチャージ"
+            "アシッドボム",
+            "ボルトチェンジ"
           ],
           "games": 1,
           "win_rate": 0.0,
+          "lead_rate": 1.0
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100354,
+      "name": "ジュペッタ(通常)",
+      "games": 32,
+      "wins": 10,
+      "win_rate": 0.3264,
+      "party_appearances": 211,
+      "pick_rate": 0.1504,
+      "lead_rate": 0.03,
+      "role_stats": {
+        "attacker": {
+          "games": 30,
+          "win_rate": 0.318,
+          "lead_rate": 0.0318
+        },
+        "sweeper": {
+          "games": 2,
+          "win_rate": 0.4617,
+          "lead_rate": 0.0
+        }
+      },
+      "top_sets": [
+        {
+          "role": "attacker",
+          "item": "ジュペッタナイト",
+          "moves": [
+            "かげうち",
+            "みちづれ",
+            "アンコール",
+            "ポルターガイスト"
+          ],
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "ジュペッタナイト",
+          "moves": [
+            "かげうち",
+            "アンコール",
+            "シャドークロー",
+            "ポルターガイスト"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "とつげきチョッキ",
+          "moves": [
+            "かげうち",
+            "かみなり",
+            "イカサマ",
+            "ダストシュート"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
+          "role": "attacker",
+          "item": "いのちのたま",
+          "moves": [
+            "ちょうはつ",
+            "ふいうち",
+            "アンコール",
+            "ポルターガイスト"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
           "lead_rate": 0.0
         }
       ]
@@ -7394,17 +7475,17 @@
     {
       "pokemon_id": 100115,
       "name": "ガルーラ(通常)",
-      "games": 30,
+      "games": 31,
       "wins": 20,
-      "win_rate": 0.6798,
-      "party_appearances": 140,
-      "pick_rate": 0.2149,
-      "lead_rate": 0.0866,
+      "win_rate": 0.6579,
+      "party_appearances": 142,
+      "pick_rate": 0.2174,
+      "lead_rate": 0.0838,
       "role_stats": {
         "attacker": {
-          "games": 30,
-          "win_rate": 0.6798,
-          "lead_rate": 0.0866
+          "games": 31,
+          "win_rate": 0.6579,
+          "lead_rate": 0.0838
         }
       },
       "top_sets": [
@@ -7449,88 +7530,12 @@
         },
         {
           "role": "attacker",
-          "item": "ガルーラナイト",
+          "item": "レッドカード",
           "moves": [
-            "とっておき",
-            "のしかかり",
-            "ふいうち",
-            "れいとうパンチ"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100354,
-      "name": "ジュペッタ(通常)",
-      "games": 29,
-      "wins": 8,
-      "win_rate": 0.291,
-      "party_appearances": 201,
-      "pick_rate": 0.1444,
-      "lead_rate": 0.0331,
-      "role_stats": {
-        "attacker": {
-          "games": 27,
-          "win_rate": 0.2793,
-          "lead_rate": 0.0354
-        },
-        "sweeper": {
-          "games": 2,
-          "win_rate": 0.4617,
-          "lead_rate": 0.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "attacker",
-          "item": "いのちのたま",
-          "moves": [
-            "ちょうはつ",
-            "ふいうち",
-            "アンコール",
-            "ポルターガイスト"
-          ],
-          "games": 1,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "sweeper",
-          "item": "ジュペッタナイト",
-          "moves": [
-            "おにび",
-            "のろい",
-            "みちづれ",
-            "ポルターガイスト"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "じゃくてんほけん",
-          "moves": [
-            "かげうち",
-            "ちょうはつ",
-            "みちづれ",
-            "ポルターガイスト"
-          ],
-          "games": 1,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "たつじんのおび",
-          "moves": [
-            "おにび",
-            "かげうち",
-            "みちづれ",
-            "ポルターガイスト"
+            "かみくだく",
+            "ねこだまし",
+            "ほのおのパンチ",
+            "ドレインパンチ"
           ],
           "games": 1,
           "win_rate": 0.0,
@@ -7541,12 +7546,12 @@
     {
       "pokemon_id": 100638,
       "name": "コバルオン",
-      "games": 27,
+      "games": 28,
       "wins": 13,
-      "win_rate": 0.4871,
-      "party_appearances": 57,
-      "pick_rate": 0.4706,
-      "lead_rate": 0.3308,
+      "win_rate": 0.4696,
+      "party_appearances": 58,
+      "pick_rate": 0.4798,
+      "lead_rate": 0.3189,
       "role_stats": {
         "lead_setup": {
           "games": 11,
@@ -7559,8 +7564,8 @@
           "lead_rate": 0.1767
         },
         "sweeper": {
-          "games": 4,
-          "win_rate": 0.2436,
+          "games": 5,
+          "win_rate": 0.1925,
           "lead_rate": 0.0
         },
         "attacker": {
@@ -7570,6 +7575,19 @@
         }
       },
       "top_sets": [
+        {
+          "role": "sweeper",
+          "item": "ゴツゴツメット",
+          "moves": [
+            "すなあらし",
+            "せいなるつるぎ",
+            "ちょうはつ",
+            "てっぺき"
+          ],
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 0.0
+        },
         {
           "role": "lead_setup",
           "item": "オボンのみ",
@@ -7608,31 +7626,18 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "sweeper",
-          "item": "ふうせん",
-          "moves": [
-            "しねんのずつき",
-            "ちょうはつ",
-            "てっぺき",
-            "アイアンヘッド"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       ]
     },
     {
       "pokemon_id": 100302,
       "name": "ヤミラミ(通常)",
-      "games": 24,
-      "wins": 9,
-      "win_rate": 0.3765,
-      "party_appearances": 206,
-      "pick_rate": 0.1169,
-      "lead_rate": 0.0371,
+      "games": 26,
+      "wins": 11,
+      "win_rate": 0.4244,
+      "party_appearances": 216,
+      "pick_rate": 0.1196,
+      "lead_rate": 0.0343,
       "role_stats": {
         "lead_setup": {
           "games": 14,
@@ -7640,8 +7645,8 @@
           "lead_rate": 0.0631
         },
         "cushion": {
-          "games": 7,
-          "win_rate": 0.5189,
+          "games": 9,
+          "win_rate": 0.624,
           "lead_rate": 0.0
         },
         "attacker": {
@@ -7651,6 +7656,19 @@
         }
       },
       "top_sets": [
+        {
+          "role": "cushion",
+          "item": "ヤミラミナイト",
+          "moves": [
+            "おにび",
+            "じこさいせい",
+            "イカサマ",
+            "メタルバースト"
+          ],
+          "games": 7,
+          "win_rate": 0.6638,
+          "lead_rate": 0.0
+        },
         {
           "role": "lead_setup",
           "item": "ひかりのねんど",
@@ -7663,19 +7681,6 @@
           "games": 6,
           "win_rate": 0.1407,
           "lead_rate": 0.1478
-        },
-        {
-          "role": "cushion",
-          "item": "ヤミラミナイト",
-          "moves": [
-            "おにび",
-            "じこさいせい",
-            "イカサマ",
-            "メタルバースト"
-          ],
-          "games": 5,
-          "win_rate": 0.5386,
-          "lead_rate": 0.0
         },
         {
           "role": "lead_setup",
@@ -7706,19 +7711,69 @@
       ]
     },
     {
+      "pokemon_id": 100784,
+      "name": "ジャラランガ",
+      "games": 24,
+      "wins": 9,
+      "win_rate": 0.3674,
+      "party_appearances": 35,
+      "pick_rate": 0.6996,
+      "lead_rate": 0.7381,
+      "role_stats": {
+        "lead_setup": {
+          "games": 20,
+          "win_rate": 0.4494,
+          "lead_rate": 0.7688
+        },
+        "attacker": {
+          "games": 4,
+          "win_rate": 0.0,
+          "lead_rate": 0.6004
+        }
+      },
+      "top_sets": [
+        {
+          "role": "lead_setup",
+          "item": "ハバンのみ",
+          "moves": [
+            "かえんほうしゃ",
+            "しんくうは",
+            "スケイルノイズ",
+            "ステルスロック"
+          ],
+          "games": 20,
+          "win_rate": 0.4494,
+          "lead_rate": 0.7688
+        },
+        {
+          "role": "attacker",
+          "item": "ラムのみ",
+          "moves": [
+            "じしん",
+            "ちょうはつ",
+            "ソウルビート",
+            "ドレインパンチ"
+          ],
+          "games": 4,
+          "win_rate": 0.0,
+          "lead_rate": 0.6004
+        }
+      ]
+    },
+    {
       "pokemon_id": 110059,
       "name": "ウインディ(ヒスイ)",
       "games": 24,
       "wins": 16,
-      "win_rate": 0.676,
-      "party_appearances": 30,
-      "pick_rate": 0.7937,
-      "lead_rate": 0.3731,
+      "win_rate": 0.6485,
+      "party_appearances": 31,
+      "pick_rate": 0.7751,
+      "lead_rate": 0.3987,
       "role_stats": {
         "attacker": {
-          "games": 21,
-          "win_rate": 0.6756,
-          "lead_rate": 0.3796
+          "games": 22,
+          "win_rate": 0.6449,
+          "lead_rate": 0.4078
         },
         "lead_setup": {
           "games": 2,
@@ -7760,6 +7815,19 @@
         },
         {
           "role": "attacker",
+          "item": "こだわりスカーフ",
+          "moves": [
+            "しんそく",
+            "すてみタックル",
+            "スマートホーン",
+            "フレアドライブ"
+          ],
+          "games": 1,
+          "win_rate": 0.0,
+          "lead_rate": 1.0
+        },
+        {
+          "role": "attacker",
           "item": "とつげきチョッキ",
           "moves": [
             "しんそく",
@@ -7770,69 +7838,6 @@
           "games": 1,
           "win_rate": 1.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "attacker",
-          "item": "こだわりハチマキ",
-          "moves": [
-            "しんそく",
-            "インファイト",
-            "ソーラービーム",
-            "ワイルドボルト"
-          ],
-          "games": 1,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100784,
-      "name": "ジャラランガ",
-      "games": 23,
-      "wins": 8,
-      "win_rate": 0.3556,
-      "party_appearances": 33,
-      "pick_rate": 0.6815,
-      "lead_rate": 0.7591,
-      "role_stats": {
-        "lead_setup": {
-          "games": 18,
-          "win_rate": 0.4436,
-          "lead_rate": 0.7984
-        },
-        "attacker": {
-          "games": 4,
-          "win_rate": 0.0,
-          "lead_rate": 0.6004
-        }
-      },
-      "top_sets": [
-        {
-          "role": "lead_setup",
-          "item": "ハバンのみ",
-          "moves": [
-            "かえんほうしゃ",
-            "しんくうは",
-            "スケイルノイズ",
-            "ステルスロック"
-          ],
-          "games": 18,
-          "win_rate": 0.4436,
-          "lead_rate": 0.7984
-        },
-        {
-          "role": "attacker",
-          "item": "ラムのみ",
-          "moves": [
-            "じしん",
-            "ちょうはつ",
-            "ソウルビート",
-            "ドレインパンチ"
-          ],
-          "games": 4,
-          "win_rate": 0.0,
-          "lead_rate": 0.6004
         }
       ]
     },
@@ -7918,8 +7923,8 @@
       "games": 19,
       "wins": 7,
       "win_rate": 0.384,
-      "party_appearances": 113,
-      "pick_rate": 0.172,
+      "party_appearances": 116,
+      "pick_rate": 0.1661,
       "lead_rate": 0.0433,
       "role_stats": {
         "attacker": {
@@ -7995,7 +8000,7 @@
       "wins": 6,
       "win_rate": 0.3284,
       "party_appearances": 53,
-      "pick_rate": 0.3667,
+      "pick_rate": 0.3599,
       "lead_rate": 0.2272,
       "role_stats": {
         "attacker": {
@@ -8080,8 +8085,8 @@
       "games": 19,
       "wins": 6,
       "win_rate": 0.3357,
-      "party_appearances": 77,
-      "pick_rate": 0.2427,
+      "party_appearances": 80,
+      "pick_rate": 0.2336,
       "lead_rate": 0.0461,
       "role_stats": {
         "sweeper": {
@@ -8153,15 +8158,15 @@
     {
       "pokemon_id": 100956,
       "name": "クエスパトラ",
-      "games": 18,
+      "games": 17,
       "wins": 7,
       "win_rate": 0.4023,
-      "party_appearances": 135,
-      "pick_rate": 0.13,
+      "party_appearances": 138,
+      "pick_rate": 0.1262,
       "lead_rate": 0.2048,
       "role_stats": {
         "attacker": {
-          "games": 9,
+          "games": 8,
           "win_rate": 0.3001,
           "lead_rate": 0.1995
         },
@@ -8274,8 +8279,8 @@
       "games": 16,
       "wins": 10,
       "win_rate": 0.6062,
-      "party_appearances": 32,
-      "pick_rate": 0.503,
+      "party_appearances": 33,
+      "pick_rate": 0.4878,
       "lead_rate": 0.166,
       "role_stats": {
         "attacker": {
@@ -8355,8 +8360,8 @@
       "games": 16,
       "wins": 6,
       "win_rate": 0.4074,
-      "party_appearances": 23,
-      "pick_rate": 0.6668,
+      "party_appearances": 24,
+      "pick_rate": 0.6395,
       "lead_rate": 0.0537,
       "role_stats": {
         "attacker": {
@@ -8473,17 +8478,17 @@
     {
       "pokemon_id": 100071,
       "name": "ウツボット(通常)",
-      "games": 14,
-      "wins": 7,
-      "win_rate": 0.4997,
-      "party_appearances": 156,
-      "pick_rate": 0.0885,
-      "lead_rate": 0.3019,
+      "games": 15,
+      "wins": 8,
+      "win_rate": 0.5337,
+      "party_appearances": 159,
+      "pick_rate": 0.0926,
+      "lead_rate": 0.2814,
       "role_stats": {
         "lead_setup": {
-          "games": 6,
-          "win_rate": 0.5809,
-          "lead_rate": 0.5602
+          "games": 7,
+          "win_rate": 0.643,
+          "lead_rate": 0.4773
         },
         "cushion": {
           "games": 5,
@@ -8524,6 +8529,19 @@
           "lead_rate": 1.0
         },
         {
+          "role": "lead_setup",
+          "item": "ウツボットナイト",
+          "moves": [
+            "ちからをすいとる",
+            "どくびし",
+            "アンコール",
+            "ギガドレイン"
+          ],
+          "games": 2,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
+        {
           "role": "attacker",
           "item": "こだわりスカーフ",
           "moves": [
@@ -8535,36 +8553,55 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 1.0
-        },
+        }
+      ]
+    },
+    {
+      "pokemon_id": 100553,
+      "name": "ワルビアル",
+      "games": 13,
+      "wins": 3,
+      "win_rate": 0.2171,
+      "party_appearances": 15,
+      "pick_rate": 0.8755,
+      "lead_rate": 1.0,
+      "role_stats": {
+        "lead_setup": {
+          "games": 13,
+          "win_rate": 0.2171,
+          "lead_rate": 1.0
+        }
+      },
+      "top_sets": [
         {
-          "role": "cushion",
-          "item": "いかさまダイス",
+          "role": "lead_setup",
+          "item": "きあいのタスキ",
           "moves": [
-            "ちからをすいとる",
-            "パワーウィップ",
-            "ヘドロばくだん",
-            "リーフストーム"
+            "がんせきふうじ",
+            "じしん",
+            "ちょうはつ",
+            "ステルスロック"
           ],
-          "games": 1,
-          "win_rate": 1.0,
-          "lead_rate": 0.0
+          "games": 13,
+          "win_rate": 0.2171,
+          "lead_rate": 1.0
         }
       ]
     },
     {
       "pokemon_id": 100377,
       "name": "レジロック",
-      "games": 12,
-      "wins": 6,
-      "win_rate": 0.5385,
-      "party_appearances": 37,
-      "pick_rate": 0.322,
-      "lead_rate": 0.3116,
+      "games": 13,
+      "wins": 7,
+      "win_rate": 0.5747,
+      "party_appearances": 38,
+      "pick_rate": 0.3313,
+      "lead_rate": 0.2872,
       "role_stats": {
         "attacker": {
-          "games": 7,
-          "win_rate": 0.5671,
-          "lead_rate": 0.2895
+          "games": 8,
+          "win_rate": 0.6245,
+          "lead_rate": 0.2511
         },
         "cushion": {
           "games": 4,
@@ -8583,6 +8620,19 @@
         }
       },
       "top_sets": [
+        {
+          "role": "attacker",
+          "item": "メンタルハーブ",
+          "moves": [
+            "がんせきふうじ",
+            "じならし",
+            "じばく",
+            "れいとうパンチ"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
         {
           "role": "attacker",
           "item": "こだわりハチマキ",
@@ -8621,68 +8671,23 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "たべのこし",
-          "moves": [
-            "ほのおのパンチ",
-            "ストーンエッジ",
-            "ドレインパンチ",
-            "ボディプレス"
-          ],
-          "games": 1,
-          "win_rate": 1.0,
-          "lead_rate": 1.0
-        }
-      ]
-    },
-    {
-      "pokemon_id": 100553,
-      "name": "ワルビアル",
-      "games": 11,
-      "wins": 2,
-      "win_rate": 0.1656,
-      "party_appearances": 12,
-      "pick_rate": 0.9285,
-      "lead_rate": 1.0,
-      "role_stats": {
-        "lead_setup": {
-          "games": 11,
-          "win_rate": 0.1656,
-          "lead_rate": 1.0
-        }
-      },
-      "top_sets": [
-        {
-          "role": "lead_setup",
-          "item": "きあいのタスキ",
-          "moves": [
-            "がんせきふうじ",
-            "じしん",
-            "ちょうはつ",
-            "ステルスロック"
-          ],
-          "games": 11,
-          "win_rate": 0.1656,
-          "lead_rate": 1.0
         }
       ]
     },
     {
       "pokemon_id": 100733,
       "name": "ドデカバシ",
-      "games": 11,
-      "wins": 2,
-      "win_rate": 0.1652,
-      "party_appearances": 22,
-      "pick_rate": 0.487,
-      "lead_rate": 0.3289,
+      "games": 12,
+      "wins": 3,
+      "win_rate": 0.2359,
+      "party_appearances": 23,
+      "pick_rate": 0.5091,
+      "lead_rate": 0.301,
       "role_stats": {
         "cushion": {
-          "games": 6,
-          "win_rate": 0.1392,
-          "lead_rate": 0.4177
+          "games": 7,
+          "win_rate": 0.2562,
+          "lead_rate": 0.3609
         },
         "attacker": {
           "games": 4,
@@ -8691,6 +8696,19 @@
         }
       },
       "top_sets": [
+        {
+          "role": "cushion",
+          "item": "たつじんのおび",
+          "moves": [
+            "とんぼがえり",
+            "はねやすめ",
+            "アンコール",
+            "タネマシンガン"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
         {
           "role": "attacker",
           "item": "レッドカード",
@@ -8729,19 +8747,6 @@
           "games": 1,
           "win_rate": 0.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "ゴツゴツメット",
-          "moves": [
-            "くちばしキャノン",
-            "とんぼがえり",
-            "タネマシンガン",
-            "ロックブラスト"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 0.0
         }
       ]
     },
@@ -8751,8 +8756,8 @@
       "games": 10,
       "wins": 4,
       "win_rate": 0.4488,
-      "party_appearances": 17,
-      "pick_rate": 0.575,
+      "party_appearances": 18,
+      "pick_rate": 0.5429,
       "lead_rate": 0.0,
       "role_stats": {
         "cushion": {
@@ -8958,8 +8963,8 @@
       "games": 8,
       "wins": 5,
       "win_rate": 0.6549,
-      "party_appearances": 25,
-      "pick_rate": 0.3273,
+      "party_appearances": 26,
+      "pick_rate": 0.3148,
       "lead_rate": 0.3381,
       "role_stats": {
         "attacker": {
@@ -9183,16 +9188,16 @@
     {
       "pokemon_id": 100701,
       "name": "ルチャブル(通常)",
-      "games": 7,
+      "games": 8,
       "wins": 3,
-      "win_rate": 0.4915,
-      "party_appearances": 14,
-      "pick_rate": 0.5079,
+      "win_rate": 0.4302,
+      "party_appearances": 15,
+      "pick_rate": 0.5412,
       "lead_rate": 0.0,
       "role_stats": {
         "sweeper": {
-          "games": 7,
-          "win_rate": 0.4915,
+          "games": 8,
+          "win_rate": 0.4302,
           "lead_rate": 0.0
         }
       },
@@ -9206,8 +9211,8 @@
             "アクロバット",
             "アンコール"
           ],
-          "games": 7,
-          "win_rate": 0.4915,
+          "games": 8,
+          "win_rate": 0.4302,
           "lead_rate": 0.0
         }
       ]
@@ -9215,30 +9220,43 @@
     {
       "pokemon_id": 100945,
       "name": "タギングル",
-      "games": 6,
+      "games": 7,
       "wins": 4,
-      "win_rate": 0.5695,
-      "party_appearances": 32,
-      "pick_rate": 0.1902,
-      "lead_rate": 0.2944,
+      "win_rate": 0.6301,
+      "party_appearances": 33,
+      "pick_rate": 0.2147,
+      "lead_rate": 0.2529,
       "role_stats": {
         "attacker": {
           "games": 3,
           "win_rate": 0.7563,
           "lead_rate": 0.0
         },
+        "lead_setup": {
+          "games": 2,
+          "win_rate": 0.522,
+          "lead_rate": 0.478
+        },
         "cushion": {
           "games": 2,
           "win_rate": 0.5044,
           "lead_rate": 0.4956
-        },
-        "lead_setup": {
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 1.0
         }
       },
       "top_sets": [
+        {
+          "role": "lead_setup",
+          "item": "たべのこし",
+          "moves": [
+            "すてゼリフ",
+            "どくびし",
+            "はたきおとす",
+            "イカサマ"
+          ],
+          "games": 1,
+          "win_rate": 1.0,
+          "lead_rate": 0.0
+        },
         {
           "role": "attacker",
           "item": "ふうせん",
@@ -9277,19 +9295,6 @@
           "games": 1,
           "win_rate": 1.0,
           "lead_rate": 0.0
-        },
-        {
-          "role": "cushion",
-          "item": "たべのこし",
-          "moves": [
-            "あまごい",
-            "すてみタックル",
-            "すてゼリフ",
-            "どくどく"
-          ],
-          "games": 1,
-          "win_rate": 0.0,
-          "lead_rate": 1.0
         }
       ]
     },
@@ -9299,8 +9304,8 @@
       "games": 5,
       "wins": 3,
       "win_rate": 0.5173,
-      "party_appearances": 50,
-      "pick_rate": 0.1057,
+      "party_appearances": 52,
+      "pick_rate": 0.1016,
       "lead_rate": 0.0,
       "role_stats": {
         "attacker": {
@@ -9363,8 +9368,8 @@
       "games": 4,
       "wins": 3,
       "win_rate": 0.7674,
-      "party_appearances": 214,
-      "pick_rate": 0.0177,
+      "party_appearances": 217,
+      "pick_rate": 0.0173,
       "lead_rate": 0.0,
       "role_stats": {
         "attacker": {
@@ -9415,7 +9420,7 @@
       "games": 4,
       "wins": 3,
       "win_rate": 0.7702,
-      "party_appearances": 18,
+      "party_appearances": 17,
       "pick_rate": 0.2013,
       "lead_rate": 0.0,
       "role_stats": {
@@ -9523,8 +9528,8 @@
       "games": 3,
       "wins": 0,
       "win_rate": 0.0,
-      "party_appearances": 13,
-      "pick_rate": 0.2258,
+      "party_appearances": 16,
+      "pick_rate": 0.1829,
       "lead_rate": 0.0,
       "role_stats": {
         "attacker": {
@@ -9753,7 +9758,7 @@
       "games": 2,
       "wins": 1,
       "win_rate": 0.4859,
-      "party_appearances": 20,
+      "party_appearances": 19,
       "pick_rate": 0.0926,
       "lead_rate": 0.0,
       "role_stats": {
@@ -10116,8 +10121,8 @@
       "games": 1,
       "wins": 0,
       "win_rate": 0.0,
-      "party_appearances": 1,
-      "pick_rate": 1.0,
+      "party_appearances": 2,
+      "pick_rate": 0.4914,
       "lead_rate": 0.0,
       "role_stats": {
         "attacker": {
@@ -10180,8 +10185,8 @@
       "games": 1,
       "wins": 0,
       "win_rate": 0.0,
-      "party_appearances": 3,
-      "pick_rate": 0.3464,
+      "party_appearances": 4,
+      "pick_rate": 0.2534,
       "lead_rate": 0.0,
       "role_stats": {
         "attacker": {
@@ -10308,8 +10313,8 @@
       "games": 1,
       "wins": 1,
       "win_rate": 1.0,
-      "party_appearances": 2,
-      "pick_rate": 0.5052,
+      "party_appearances": 3,
+      "pick_rate": 0.3276,
       "lead_rate": 0.0,
       "role_stats": {
         "sweeper": {
@@ -10436,8 +10441,8 @@
       "games": 1,
       "wins": 1,
       "win_rate": 1.0,
-      "party_appearances": 6,
-      "pick_rate": 0.1435,
+      "party_appearances": 7,
+      "pick_rate": 0.1239,
       "lead_rate": 0.0,
       "role_stats": {
         "cushion": {
@@ -11044,7 +11049,7 @@
       "games": 1,
       "wins": 1,
       "win_rate": 1.0,
-      "party_appearances": 21,
+      "party_appearances": 20,
       "pick_rate": 0.0399,
       "lead_rate": 0.0,
       "role_stats": {
